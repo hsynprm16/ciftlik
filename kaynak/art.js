@@ -7,10 +7,20 @@ const P=(col,d)=>{G.fillStyle=col;G.fill(new Path2D(d))};
 const L=(col,w,d)=>{G.strokeStyle=col;G.lineWidth=w;G.lineCap=G.lineJoin='round';G.stroke(new Path2D(d))};
 const Q=(col,...p)=>{G.fillStyle=col;G.beginPath();p.forEach((a,i)=>i?G.lineTo(...a):G.moveTo(...a));G.closePath();G.fill()};
 const RR=(col,x,y,w,h,r)=>{G.fillStyle=col;G.beginPath();G.roundRect(x,y,w,h,r);G.fill()};
-const sh=(rx,ry=rx*.42,x=0,y=0)=>E(x,y,rx,ry,'rgba(38,70,24,.26)');
+/* gölgeler ayrı katmanda: kontur ve ışık yalnız nesnenin kendisine uygulanır */
+let GS=null;const golge=f=>{if(!GS)return f();const o=G;GS.setTransform(o.getTransform());G=GS;f();G=o};
+const sh=(rx,ry=rx*.42,x=0,y=0)=>golge(()=>{E(x+rx*.1,y,rx*1.06,ry*1.06,'rgba(30,58,24,.13)');E(x,y,rx*.86,ry*.86,'rgba(30,58,24,.2)')});
 const LG=(x0,y0,x1,y1,...c)=>{const g=G.createLinearGradient(x0,y0,x1,y1);c.forEach((k,i)=>g.addColorStop(i/(c.length-1),k));return g};
 const SP={},SS=Math.min(2.6,Math.max(2,(window.devicePixelRatio||1)*1.25));
-let LOD=0;function sprite(k0,w,h,ox,oy,fn,s=0){const k=s||!LOD?k0:k0+'§';if(SP[k])return SP[k];s=s||(LOD?SS*2:SS);const c=document.createElement('canvas');c.width=Math.ceil(w*s);c.height=Math.ceil(h*s);const o=G;G=c.getContext('2d');G.scale(s,s);G.translate(ox,oy);fn();G=o;return SP[k]={c,w,h,ox,oy}}
+let LOD=0;const _tm=[0,1,2].map(()=>document.createElement('canvas')),DUZK=/^(glow|pf|soil|dtoprakyol|dtasyol)/;
+/* her resim bir kez çizilir: gölge + ince kontur + sol üstten ışık */
+function sprite(k0,w,h,ox,oy,fn,s=0){const k=s||!LOD?k0:k0+'§';if(SP[k])return SP[k];s=s||(LOD?SS*2:SS);const pw=Math.ceil(w*s),ph=Math.ceil(h*s),c=document.createElement('canvas');c.width=pw;c.height=ph;const o=G,os=GS,cx=c.getContext('2d');
+ if(DUZK.test(k0)){GS=null;G=cx;G.scale(s,s);G.translate(ox,oy);fn();G=o;GS=os;return SP[k]={c,w,h,ox,oy}}
+ const m=os?document.createElement('canvas'):_tm[0],g=os?document.createElement('canvas'):_tm[1],t=os?document.createElement('canvas'):_tm[2];for(const q of[m,g,t]){q.width=pw;q.height=ph}
+ G=m.getContext('2d');GS=g.getContext('2d');G.scale(s,s);G.translate(ox,oy);fn();const M=G;G=o;GS=os;
+ const T=t.getContext('2d');T.drawImage(m,0,0);T.globalCompositeOperation='source-in';T.fillStyle='#3a2417';T.fillRect(0,0,pw,ph);
+ M.setTransform(1,0,0,1,0,0);M.globalCompositeOperation='source-atop';const l=M.createLinearGradient(0,0,pw*.75,ph);l.addColorStop(0,'rgba(255,246,205,.26)');l.addColorStop(.48,'rgba(255,246,205,0)');l.addColorStop(1,'rgba(48,22,92,.2)');M.fillStyle=l;M.fillRect(0,0,pw,ph);
+ cx.drawImage(g,0,0);const z=(/^ic/.test(k0)?.75:.8)*s;cx.globalAlpha=.34;for(let i=0;i<8;i++)cx.drawImage(t,Math.cos(i*.785)*z,Math.sin(i*.785)*z+z*.2);cx.globalAlpha=1;cx.drawImage(m,0,0);return SP[k]={c,w,h,ox,oy}}
 
 /* --- ekinler: taban noktası (0,0); r = olgun mu --- */
 const PL={
@@ -24,10 +34,10 @@ kabak(r){L('#4a9a3c',2.4,'M-14 -2Q-4 -12 8 -6');E(-13,-8,8,5.5,'#4fa544',-.3);E(
 lavanta(r){for(const i of[-2,2,-1,1,0]){const x=i*5.5,h=26-Math.abs(i)*3;L('#7fa56a',1.5,`M${i} 0Q${i*2} -${h*.5} ${x} -${h}`);const c=r?['#8a5bd0','#a77ee6']:['#94b184','#aec59c'];for(let j=0;j<5;j++)E(x+(j%2?1.3:-1.3),-h-j*3+4,2.6,2.2,c[j%2]);if(r)E(x,-h-12,1.6,2.4,'#c3a4f3')}E(0,-3,9,3.5,'#8fae80')}
 };
 const filiz=()=>{L('#4c9a36',1.8,'M0 0V-7');P('#7fd05a','M0 -6Q-9 -13 -9 -5Q-4 -3 0 -6Z');P('#5fb947','M0 -6Q8 -15 9 -7Q5 -4 0 -6Z')};
-const CLU={def:[[0,-9],[-18,0],[18,0],[0,9]],kabak:[[-12,-4],[13,6]]};
-function crop(k,st){return sprite('cr'+k+st,96,96,48,72,()=>{for(const[x,y]of(st>1&&CLU[k])||CLU.def){G.save();G.translate(x,y);if(st<1){E(0,0,3,1.6,'#5e3315');E(-1,-1,1.8,1.3,'#e9cf8f')}else if(st<2)filiz();else{sh(9,3.6);const s=st<3?.72:1;G.scale(s,s);PL[k](st>2)}G.restore()}})}
+const CLU={def:[[0,-12],[-13,-6],[13,-6],[-26,0],[0,0],[26,0],[-13,6],[13,6],[0,12]],kabak:[[0,-9],[-19,0],[19,0],[0,9]]};
+function crop(k,st){return sprite('cr'+k+st,96,96,48,72,()=>{for(const[x,y]of(st>1&&CLU[k])||CLU.def){G.save();G.translate(x,y);if(st<1){E(0,0,3,1.6,'#5e3315');E(-1,-1,1.8,1.3,'#e9cf8f')}else if(st<2)filiz();else{if(st>2)sh(8,3.2);const b=CLU[k]?1:.86,s=(st<3?.72:1)*b*(k==='kabak'||k==='karpuz'?.86:1);G.scale(s,s);PL[k](st>2)}G.restore()}})}
 function soil(k){return sprite('soil'+k,92,60,46,26,()=>{const a=40,b=20.5;if(k==='sale'||k==='wild'){Q(k==='sale'?'#74b445':'#7dbf4c',[0,-b],[a,0],[0,b],[-a,0]);for(let i=0;i<4;i++){const x=(sr()-.5)*48,y=(sr()-.5)*18;L('#5a9c36',1.6,`M${x} ${y}l-3 -7M${x} ${y}v-9M${x} ${y}l3 -7`)}if(k==='sale'){L('#8a5a2e',4,'M0 6V-14');RR('#b47a41',-19,-26,38,16,4);RR('#d79a5a',-19,-26,38,13,4);L('#fff',3.4,'M0 -24V-15M-5 -19.5H5')}return}
-Q('#6d3d1c',[-a,0],[0,b],[a,0],[a,6],[0,b+6],[-a,6]);Q('#824b23',[-a,0],[0,b],[0,b+6],[-a,6]);Q(k==='wet'?'#7a4622':'#a5652f',[0,-b],[a,0],[0,b],[-a,0]);for(let i=0;i<4;i++){const t=(i+.5)/4,x=-a+t*a,y=t*b;L(k==='wet'?'#613617':'#8a5126',3.2,`M${x+4} ${y-1.5}L${x+a-4} ${y-b+1.5}`);L(k==='wet'?'#93592f':'#bf7c42',1.6,`M${x+4} ${y-3.6}L${x+a-4} ${y-b-.6}`)}})}
+Q('#6d3d1c',[-a,0],[0,b],[a,0],[a,6],[0,b+6],[-a,6]);Q('#824b23',[-a,0],[0,b],[0,b+6],[-a,6]);Q(k==='wet'?LG(-a,0,a,0,'#87512a','#6c3b1b'):LG(-a,0,a,0,'#b87439','#955727'),[0,-b],[a,0],[0,b],[-a,0]);for(let i=0;i<26;i++){const x=(sr()-.5)*70,y=(sr()-.5)*34;if(Math.abs(x)/a+Math.abs(y)/b<.9)E(x,y,1+sr()*1.4,.7+sr()*.6,i%2?'#00000022':'#ffffff20')}for(let i=0;i<4;i++){const t=(i+.5)/4,x=-a+t*a,y=t*b;L(k==='wet'?'#613617':'#8a5126',3.2,`M${x+4} ${y-1.5}L${x+a-4} ${y-b+1.5}`);L(k==='wet'?'#93592f':'#bf7c42',1.6,`M${x+4} ${y-3.6}L${x+a-4} ${y-b-.6}`)}})}
 
 /* --- hayvanlar: sağa bakar, ayaklar (0,0) --- */
 const AN={
@@ -40,15 +50,18 @@ const anim=(k,f)=>sprite('an'+k+f,84,72,42,62,()=>AN[k](f));
 
 /* --- binalar (izometrik) --- */
 function bld(a,b,h,rh,o){const pl=(u,v)=>[-a*u,-a*u/2-v],pr=(u,v)=>[b*u,-b*u/2-v];
- P('rgba(38,70,24,.24)',`M${-a-6} ${-a/2}L0 7L${b+26} ${-b/2+4}L${b+10} ${-b/2-14}Z`);
+ golge(()=>{P('rgba(30,58,24,.22)',`M${-a-6} ${-a/2}L0 7L${b+30} ${-b/2+6}L${b+10} ${-b/2-14}Z`);P('rgba(30,58,24,.12)',`M${-a-10} ${-a/2}L0 11L${b+44} ${-b/2+8}L${b+10} ${-b/2-18}Z`)});
  Q(o.wl,pl(0,0),pl(1,0),pl(1,h),pl(0,h));Q(o.wr,pr(0,0),pr(1,0),pr(1,h),pr(.5,h+rh),pr(0,h));
+ Q(LG(0,-h-a/2,0,0,'#ffffff2e','#ffffff00','#0000001f'),pl(0,0),pl(1,0),pl(1,h),pl(0,h));Q(LG(0,-h-b/2,0,0,'#ffffff1c','#00000026'),pr(0,0),pr(1,0),pr(1,h),pr(.5,h+rh),pr(0,h));
  if(o.base){Q(o.base,pl(0,0),pl(1,0),pl(1,7),pl(0,7));Q(o.base2,pr(0,0),pr(1,0),pr(1,7),pr(0,7))}
  if(o.lines){for(let i=1;i<8;i++){const u=i/8;L(o.lines,1.2,`M${pl(u,2)}L${pl(u,h)}`);L(o.lines,1.2,`M${pr(u,2)}L${pr(u,h+rh*(1-Math.abs(u-.5)*2))}`)}}
  o.face?.(pl,pr);
  const pk=pr(.5,h+rh),k=1.16,ev=[pk[0]-b/2*k,pk[1]+(b/4+rh)*k],er=[pk[0]+b/2*k,pk[1]+(rh-b/4)*k],ax=(p,n)=>[p[0]-n,p[1]-n/2],n=a+8;
  Q(o.rf,ax(ev,-7),ax(ev,n),ax(pk,n),ax(pk,-7));
  const mix=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
- for(let i=1;i<5;i++){const t=i/5;L(o.rd,2,`M${ax(mix(ev,pk,t),-7)}L${ax(mix(ev,pk,t),n)}`)}
+ for(let i=0;i<6;i++)for(let j=0;j<11;j++)if((i*3+j*5)%4<2){const m0=-7+(n+7)*j/11,m1=-7+(n+7)*(j+1)/11,p=ax(mix(ev,pk,i/6),m0),q=ax(mix(ev,pk,(i+1)/6),m0),u=ax(mix(ev,pk,(i+1)/6),m1),v=ax(mix(ev,pk,i/6),m1);Q((i+j)%2?'#ffffff1c':'#0000000f',p,q,u,v)}
+ Q(LG(0,pk[1]-n/2,0,ev[1],'#ffffff3c','#ffffff00','#00000024'),ax(ev,-7),ax(ev,n),ax(pk,n),ax(pk,-7));
+ for(let i=1;i<6;i++){const t=i/6;L(o.rd,1.7,`M${ax(mix(ev,pk,t),-7)}L${ax(mix(ev,pk,t),n)}`)}
  for(let i=0;i<10;i++){const m=-7+(n+7)*(i+.5)/10;L(o.rd,1.1,`M${ax(ev,m)}L${ax(pk,m)}`)}
  if(KIS){const w=[];for(let i=0;i<=8;i++){const m=-7+(n+7)*i/8;w.push(ax(mix(pk,ev,i%2?.62:.44),m))}Q('#e3eef6',ax(pk,-7),...w,ax(pk,n));Q('#fff',ax(pk,-7),...w.map(p=>[p[0],p[1]-3]),ax(pk,n))}L(KIS?'#fff':o.rl,4,`M${ax(pk,-7)}L${ax(pk,n)}`);L(o.trim,4.6,`M${ax(ev,-7)}L${ax(pk,-7)}L${ax(er,-7)}`);L(o.rs,3,`M${ax(ev,-7)}L${ax(ev,n)}`);o.top?.(pl,pr,pk,ax)}
 const win=(p,u,v,w,h,lit)=>{Q('#fff',p(u,v),p(u+w,v),p(u+w,v+h),p(u,v+h));Q(lit||'#8fd6e8',p(u+w*.12,v+2),p(u+w*.88,v+2),p(u+w*.88,v+h-2),p(u+w*.12,v+h-2));L('#fff',1.6,`M${p(u+w/2,v)}L${p(u+w/2,v+h)}M${p(u,v+h/2)}L${p(u+w,v+h/2)}`)};
@@ -66,14 +79,15 @@ kovan(){sh(17,6);L('#8a5a2e',4,'M-10 0V-8M10 0V-8');for(let i=0;i<3;i++){RR('#dc
 };
 let agac=function(k,r){sh(26,9);L(k==='zeytin'?'#8d7358':'#7d4f2b',k==='zeytin'?10:8,'M0 -1Q-4 -16 1 -34');if(k==='zeytin'){L('#8d7358',6,'M0 -22Q-10 -30 -14 -40M0 -24Q10 -32 15 -42')}
  const A=k==='zeytin'?['#5f8560','#7fa377','#a3c096']:['#3d8b3d','#5bb04b','#86cf63'];
- for(const[x,y,q]of[[-16,-44,15],[16,-46,15],[0,-38,15],[0,-60,18]])E(x,y,q,q*.9,A[0]);for(const[x,y,q]of[[-18,-49,12],[12,-51,12],[-3,-65,14],[-3,-46,11]])E(x,y,q,q*.86,A[1]);for(const[x,y,q]of[[-21,-54,6],[-7,-71,7],[9,-56,5]])E(x,y,q,q*.7,A[2]);
+ for(const[x,y,q]of[[-16,-44,15],[16,-46,15],[0,-38,15],[0,-60,18]])E(x,y,q,q*.9,A[0]);for(const[x,y,q]of[[-18,-49,12],[12,-51,12],[-3,-65,14],[-3,-46,11]])E(x,y,q,q*.86,A[1]);yaprakla([[-16,-46,15],[16,-48,15],[0,-42,14],[0,-62,18]],1,A[2]+'b0',A[0]+'c0');for(const[x,y,q]of[[-21,-54,6],[-7,-71,7],[9,-56,5]])E(x,y,q,q*.7,A[2]);
  const F=[[-20,-42],[-8,-52],[6,-60],[18,-46],[4,-42],[-14,-60],[14,-58],[-4,-70]];
  if(r)for(const[x,y]of F){if(k==='zeytin'){E(x,y,3.3,4.4,'#33283f');E(x-1,y-1.6,1,1.3,'#ffffff90')}else if(k==='elma'){E(x,y,5,5,'#c9262c');E(x-.8,y-.8,3.6,3.6,'#ec4a45');E(x-1.8,y-2,1.2,1,'#ffffffa0')}else if(k==='kiraz'){for(const d of[-2.6,2.6]){E(x+d,y+Math.abs(d)*.3,3.2,3.2,'#b3142f');E(x+d-.8,y-.4,1,.9,'#ffffffa0')}}else{E(x,y,5.2,5.2,'#f7955a');E(x+1.5,y+.8,3.6,4,'#ee5f56');E(x-1.8,y-1.8,1.3,1.1,'#ffffffa0')}}
  else if(k!=='zeytin')for(const[x,y]of F)E(x,y,2.4,2.4,k==='elma'?'#fff':'#ffd3df');if(KIS)for(const[x,y,q]of[[-17,-58,11],[14,-60,11],[-2,-76,12]])karT(x,y+2,q,5)}
 let KIS=0; // kış görünümü açık mı
+const yaprakla=(L2,s,A,B)=>{const e=_s;_s=91;for(const[x,y,q]of L2)for(let i=0;i<q*.9;i++){const t=sr()*TAU,d=Math.sqrt(sr())*q*.86,u=x+Math.cos(t)*d,v=y+Math.sin(t)*d*.86,l=Math.cos(t+2.3)*d/q;E(u*s,v*s,2.3*s,1.5*s,l>.1?A:B,t)}_s=e};
 const karT=(x,y,w,h)=>{for(const[c,o]of[['#d3e4ef',2.4],['#fff',0]])P(c,`M${x-w} ${y+o}Q${x-w} ${y-h*2+o} ${x} ${y-h*2+o}Q${x+w} ${y-h*2+o} ${x+w} ${y+o}Q${x+w*.72} ${y+h*.75+o} ${x+w*.4} ${y-h*.1+o}Q${x} ${y+h*.9+o} ${x-w*.38} ${y+o}Q${x-w*.72} ${y+h*.7+o} ${x-w} ${y+o}Z`)};
-function cam(s=1){sh(20*s,7*s);L('#7d4f2b',7*s,`M0 0V${-12*s}`);for(let i=0;i<3;i++){const y=-10*s-i*20*s,w=(26-i*6)*s;P('#2f7d4a',`M${-w} ${y}Q0 ${y+7*s} ${w} ${y}L0 ${y-34*s}Z`);P('#45995c',`M${-w} ${y}Q${-w*.4} ${y+5*s} 0 ${y+4*s}L0 ${y-34*s}Z`);if(KIS){P('#e3eef6',`M${-w*.55} ${y-15*s}Q0 ${y-8*s} ${w*.55} ${y-15*s}L0 ${y-34*s}Z`);P('#fff',`M${-w*.55} ${y-15*s}Q${-w*.2} ${y-9*s} 0 ${y-11*s}L0 ${y-34*s}Z`)}}}
-function yuvarlak(s=1,c=['#3f8f3f','#5cae49','#83cb60']){sh(24*s,8*s);L('#7d4f2b',8*s,`M0 0V${-26*s}`);for(const[x,y,q]of[[-14,-38,16],[14,-38,16],[0,-54,19]])E(x*s,y*s,q*s,q*s*.9,c[0]);for(const[x,y,q]of[[-17,-43,12],[9,-44,12],[-4,-60,14]])E(x*s,y*s,q*s,q*s*.86,c[1]);for(const[x,y,q]of[[-20,-48,5],[-9,-67,6]])E(x*s,y*s,q*s,q*s*.7,c[2]);if(KIS){for(const[x,y,q,h]of[[-15,-50,13,6],[14,-50,13,6],[-1,-70,14,7]])karT(x*s,(y+2)*s,q*s,h*s)}}
+function cam(s=1){sh(20*s,7*s);L('#7d4f2b',7*s,`M0 0V${-12*s}`);for(let i=0;i<3;i++){const y=-10*s-i*20*s,w=(26-i*6)*s;P('#2f7d4a',`M${-w} ${y}Q0 ${y+7*s} ${w} ${y}L0 ${y-34*s}Z`);P('#45995c',`M${-w} ${y}Q${-w*.4} ${y+5*s} 0 ${y+4*s}L0 ${y-34*s}Z`);for(let j=-3;j<4;j++)L(j<0?'#6dbb7ea0':'#1f5e35a0',1.5*s,`M${j*w*.26} ${y+(3-Math.abs(j))*s}l${j<0?2:-2} ${-6*s}M${j*w*.17} ${y-10*s}l${j<0?1.6:-1.6} ${-5*s}`);if(KIS){P('#e3eef6',`M${-w*.55} ${y-15*s}Q0 ${y-8*s} ${w*.55} ${y-15*s}L0 ${y-34*s}Z`);P('#fff',`M${-w*.55} ${y-15*s}Q${-w*.2} ${y-9*s} 0 ${y-11*s}L0 ${y-34*s}Z`)}}}
+function yuvarlak(s=1,c=['#3f8f3f','#5cae49','#83cb60']){sh(24*s,8*s);L('#7d4f2b',8*s,`M0 0V${-26*s}`);for(const[x,y,q]of[[-14,-38,16],[14,-38,16],[0,-54,19]])E(x*s,y*s,q*s,q*s*.9,c[0]);for(const[x,y,q]of[[-17,-43,12],[9,-44,12],[-4,-60,14]])E(x*s,y*s,q*s,q*s*.86,c[1]);yaprakla([[-14,-40,16],[14,-40,16],[0,-56,19]],s,c[2]+'b0',c[0]+'c0');for(const[x,y,q]of[[-20,-48,5],[-9,-67,6]])E(x*s,y*s,q*s,q*s*.7,c[2]);if(KIS){for(const[x,y,q,h]of[[-15,-50,13,6],[14,-50,13,6],[-1,-70,14,7]])karT(x*s,(y+2)*s,q*s,h*s)}}
 /* --- süsler --- */
 const kalp=(x,y,s,c)=>P(c,`M${x} ${y+7*s}C${x-14*s} ${y-3*s} ${x-7*s} ${y-12*s} ${x} ${y-5*s}C${x+7*s} ${y-12*s} ${x+14*s} ${y-3*s} ${x} ${y+7*s}Z`);
 const DC={

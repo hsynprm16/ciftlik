@@ -27,6 +27,11 @@ img{display:block;pointer-events:none}
 .go:disabled{background:#c3cfd0;color:#5b7073;box-shadow:0 3px 0 #a5b4b5;cursor:default}
 .go.t{background:var(--tq);box-shadow:0 3px 0 var(--tqd)}
 .coin{display:inline-flex;vertical-align:middle;align-items:center;gap:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#dock,#seeds,#place,#duzen{background:linear-gradient(#17a3a4,#0f8b8d 38%,#0b7577)!important;box-shadow:0 -3px 0 #0a6163,0 -10px 26px rgba(10,50,55,.28),inset 0 2px 0 rgba(255,255,255,.35)!important}
+#goal{background:linear-gradient(#1aa9aa,#0f8b8d)!important;box-shadow:0 3px 0 var(--tqd),0 6px 14px rgba(10,50,55,.25),inset 0 2px 0 rgba(255,255,255,.35)!important}#goal.ok{background:linear-gradient(#ffdc6b,#ffc32e)!important;box-shadow:0 3px 0 #c48d06,0 6px 14px rgba(10,50,55,.25),inset 0 2px 0 rgba(255,255,255,.6)!important}
+.pill,.rnd,#lvb span{background:linear-gradient(#fff,#e9f4f3)!important;box-shadow:0 3px 0 rgba(10,60,62,.38),0 6px 14px rgba(10,50,55,.2)!important}#lvb b{background:radial-gradient(circle at 35% 28%,#ffe796,#ffc32e 58%,#eda30f)!important;text-shadow:0 1px 0 #ffffff80}#lvb u::before{background:linear-gradient(#3fc6c1,#0f8b8d)!important}
+.go{background:linear-gradient(#f0566a,#d8344a 55%,#c62a40)!important;box-shadow:0 3px 0 #9d1f33,inset 0 2px 0 rgba(255,255,255,.35)!important}.go.t{background:linear-gradient(#22b0b0,#0f8b8d 60%,#0c7d7f)!important;box-shadow:0 3px 0 var(--tqd),inset 0 2px 0 rgba(255,255,255,.35)!important}.go.i{background:linear-gradient(#9c7dd6,#7a5bb5 60%,#6b4da5)!important;box-shadow:0 3px 0 #543b86,inset 0 2px 0 rgba(255,255,255,.35)!important}.go:disabled{background:#c3cfd0!important;box-shadow:0 3px 0 #a5b4b5!important}
+#sheet>header{box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}.cells button,.giysi button,.ord,.gez button,.sira>*{box-shadow:0 2px 0 #b9d9d5}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -62,8 +67,10 @@ img{display:block;pointer-events:none}
  <div class="yan"><button class="rnd" id="setb" aria-label="Ayarlar"></button><button class="rnd" id="achb" aria-label="Başarımlar"></button><button class="rnd" id="gezb" aria-label="Çiftliği gez"></button><button class="rnd" id="carb" aria-label="Çarşı"></button><button class="rnd" id="duzb" aria-label="Taşı ve düzenle"></button></div>
  <div id="etki" hidden></div>
 </div>
-<div id="duzen" hidden><header><span>Taşımak istediğini tutup sürükle. Tarla, bina, ağıl, ağaç, süs, hepsi taşınır.</span><button class="go" id="duzx">Bitti</button></header></div>
+<div id="duzen" hidden><header><span>Taşımak istediğini tutup sürükle. Karakterin, tarlalar, binalar, süsler, hepsi taşınır.</span><button class="go" id="duzx">Bitti</button></header></div>
 <div id="perde"></div>
+<div id="elp" hidden aria-hidden="true"><svg width="58" height="58" viewBox="0 0 58 58"><path d="M20 30V12a5 5 0 0 1 10 0v14l1-1a4.600 4.600 0 0 1 8 2 4.600 4.600 0 0 1 7 3q3 2 2 7l-2 9q-2 9-11 9h-5q-6 0-10-6L10 37q-3-5 1-7.500 4-2 7 2z" fill="#ffe3cf" stroke="#3a2417" stroke-width="2.600" stroke-linejoin="round"/><path d="M30 26v8M38 28v7M45 31v5" stroke="#d9a589" stroke-width="2" stroke-linecap="round"/><circle cx="25" cy="8" r="7" fill="none" stroke="#fff" stroke-width="3"/></svg></div>
+<div id="fot" hidden><button class="go t" id="fotx">Kapat</button><button class="go" id="fotc">Fotoğraf çek</button></div>
 <div id="toast" role="status"></div>
 
 <style>
@@ -73,6 +80,8 @@ img{display:block;pointer-events:none}
 #dock button:active{background:#ffffff2e}
 #dock img{width:50px;height:50px}
 #dock s{position:absolute;top:2px;left:calc(50% + 12px);background:var(--red);border:2px solid #fff;color:#fff;border-radius:12px;min-width:22px;height:22px;font-size:13px;line-height:19px;text-decoration:none;text-align:center;padding:0 4px}
+#elp{position:absolute;left:0;top:0;width:58px;height:58px;pointer-events:none;z-index:7;filter:drop-shadow(0 3px 3px rgba(20,50,50,.45))}#elp svg{animation:tik 1s ease-in-out infinite;display:block;transform-origin:25px 8px}@keyframes tik{50%{transform:translate(4px,9px) scale(.94)}}#fot{position:absolute;left:0;right:0;bottom:var(--sb);display:flex;gap:10px;justify-content:center;padding:0 16px;z-index:6}#up img.kare{width:100%;height:auto;border-radius:14px;pointer-events:auto;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;margin-bottom:10px;box-shadow:0 4px 14px #0004}
+.yar{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:2px solid #e6f0ef;align-items:start}.yar:last-child{border:0}.yar h3{margin:0;font-size:17px;line-height:1.2}.yar p{margin:2px 0 0!important;font-weight:500;line-height:1.35}
 #duzen{z-index:3}#perde{position:absolute;inset:0;background:#0f8b8d;z-index:7;clip-path:circle(0 at 50% 55%);transition:clip-path .34s ease-in;pointer-events:none}#perde.on{clip-path:circle(120% at 50% 55%);pointer-events:auto}#hud.duz .yan,#hud.duz #goal,#hud.duz #etki{display:none}#etki{flex-direction:column;align-items:flex-start!important;gap:5px!important}#etki[hidden]{display:none}@media(max-height:480px){#hud .yan{grid-template-columns:auto auto auto;direction:rtl}}#etki span{white-space:nowrap;background:#fff;border-radius:16px;padding:2px 10px 2px 6px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 0 rgba(10,60,62,.35)}
 #duzen header,#seeds header,#place header{display:flex;align-items:center;gap:10px;color:#fff;padding:0 4px 6px;font-size:15px;line-height:1.2}
 #duzen header span,#seeds header span,#place header span{flex:1}

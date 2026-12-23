@@ -10,7 +10,7 @@ const RR=(col,x,y,w,h,r)=>{G.fillStyle=col;G.beginPath();G.roundRect(x,y,w,h,r);
 const sh=(rx,ry=rx*.42,x=0,y=0)=>E(x,y,rx,ry,'rgba(38,70,24,.26)');
 const LG=(x0,y0,x1,y1,...c)=>{const g=G.createLinearGradient(x0,y0,x1,y1);c.forEach((k,i)=>g.addColorStop(i/(c.length-1),k));return g};
 const SP={},SS=Math.min(2.6,Math.max(2,(window.devicePixelRatio||1)*1.25));
-function sprite(k,w,h,ox,oy,fn,s=SS){if(SP[k])return SP[k];const c=document.createElement('canvas');c.width=Math.ceil(w*s);c.height=Math.ceil(h*s);const o=G;G=c.getContext('2d');G.scale(s,s);G.translate(ox,oy);fn();G=o;return SP[k]={c,w,h,ox,oy}}
+let LOD=0;function sprite(k0,w,h,ox,oy,fn,s=0){const k=s||!LOD?k0:k0+'§';if(SP[k])return SP[k];s=s||(LOD?SS*2:SS);const c=document.createElement('canvas');c.width=Math.ceil(w*s);c.height=Math.ceil(h*s);const o=G;G=c.getContext('2d');G.scale(s,s);G.translate(ox,oy);fn();G=o;return SP[k]={c,w,h,ox,oy}}
 
 /* --- ekinler: taban noktası (0,0); r = olgun mu --- */
 const PL={
@@ -64,7 +64,7 @@ pano(){sh(30,8);L('#8a5a2e',6,'M-24 0V-50M24 0V-50');RR('#b47a41',-32,-54,64,38,
 kamyon(){sh(46,10,0,2);RR('#2b6f8f',-44,-36,56,26,4);RR('#3b8fb4',-44,-36,56,20,4);L('#2b6f8f',2,'M-30 -36V-12M-15 -36V-12M0 -36V-12');E(-32,-37,8,7,'#f3a23a');E(-19,-38,8,7,'#7cc353');E(-6,-37,8,7,'#e63a35');P('#e4475c','M14 -46H30Q36 -46 39 -36L44 -28Q46 -26 46 -10H14Z');P('#c22f44','M14 -18H46V-10H14Z');P('#bfe9f3','M19 -41H29Q32 -41 34 -35L36 -29H19Z');E(44,-19,2.4,3,'#ffe28a');for(const x of[-28,30]){E(x,-7,9,9,'#2d3336');E(x,-7,4,4,'#c8d2d4')}},
 kovan(){sh(17,6);L('#8a5a2e',4,'M-10 0V-8M10 0V-8');for(let i=0;i<3;i++){RR('#dca52e',-14+i,-19-i*11,28-i*2,11.5,3);RR('#f7cb52',-14+i,-19-i*11,15-i,11.5,3)}E(2,-13,4,2.6,'#5b3a1a');P('#fff','M-17 -40L0 -48L17 -40L15 -36H-15Z')},
 };
-function agac(k,r){sh(26,9);L(k==='zeytin'?'#8d7358':'#7d4f2b',k==='zeytin'?10:8,'M0 -1Q-4 -16 1 -34');if(k==='zeytin'){L('#8d7358',6,'M0 -22Q-10 -30 -14 -40M0 -24Q10 -32 15 -42')}
+let agac=function(k,r){sh(26,9);L(k==='zeytin'?'#8d7358':'#7d4f2b',k==='zeytin'?10:8,'M0 -1Q-4 -16 1 -34');if(k==='zeytin'){L('#8d7358',6,'M0 -22Q-10 -30 -14 -40M0 -24Q10 -32 15 -42')}
  const A=k==='zeytin'?['#5f8560','#7fa377','#a3c096']:['#3d8b3d','#5bb04b','#86cf63'];
  for(const[x,y,q]of[[-16,-44,15],[16,-46,15],[0,-38,15],[0,-60,18]])E(x,y,q,q*.9,A[0]);for(const[x,y,q]of[[-18,-49,12],[12,-51,12],[-3,-65,14],[-3,-46,11]])E(x,y,q,q*.86,A[1]);for(const[x,y,q]of[[-21,-54,6],[-7,-71,7],[9,-56,5]])E(x,y,q,q*.7,A[2]);
  const F=[[-20,-42],[-8,-52],[6,-60],[18,-46],[4,-42],[-14,-60],[14,-58],[-4,-70]];

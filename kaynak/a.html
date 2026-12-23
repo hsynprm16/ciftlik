@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Ahsen'in Çiftliği</title>
-<meta name="claude:search" content="Türkçe mobil çiftlik oyunu. Tarla ekilir, sulanır, parmak kaydırılarak hasat edilir; hayvanlar beslenir, atölyelerde ürün yapılır, sipariş, tezgâh ve tekneyle satış yapılır, gölde balık tutulur ve çiftlik süslenir. Deniz kıyısında, yukarıdan görünen renkli bir çiftlik haritası. A cozy farming game similar in genre to Hay Day or FarmVille, in Turkish.">
+<meta name="claude:search" content="Türkçe mobil çiftlik oyunu. Tarla ekilir, sulanır, parmak kaydırılarak hasat edilir; hayvanlar beslenir, kendi karakterinle çarşıya gidilip kıyafet seçilir, atölyelerde ürün yapılır, sipariş, tezgâh ve tekneyle satış yapılır, gölde balık tutulur ve çiftlik süslenir. Deniz kıyısında, yukarıdan görünen renkli bir çiftlik haritası. A cozy farming game similar in genre to Hay Day or FarmVille, in Turkish.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -59,19 +59,23 @@ img{display:block;pointer-events:none}
   <div style="display:flex;gap:6px"><button class="pill coin" id="coinb" aria-label="Para"></button><button class="pill coin" id="incib" aria-label="İnci"></button></div>
  </div>
  <div style="justify-content:flex-start"><button id="goal"></button></div>
- <div class="yan"><button class="rnd" id="setb" aria-label="Ayarlar"></button><button class="rnd" id="achb" aria-label="Başarımlar"></button><button class="rnd" id="gezb" aria-label="Çiftliği gez"></button></div>
+ <div class="yan"><button class="rnd" id="setb" aria-label="Ayarlar"></button><button class="rnd" id="achb" aria-label="Başarımlar"></button><button class="rnd" id="gezb" aria-label="Çiftliği gez"></button><button class="rnd" id="carb" aria-label="Çarşı"></button><button class="rnd" id="duzb" aria-label="Taşı ve düzenle"></button></div>
+ <div id="etki" hidden></div>
 </div>
+<div id="duzen" hidden><header><span>Taşımak istediğini tutup sürükle. Tarla, bina, ağıl, ağaç, süs, hepsi taşınır.</span><button class="go" id="duzx">Bitti</button></header></div>
+<div id="perde"></div>
 <div id="toast" role="status"></div>
 
 <style>
-#dock,#seeds,#place{position:absolute;left:0;right:0;bottom:0;margin:auto;max-width:560px;background:var(--tq);border-radius:26px 26px 0 0;padding:8px 10px var(--sb);box-shadow:0 -4px 0 var(--tqd)}
+#dock,#seeds,#place,#duzen{position:absolute;left:0;right:0;bottom:0;margin:auto;max-width:560px;background:var(--tq);border-radius:26px 26px 0 0;padding:8px 10px var(--sb);box-shadow:0 -4px 0 var(--tqd)}
 #dock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 #dock button{color:#fff;font-weight:700;font-size:14px;line-height:1.1;display:grid;justify-items:center;gap:2px;padding:2px 0 4px;position:relative;border-radius:16px}
 #dock button:active{background:#ffffff2e}
 #dock img{width:50px;height:50px}
 #dock s{position:absolute;top:2px;left:calc(50% + 12px);background:var(--red);border:2px solid #fff;color:#fff;border-radius:12px;min-width:22px;height:22px;font-size:13px;line-height:19px;text-decoration:none;text-align:center;padding:0 4px}
-#seeds header,#place header{display:flex;align-items:center;gap:10px;color:#fff;padding:0 4px 6px;font-size:15px;line-height:1.2}
-#seeds header span,#place header span{flex:1}
+#duzen{z-index:3}#perde{position:absolute;inset:0;background:#0f8b8d;z-index:7;clip-path:circle(0 at 50% 55%);transition:clip-path .34s ease-in;pointer-events:none}#perde.on{clip-path:circle(120% at 50% 55%);pointer-events:auto}#hud.duz .yan,#hud.duz #goal,#hud.duz #etki{display:none}#etki{flex-direction:column;align-items:flex-start!important;gap:5px!important}#etki[hidden]{display:none}@media(max-height:480px){#hud .yan{grid-template-columns:auto auto auto;direction:rtl}}#etki span{white-space:nowrap;background:#fff;border-radius:16px;padding:2px 10px 2px 6px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 0 rgba(10,60,62,.35)}
+#duzen header,#seeds header,#place header{display:flex;align-items:center;gap:10px;color:#fff;padding:0 4px 6px;font-size:15px;line-height:1.2}
+#duzen header span,#seeds header span,#place header span{flex:1}
 #seedl{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:none;touch-action:pan-x}
 #seedl button{flex:0 0 86px;background:#fff;border-radius:16px;padding:6px 4px;display:grid;justify-items:center;font-size:13px;line-height:1.15;border:4px solid #fff}
 #seedl button.on{border-color:var(--sun);background:#fff6d9}
@@ -135,7 +139,7 @@ img{display:block;pointer-events:none}
 #up{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:20px;background:#0b3437c2}
 #up>div{background:#fff;border-radius:28px;padding:22px 20px 20px;width:min(100%,380px);text-align:center;max-height:88%;overflow:auto}
 #up h2{margin:4px 0 2px;font-size:32px;line-height:1.05;font-weight:800}
-#up p{margin:0 0 12px;color:var(--soft)}
+#up .mp{margin:0 0 12px;color:var(--soft)}#up p{margin:0 0 12px;color:var(--soft)}
 #up .mp{margin:0 0 14px;color:var(--soft)}
 
 #up .big{margin:0 auto;width:96px;height:96px}
@@ -152,6 +156,10 @@ img{display:block;pointer-events:none}
 .act{display:flex;gap:8px;margin-bottom:12px}.act .go{flex:1}.go.i{background:#7a5bb5;box-shadow:0 3px 0 #543b86}
 .kasa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.kasa>*{background:#e2b478;border-radius:16px;padding:8px 4px;display:grid;justify-items:center;gap:2px;font-size:14px;line-height:1.2;border:3px solid #b98344;color:#4a2a10}.kasa .ok{background:var(--sun);border-color:#d69a14}.kasa .tam{background:#cfe9b8;border-color:#7fb95a}.kasa .no{color:#a01c30;font-weight:700}
 .ac{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:2px solid #e6f0ef}.ac h3{margin:0;font-size:17px;line-height:1.2}.ac small{font-size:14px;color:var(--soft);display:block;line-height:1.2;font-weight:500}.ac .bar{margin:5px 0 0;height:10px}.ac .go{min-width:78px;padding:6px 10px}
+.mek{background:#ffe9ed;color:#5a1a27;border-radius:18px;padding:14px 16px 10px;font-size:18px;line-height:1.35;text-align:left;margin-bottom:14px}.mek b{display:block;text-align:right;color:var(--red);margin-top:4px}.tar{display:block;color:var(--soft);font-size:14px;margin-bottom:4px}
+.vitrin{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:center;background:linear-gradient(#cfeef0,#d8efc4);border-radius:22px;padding:8px 14px 8px 8px;margin-bottom:12px}.vitrin canvas{width:132px;height:186px;display:block}.vitrin h3{margin:0 0 4px;font-size:20px;line-height:1.15}.vitrin small{display:block;font-size:14px;font-weight:600;color:var(--soft);line-height:1.25;margin-bottom:8px}.vitrin .go{width:100%}
+.giysi{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}.giysi button{background:var(--tql);border:3px solid transparent;border-radius:16px;padding:5px 3px 6px;display:grid;justify-items:center;align-content:start;font-size:13px;line-height:1.15;gap:2px}.giysi .on{border-color:var(--red);background:#fff}.giysi .kil{opacity:.62}.giysi .takili{background:#cfe9b8}
+.renk{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 14px}.renk button{width:46px;height:46px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px #c3d6d6}.renk .on{box-shadow:0 0 0 4px var(--red)}
 .gez{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gez button{background:var(--tql);border-radius:16px;display:flex;align-items:center;gap:10px;padding:8px 10px;text-align:left;line-height:1.15;min-height:64px}
 .miktar{display:flex;align-items:center;gap:10px;margin:10px 0}.miktar span{flex:1}.miktar .q{width:44px;height:44px;border-radius:50%;background:var(--tql);font-size:24px;font-weight:800;line-height:1}.miktar b{min-width:64px;text-align:center;font-size:19px}
 .orta{display:grid;justify-items:center;text-align:center}.orta h3{margin:4px 0;font-size:22px;line-height:1.15}

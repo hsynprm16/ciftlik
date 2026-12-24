@@ -4,6 +4,6 @@ cd "$(dirname "$0")"
 python3 - "${1:-../index.html}" <<'PY'
 import sys
 o=lambda f:open(f,encoding='utf-8').read()
-h=o('a.html')+'<script>\n{\n'+''.join(o(f) for f in('art.js','art2.js','art3.js','data.js','ses.js','notlar.js','mantik.js','dunya.js','ui.js'))+'}\n</script>\n</body></html>\n'
-open(sys.argv[1],'w',encoding='utf-8').write(h.replace('<link rel="stylesheet"',o('head.html')+'<link rel="stylesheet"',1))
+h=o('a.html')+'<script>\n{\n'+''.join(o(f) for f in('art.js','art2.js','art3.js','data.js','ses.js','notlar.js','birlestir.js','mantik.js','dunya.js','ui.js'))+'}\n</script>\n</body></html>\n'
+open(sys.argv[1],'w',encoding='utf-8',newline='\n').write(h.replace('<link rel="stylesheet"',o('head.html')+'<link rel="stylesheet"',1))
 PY

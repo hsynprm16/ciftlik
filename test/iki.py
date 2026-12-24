@@ -31,6 +31,7 @@ try:
   with sync_playwright() as p:
     b=p.webkit.launch()
     ileri=kayitYap(b,9,4321);geri=kayitYap(b,2,77)
+    z=ac(b,f'/#c={KOD}&ben=1');olana(lambda:(z.evaluate('()=>__t.kapa()') if 'hoş geldin' in z.locator('#up').inner_text() else None) or 'Bu çiftlik boş' in z.locator('#up').inner_text(),'boş çiftlik ortak yapılamaz');tamam(db()['kayit'] is None and z.locator('#orte').count()==0,'boş çiftlikten kayıt yazılmaz');z.context.close()
     a=ac(b,f'/#c={KOD}&ben=1',ileri)
     olana(lambda:a.locator('#up').is_visible() and 'Ortak çiftlik bu olsun mu' in a.locator('#up').inner_text(),'eşe kurulum sorusu gelir')
     tamam('4.321' in a.locator('#up').inner_text(),'soru altını gösterir');tamam(db()['kayit'] is None,'onaydan önce hiçbir şey yazılmaz')

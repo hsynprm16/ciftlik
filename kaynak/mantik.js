@@ -40,7 +40,9 @@ const want=w=>Object.fromEntries(Object.entries(obj(w)).filter(([k])=>IT[k]).map
 /* Yeni binaların altında kalan süsleri en yakın boş yere taşı, yer yoksa depoya koy */
 function yerles(f){const D0=f.decor;f.decor=[];for(const d of D0){let b=null;const L0=nesne(f);if(bos('d',d.x,d.y,null,f,d.k,L0))b=d;else{let m=1e9;for(let x=260;x<1840;x+=22)for(let y=450;y<1550;y+=18){const q=Math.hypot(x-d.x,y-d.y);if(q<m&&q<460&&bos('d',x,y,null,f,d.k,L0)){m=q;b={k:d.k,x,y,i:d.i}}}}if(b)f.decor.push(b);else f.env[d.k]=(f.env[d.k]||0)+1}}
 function sonraki(f){const g=GO.find(g=>!f.gd[g[0]]&&g[5]<=f.lv)||GO.find(g=>!f.gd[g[0]]&&g[5]<=f.lv+1);return g?g[0]:'son'}
-let _yt=0;function flush(){clearTimeout(_sv);_sv=0;S.ts=now();try{const j=JSON.stringify(S);localStorage.setItem(KEY,j);if(now()-_yt>60e3){_yt=now();localStorage.setItem(KEY+'_yedek',j)}okSave=true}catch{okSave=false}}
+let _yt=0;let bekleT=0;const uretBekle=()=>now()<bekleT; // ortak kayıt gelmeden rastgele sipariş ve iş üretme
+function flush(){diskeYaz();if(typeof ORT!=='undefined')ORT?.degisti()}
+function diskeYaz(){clearTimeout(_sv);_sv=0;S.ts=now();try{const j=JSON.stringify(S);localStorage.setItem(KEY,j);if(now()-_yt>60e3){_yt=now();localStorage.setItem(KEY+'_yedek',j)}okSave=true}catch{okSave=false}}
 const save=()=>{_sv||=setTimeout(flush,300)};
 
 /* ---------- Ses ---------- */
@@ -77,7 +79,7 @@ function newOrder(){const A=avs(),n=Math.min(A.length,1+(Math.random()*Math.min(
  for(let i=0;i<n;i++){const B=A.filter(k=>!w[k]).sort((a,b)=>val(a)-val(b)),k=Math.random()<.45?B[Math.max(0,B.length-1-(Math.random()*7|0))]:pick(B),q=RC[k]?1+(Math.random()*(S.lv>6?2:1.3)|0):CR[k]?2+(Math.random()*(3+S.lv/3)|0):rint(1,3);w[k]=q;v+=q*val(k)}
  const used=S.orders.map(o=>o.f);let f;do f=Math.random()*8|0;while(used.includes(f));return{f,w,c:Math.round(v*1.5+6),x:Math.round(v/9)+3}}
 const nOrd=()=>S.lv>=8?5:S.lv>=4?4:3;
-function refill(){let ch=0;while(S.orders.length<nOrd()){S.orders.push(S.orders.length||S.nord>3?newOrder():{f:0,w:{bugday:4},c:36,x:8});ch=1}S.orders=S.orders.map(o=>o.at&&now()>=o.at?(ch=1,newOrder()):o);
+function refill(){let ch=0;if(uretBekle())return ch;while(S.orders.length<nOrd()){S.orders.push(S.orders.length||S.nord>3?newOrder():{f:0,w:{bugday:4},c:36,x:8});ch=1}S.orders=S.orders.map(o=>o.at&&now()>=o.at?(ch=1,newOrder()):o);
  if(S.lv>=5){const t=S.te;if(!t||t.at&&now()>=t.at){newBoat();ch=1}else if(t.cr&&now()>=t.end){S.te={at:now()+20*DK};ch=1}}return ch}
 const can=w=>Object.entries(w).every(([k,n])=>have(k)>=n);
 const crate=c=>have(c.k)>=c.n;
@@ -137,7 +139,7 @@ function mola(i){const[ik,n,a,c,l,t,dk]=KAFE[i];if(S.lv<l||!pay(c))return;S.bo[t
 function arsaAl(k){const a=AR[k];if(S.ar[k]||S.lv<a[1]||!pay(a[2]))return;S.ar[k]=1;ev('arsa');snd('lv');closeS();mkGround();degisti();const[x,y,w,h]=a[3];for(let i=0;i<24;i++)puff(x+Math.random()*w,y+Math.random()*h,'#7cc44e');xp(40);dirty();modal('arazi',`${a[0]} açıldı!`,'Tarla, atölye, ağıl ya da süslerini buraya taşıyabilirsin.','')}
 /* ---------- Günlük işler, sürpriz sandık ---------- */
 const GUNP={hasat:['tarla hasat et','bugday',1,l=>10+l],siparis:['sipariş teslim et','n_ord',1,()=>3],sula:['ekin sula','su',1,l=>6+(l>>1)],topla:['hayvan ya da ağaç ürünü topla','yumurta',2,l=>5+(l>>1)],pisir:['atölyede ürün yap','ekmek',2,l=>Math.min(8,3+(l>>2))],sev:['hayvan sev','a_kedi',1,()=>3],misafir:['misafire satış yap','yz2',3,()=>2],tezgah:['tezgâha ürün koy','tezgah',3,()=>2],balik:['balık tut','sazan',4,()=>2],sandik:['tekne sandığı doldur','sandik',5,()=>2]};
-function gunluk(){if(S.gun.d===today())return;const K=Object.keys(GUNP).filter(k=>S.lv>=GUNP[k][2]).sort(()=>Math.random()-.5).slice(0,3);S.gun={d:today(),g:K.map(k=>({k,n:GUNP[k][3](S.lv),p:0,o:0})),b:0};save()}
+function gunluk(){if(S.gun.d===today()||uretBekle())return;const K=Object.keys(GUNP).filter(k=>S.lv>=GUNP[k][2]).sort(()=>Math.random()-.5).slice(0,3);S.gun={d:today(),g:K.map(k=>({k,n:GUNP[k][3](S.lv),p:0,o:0})),b:0};save()}
 const gunO=()=>80+S.lv*30;
 function gunAl(i){const q=S.gun.g[i];if(!q||q.o||q.p<q.n)return;q.o=1;S.coin+=gunO();xp(8+S.lv);snd('para');toast(`${nf(gunO())} altın kazandın!`);dirty()}
 function gunBonus(){if(S.gun.b||S.gun.g.length<3||S.gun.g.some(q=>!q.o))return;S.gun.b=1;S.inci+=3;S.gub+=2;snd('lv');modal('hazine','Bugünün işleri bitti!','Harikasın, dinlenmeyi hak ettin.',`<li>${ic('inci',56)}3 inci</li><li>${ic('gubre',56)}2 gübre</li>`);dirty()}

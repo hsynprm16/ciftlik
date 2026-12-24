@@ -57,4 +57,4 @@ function esitleyici({db,kimlik,depo,al,koy,mesgul=()=>false,katil=()=>true,oyunc
   k.addEventListener('put',e=>{if(k===es)olay(e)});k.addEventListener('patch',()=>{if(k===es)baglan()});
   const kop=async()=>{if(k!==es||bitti)return;k.close();de('kopuk');clearTimeout(zBag);zBag=setTimeout(baglan,tekrar);try{await iste('/oyuncu/'+kimlik.ben)}catch(e){hata(e)}};
   k.addEventListener('cancel',kop);k.addEventListener('auth_revoked',kop);k.onerror=kop;k.onopen=()=>{if(bekleyen)gonder()}}
- return{basla(){baglan();if(bekleyen)gonder()},kur,degisti,oyuncu,baglan,bagliMi:()=>!!taban,dur(){bitti=true;es?.close();for(const z of[zYaz,zUyg,zBag,zOy])clearTimeout(z)}}}
+ return{hemen(){if(taban&&!bitti)gonder()},basla(){baglan();if(bekleyen)gonder()},kur,degisti,oyuncu,baglan,bagliMi:()=>!!taban,dur(){bitti=true;es?.close();for(const z of[zYaz,zUyg,zBag,zOy])clearTimeout(z)}}}

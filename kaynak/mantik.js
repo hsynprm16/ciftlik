@@ -26,7 +26,7 @@ function clean(o){const f=fresh();if(!o||typeof o!=='object'||o.v!==1)return f;c
  f.decor=arr(o.decor).filter(d=>DE[d?.k]).slice(0,160).map(d=>({k:d.k,x:num(d.x,700,W),y:num(d.y,1100,H),i:d.i}));
  f.gift={d:String(o.gift?.d||'').slice(0,12),n:num(o.gift?.n)|0};f.set={};for(const k of['snd','amb','night','kar','yol','el'])f.set[k]=o.set?.[k]===0?0:1;
  for(const k in obj(o.yer))if(P0(k)&&Array.isArray(o.yer[k]))f.yer[k]=[num(o.yer[k][0],700,W),num(o.yer[k][1],1100,H)];for(const k in AR)if(o.ar?.[k])f.ar[k]=1;
- const kr=obj(o.kr);for(const[k,A]of[['ten',TEN],['goz',GOZ],['kas',KAS],['dudak',DUDAK]])if(A[kr[k]|0])f.kr[k]=kr[k]|0;for(const t in DOLAP){for(const k in DOLAP[t])if(o.gar?.[t+':'+k])f.gar[t+':'+k]=1;if(Object.hasOwn(DOLAP[t],kr[t])&&(f.gar[t+':'+kr[t]]||!DOLAP[t][kr[t]][FI[t]]))f.kr[t]=kr[t]}
+ const kr=obj(o.kr);if(kr.tip==='e')f.kr=KR0E();for(const[k,A]of[['ten',TEN],['goz',GOZ],['kas',KAS],['dudak',DUDAK]])if(A[kr[k]|0])f.kr[k]=kr[k]|0;for(const t in DOLAP){for(const k in DOLAP[t])if(o.gar?.[t+':'+k])f.gar[t+':'+k]=1;if(t in f.kr&&Object.hasOwn(DOLAP[t],kr[t])&&(f.gar[t+':'+kr[t]]||!DOLAP[t][kr[t]][FI[t]]))f.kr[t]=kr[t]}
  f.gub=num(o.gub,1,999)|0;f.mk={d:String(o.mk?.d||'').slice(0,12),s:{}};for(const k in obj(o.mk?.s))if(IT[k])f.mk.s[k]=num(o.mk.s[k],0,99)|0;f.bo={x:num(o.bo?.x),a:num(o.bo?.a)};
  f.notes=arr(o.notes).slice(-400).filter(q=>Array.isArray(q)&&notT(q[1])).map(q=>[String(q[0]).slice(0,12),typeof q[1]==='number'?q[1]:String(q[1])]);
  if(Array.isArray(o.kz))f.kz=[num(o.kz[0],700,W),num(o.kz[1],700,H)];

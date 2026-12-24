@@ -13,7 +13,7 @@ const YEDEK_YOK='Bu telefonda yedek alınamadı, bu yüzden bağlanmadım. Çift
 function ortakSor(baslik,metin,evet,hayir,f){if(acik()||sheet||placing||duz||tut)return void setTimeout(()=>ortakSor(baslik,metin,evet,hayir,f),500);
  pencere(`<div class="big">${ic('ev',96)}</div><h2>${baslik}</h2><p>${metin}</p><button class="go" id="orte">${evet}</button><button class="kap" id="orth">${hayir}</button>`);$('orth').onclick=kapa;$('orte').onclick=()=>{kapa();f()}}
 const ozet=o=>`${o.lv}. seviye, ${nf(o.coin)} altın`;
-function ortakKatil(u){if(BEN===2||yepyeni||ortakIzin){if(ortakYedek())return true;if(!ortakSoruldu){ortakSoruldu=true;toast(YEDEK_YOK)}return false}
+function ortakKatil(u){if(BEN===2||yepyeni||ortakIzin){if(ortakYedek()){if((S.kr.tip==='e')!==(BEN===2)){S.kr=BEN===2?KR0E():KR0();krDegis()}return true}if(!ortakSoruldu){ortakSoruldu=true;toast(YEDEK_YOK)}return false}
  if(!ortakSoruldu){ortakSoruldu=true;ortakSor('Ortak çiftlik bulundu',`Bu telefondaki çiftlik: ${ozet(S)}.<br>Ortak çiftlik: ${ozet(u)}.<br>Geçersen buradaki çiftliğin yedeği telefonda kalır.`,'Ortak çiftliğe geç','Şimdilik kalsın',()=>{ortakIzin=true;ORT.baglan()})}return false}
 function ortakDurumu(x){ortakDurum=x;if(x!=='kopuk')bekleT=0;
  if(x==='bos'&&!ortakMi()&&!ortakSoruldu){ortakSoruldu=true;

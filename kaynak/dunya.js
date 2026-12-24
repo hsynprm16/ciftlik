@@ -108,7 +108,7 @@ function step(dt){walkKz(dt);if(sahne==='carsi'){for(const n of NP2)walk(n,dt,46
 function walk(a,dt,v,pk){a.b=Math.max(0,(a.b||0)-dt);if(a.wait>0){a.wait-=dt;a.go=0;if(a.wait<=0)[a.tx,a.ty]=pk();return}const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy);if(!(d>=2)){a.wait=rnd(1.5,5);return}a.go=1;a.x+=dx/d*v*dt;a.y+=dy/d*v*dt;if(Math.abs(dx)>2)a.f=a.fx=dx>0?1:-1}
 function walkKz(dt){kz.t+=dt;if(!kz.go)return;const dx=kz.tx-kz.x,dy=kz.ty-kz.y,d=Math.hypot(dx,dy),v=(d>420?460:300)*dt;if(d<=v){kz.x=kz.tx;kz.y=kz.ty;kz.go=0;kz.arka=0;const s=kz.son;kz.son=null;s?.();return}kz.x+=dx/d*v;kz.y+=dy/d*v;if(Math.abs(dx)>3)kz.f=dx>0?1:-1;kz.arka=dy<-Math.abs(dx)*.9?1:0}
 const hop=a=>a.b>0?{sy:1+Math.sin(a.b*30)*.12}:{};
-const kzSp=(f,ar,kr)=>sprite('kz'+f+ar+kr,66,104,33,94,()=>{G.scale(.5,.5);sh(24,8);kiz(S.kr,f,ar,kr)});
+const kzSp=(f,ar,kr)=>sprite('kz'+f+ar+kr,66,104,33,94,()=>{G.scale(.5,.5);sh(24,8);kisiCiz(S.kr,f,ar,kr)});
 const kzCiz=t=>{const f=kz.go&&!still.matches?1+(kz.t*8|0)%4:0,kr=!kz.go&&kz.t%3.6<.14?1:0;D(kzSp(f,kz.arka,kr),kz.x,kz.y,{fx:kz.f<0?-1:1,sy:kz.go?1:1+Math.sin(t*2.2)*.008})};
 
 function cizAna(ms){const t=ms/1000,q=still.matches?0:1,T=now(),x0=wx(0),y0=wy(0),x1=wx(vw),y1=wy(vh);

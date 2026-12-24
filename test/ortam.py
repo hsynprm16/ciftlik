@@ -1,0 +1,29 @@
+# iki.py ve guvenlik.py'nin ortak başlangıcı. İki oyunu WebKit'te sahte veritabanıyla yan yana dener: python test/iki.py [ekran görüntüsü klasörü]
+import subprocess,sys,json,time,urllib.request,pathlib
+from playwright.sync_api import sync_playwright
+K=pathlib.Path(__file__).parent;KOD='testkod_ciftlik_1234567890';CIK=pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else None
+sun=subprocess.Popen(['node',str(K/'sunucu.js')],stdout=subprocess.PIPE,text=True);U=sun.stdout.readline().strip()
+db=lambda:json.load(urllib.request.urlopen(U+'/_db'))
+hatalar=[];gecen=[]
+def olana(f,ad,sn=6):
+    son=time.time()+sn
+    while time.time()<son:
+        if f():gecen.append(ad);print('✔',ad);return
+        time.sleep(.05)
+    raise SystemExit('✖ '+ad)
+def tamam(k,ad):
+    if not k:raise SystemExit('✖ '+ad)
+    gecen.append(ad);print('✔',ad)
+def ac(b,yol,kayit=None):
+    c=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,has_touch=True,locale='tr-TR',timezone_id='Europe/Istanbul')
+    c.route('**/fonts.g*/**',lambda r:r.abort())
+    if kayit is not None:c.add_init_script("if(!localStorage.getItem('ciftlik1'))localStorage.setItem('ciftlik1',%s)"%json.dumps(json.dumps(kayit)))
+    s=c.new_page();s.on('pageerror',lambda e:hatalar.append(str(e)));s.on('console',lambda m:m.type=='error' and 'ERR_FAILED' not in m.text and 'fonts' not in m.text and '412' not in m.text and 'internal error' not in m.text and hatalar.append(m.text));s.istek=[]
+    s.on('request',lambda r:'/c/' in r.url and s.istek.append(r.url));s.goto(U+yol)
+    try:s.wait_for_function('window.__t&&__t.S',timeout=8000)
+    except Exception:raise SystemExit('✖ oyun açılmadı: '+str(hatalar[:4]))
+    return s
+kapat=lambda s:s.evaluate("()=>{for(let i=0;i<9&&__t.acik();i++)__t.kapa()}")
+S=lambda s,y:s.evaluate('()=>__t.S.'+y)
+def kayitYap(b,lv,coin):
+    s=ac(b,'/?db=yok');kapat(s);k=s.evaluate("([lv,coin])=>{const o=JSON.parse(JSON.stringify(__t.S));Object.assign(o,{lv,coin,yeni:0,gd:{e0:1,e1:1},gi:'e2',ts:Date.now()});return o}",[lv,coin]);s.context.close();return k

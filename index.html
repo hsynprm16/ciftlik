@@ -808,7 +808,7 @@ function clean(o){const f=fresh();if(!o||typeof o!=='object'||o.v!==1)return f;c
   f.ol={n:Math.min(999,num(o.ol?.n,6)|0)};f.ca=String(o.ca||'').slice(0,12);for(const k in PET)if(o.pet?.[k])f.pet[k]=1;for(const k in DE)if(o.env?.[k]>0)f.env[k]=num(o.env[k],0,99)|0;
   for(const[k]of AC){f.st[k]=num(o.st?.[k]);f.ac[k]=num(o.ac?.[k],0,3)|0}for(const g of GO)if(o.gd?.[g[0]])f.gd[g[0]]=1;f.gi=GO.some(g=>g[0]===o.gi)||o.gi==='son'?o.gi:'';f.yeni=o.yeni?1:0;for(const k in obj(o.sev))if(k==='kedi'||PET[k])f.sev[k]=num(o.sev[k])}
  else{const g=num(o.goal)|0;for(let i=0;i<Math.min(21,g);i++)f.gd['e'+i]=1;f.gi=g<21?'e'+g:'';f.nord=g;f.sev={kedi:num(o.cat)};f.inci=5;f.yeni=1}
- f.decor=arr(o.decor).filter(d=>DE[d?.k]).slice(0,160).map(d=>({k:d.k,x:num(d.x,700,W),y:num(d.y,1100,H),i:d.i}));
+ f.decor=arr(o.decor).filter(d=>DE[d?.k]).slice(0,1000).map(d=>({k:d.k,x:num(d.x,700,W),y:num(d.y,1100,H),i:d.i}));
  f.gift={d:String(o.gift?.d||'').slice(0,12),n:num(o.gift?.n)|0};f.set={};for(const k of['snd','amb','night','kar','yol','el'])f.set[k]=o.set?.[k]===0?0:1;
  for(const k in obj(o.yer))if(P0(k)&&Array.isArray(o.yer[k]))f.yer[k]=[num(o.yer[k][0],700,W),num(o.yer[k][1],1100,H)];for(const k in AR)if(o.ar?.[k])f.ar[k]=1;
  const kr=obj(o.kr);if(kr.tip==='e')f.kr=KR0E();for(const[k,A]of[['ten',TEN],['goz',GOZ],['kas',KAS],['dudak',DUDAK]])if(A[kr[k]|0])f.kr[k]=kr[k]|0;for(const t in DOLAP){for(const k in DOLAP[t])if(o.gar?.[t+':'+k])f.gar[t+':'+k]=1;if(t in f.kr&&Object.hasOwn(DOLAP[t],kr[t])&&(f.gar[t+':'+kr[t]]||!DOLAP[t][kr[t]][FI[t]]))f.kr[t]=kr[t]}
@@ -827,7 +827,10 @@ function yerles(f){const D0=f.decor;f.decor=[];for(const d of D0){let b=null;con
 function sonraki(f){const g=GO.find(g=>!f.gd[g[0]]&&g[5]<=f.lv)||GO.find(g=>!f.gd[g[0]]&&g[5]<=f.lv+1);return g?g[0]:'son'}
 let _yt=0;let bekleT=0;const uretBekle=()=>now()<bekleT; // ortak kayıt gelmeden rastgele sipariş ve iş üretme
 function flush(){diskeYaz();if(typeof ORT!=='undefined')ORT?.degisti()}
-function diskeYaz(){clearTimeout(_sv);_sv=0;S.ts=now();try{const j=JSON.stringify(S);localStorage.setItem(KEY,j);if(now()-_yt>60e3){_yt=now();localStorage.setItem(KEY+'_yedek',j)}okSave=true}catch{okSave=false}}
+/* Eşitleme durumu kaydın içinde (_ort) durur. Aynı oyun ikinci bir sekmede açılınca eskisi kayda yazamaz. */
+let ortIlk=null,sahip='';const sahiplen=()=>{sahip=yeniKimlik()+yeniKimlik();try{localStorage.setItem('ciftlik_sahip',sahip)}catch{}},eskiSekme=()=>{try{const s=localStorage.getItem('ciftlik_sahip');return!!sahip&&s!==null&&s!==sahip}catch{return false}};
+const ortDurum=()=>typeof ORT!=='undefined'&&ORT?ORT.durumu():ortIlk;
+function diskeYaz(){clearTimeout(_sv);_sv=0;if(eskiSekme())return false;S.ts=now();try{const o=ortDurum(),j=JSON.stringify(o?{...S,_ort:o}:S);localStorage.setItem(KEY,j);okSave=true;if(now()-_yt>60e3){_yt=now();try{localStorage.setItem(KEY+'_yedek',j)}catch{}}}catch{okSave=false}return okSave}
 const save=()=>{_sv||=setTimeout(flush,300)};
 
 /* ---------- Ses ---------- */
@@ -924,7 +927,9 @@ function mola(i){const[ik,n,a,c,l,t,dk]=KAFE[i];if(S.lv<l||!pay(c))return;S.bo[t
 function arsaAl(k){const a=AR[k];if(S.ar[k]||S.lv<a[1]||!pay(a[2]))return;S.ar[k]=1;ev('arsa');snd('lv');closeS();mkGround();degisti();const[x,y,w,h]=a[3];for(let i=0;i<24;i++)puff(x+Math.random()*w,y+Math.random()*h,'#7cc44e');xp(40);dirty();modal('arazi',`${a[0]} açıldı!`,'Tarla, atölye, ağıl ya da süslerini buraya taşıyabilirsin.','')}
 /* ---------- Günlük işler, sürpriz sandık ---------- */
 const GUNP={hasat:['tarla hasat et','bugday',1,l=>10+l],siparis:['sipariş teslim et','n_ord',1,()=>3],sula:['ekin sula','su',1,l=>6+(l>>1)],topla:['hayvan ya da ağaç ürünü topla','yumurta',2,l=>5+(l>>1)],pisir:['atölyede ürün yap','ekmek',2,l=>Math.min(8,3+(l>>2))],sev:['hayvan sev','a_kedi',1,()=>3],misafir:['misafire satış yap','yz2',3,()=>2],tezgah:['tezgâha ürün koy','tezgah',3,()=>2],balik:['balık tut','sazan',4,()=>2],sandik:['tekne sandığı doldur','sandik',5,()=>2]};
-function gunluk(){if(S.gun.d===today()||uretBekle())return;const K=Object.keys(GUNP).filter(k=>S.lv>=GUNP[k][2]).sort(()=>Math.random()-.5).slice(0,3);S.gun={d:today(),g:K.map(k=>({k,n:GUNP[k][3](S.lv),p:0,o:0})),b:0};save()}
+/* iki telefonun günü gece yarısı ya da saat farkıyla ayrılırsa günün işleri gidip gelmesin */
+const gunNo=d=>{const[y,a,g]=String(d).split('-').map(Number);return g?Date.UTC(y,a-1,g)/864e5:0};
+function gunluk(){const fark=gunNo(today())-gunNo(S.gun.d);if(fark===0||fark===-1||uretBekle())return;const K=Object.keys(GUNP).filter(k=>S.lv>=GUNP[k][2]).sort(()=>Math.random()-.5).slice(0,3);S.gun={d:today(),g:K.map(k=>({k,n:GUNP[k][3](S.lv),p:0,o:0})),b:0};save()}
 const gunO=()=>80+S.lv*30;
 function gunAl(i){const q=S.gun.g[i];if(!q||q.o||q.p<q.n)return;q.o=1;S.coin+=gunO();xp(8+S.lv);snd('para');toast(`${nf(gunO())} altın kazandın!`);dirty()}
 function gunBonus(){if(S.gun.b||S.gun.g.length<3||S.gun.g.some(q=>!q.o))return;S.gun.b=1;S.inci+=3;S.gub+=2;snd('lv');modal('hazine','Bugünün işleri bitti!','Harikasın, dinlenmeyi hak ettin.',`<li>${ic('inci',56)}3 inci</li><li>${ic('gubre',56)}2 gübre</li>`);dirty()}
@@ -1161,64 +1166,81 @@ cv.addEventListener('wheel',e=>{e.preventDefault();yak(Math.exp(-e.deltaY*.0012)
 document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('contextmenu',e=>{if(!/INPUT|TEXTAREA/.test(e.target.tagName))e.preventDefault()});document.addEventListener('click',sesYukle,{once:true});
 /* ---------- Ortak çiftlik: eşitleme ----------
    Kayıt metin olarak durur: veritabanı boş dizileri ve null alanları siler.
-   Oyun S'yi yerinde değiştirir; gönderilen hâl bu yüzden gerçek kopyadır.
-   Saklanan taban, telefondaki S'nin türediği hâldir; farklar hep ona göre hesaplanır. */
+   st = {k kod, t taban, n tabanın sıra numarası, b gönderilmekte olan yazma}. Taban, S'nin türediği hâldir.
+   st her zaman S ile AYNI yazmada saklanır (sakla); ikisi ayrı düşerse fark yanlış hesaplanır ve emek silinir.
+   Oyun S'yi yerinde değiştirir; gönderilen hâl bu yüzden gerçek kopyadır. */
+const ORTAK_SURUM=1; // ürün, hayvan, kıyafet, tarif gibi içerik ya da kayıt biçimi değişince artır: eski sürümlü telefon yazmayı bırakır
 function kimlikOku(m){const q=new URLSearchParams((/#(\S+)/.exec(String(m||''))||[])[1]||''),k=q.get('c')||'',b=q.get('ben');return/^[\w-]{20,80}$/.test(k)&&/^[12]$/.test(b||'')?{k,ben:+b}:null}
-function esitleyici({db,kimlik,depo,al,koy,mesgul=()=>false,katil=()=>true,oyuncuGeldi=()=>{},durum=()=>{},getir=(...a)=>fetch(...a),Kaynak=globalThis.EventSource,gecikme=1000,ara=1000,tekrar=4000}){
- const YOL=db+'/c/'+kimlik.k,oku=k=>{try{return JSON.parse(depo.getItem(k))}catch{return null}},yaz=(k,v)=>depo.setItem(k,JSON.stringify(v));
- let cihaz=oku('ciftlik_cihaz');if(!cihaz)yaz('ciftlik_cihaz',cihaz=yeniKimlik()+yeniKimlik());
- // Başka bir çiftliğin tabanı bu çiftlikte kullanılmaz
- const ayni=o=>o?.k===kimlik.k?o:null;
- let taban=ayni(oku('ciftlik_taban'))?.o||null,bekleyen=ayni(oku('ciftlik_bekleyen')),gelen=null,yaziyor=false,kacan=false,bitti=false,es=null,zYaz=0,zUyg=0,zBag=0,sonDurum='';
- const tabanYaz=o=>{taban=o;yaz('ciftlik_taban',{k:kimlik.k,o})};
- const de=x=>{if(x!==sonDurum){sonDurum=x;durum(x)}};
+function esitleyici({db,kimlik,cihaz,ilk,al,sakla,koy,temiz=o=>o,yedek=()=>true,mesgul=()=>false,katil=()=>true,oyuncuGeldi=()=>{},durum=()=>{},getir=(...a)=>fetch(...a),Kaynak=globalThis.EventSource,gecikme=1000,ara=1000,tekrar=4000,sure=15000,sessiz=75000}){
+ const YOL=db+'/c/'+kimlik.k,BOS={k:kimlik.k,t:null,n:0,b:null},kopya=o=>JSON.parse(JSON.stringify(o)),yid=()=>yeniKimlik()+yeniKimlik(),puan=o=>toplamPuan(o.lv,o.xp);
+ let st=ilk?.k===kimlik.k?{...BOS,...ilk}:BOS,gelen=null,yaziyor=false,kuruyor=false,kacan=false,yasak=false,bitti=false,es=null,zYaz=0,zUyg=0,zBag=0,zSes=0,sonDurum='';
+ const kapali=()=>bitti||yasak,de=x=>{if(x!==sonDurum){sonDurum=x;durum(x)}},farkli=()=>!ayniMi(ortakParca(al()),st.t);
  // Eksik ya da bozuk kayıt hiçbir zaman uygulanmaz ve üstüne yazılmaz
- const coz=v=>{try{const o=JSON.parse(v.j);return o.v===1&&Number.isFinite(o.coin)&&o.lv>=1&&['plots','orders','tz','decor','notes'].every(k=>Array.isArray(o[k]))&&['store','an','bl','gd','gun'].every(k=>o[k]&&typeof o[k]==='object')?o:null}catch{return null}};
+ const coz=v=>{try{if((v.s||0)>ORTAK_SURUM)return{yeniSurum:true};const o=JSON.parse(v.j);
+   return o.v===1&&['coin','inci','xp','cap','land','gub','nord'].every(k=>Number.isFinite(o[k]))&&o.lv>=1&&['plots','orders','tz','decor','notes'].every(k=>Array.isArray(o[k]))&&['store','env','an','bl','gd','gun','st','ac','sev','bo','ol','pet','ar','gar','yer'].every(k=>o[k]&&typeof o[k]==='object')?{o:ortakParca(temiz(o)),n:+v.n||0}:null}catch{return null}};
  const YETKI=new Error('yetkisiz');
- const iste=async(yol,sec)=>{const r=await getir(YOL+yol+'.json',{cache:'no-store',...sec});if(r.status===401||r.status===403)throw YETKI;return r};
- const hata=e=>{if(e===YETKI){bitti=true;es?.close();de('yetkisiz')}else de('kopuk')};
- async function kayitOku(){const r=await iste('/kayit',{headers:{'X-Firebase-ETag':'true'}});if(!r.ok)throw new Error('okuma '+r.status);const e=r.headers.get('ETag'),v=await r.json();if(!e)throw new Error('ETag okunamadı');return{e,v,o:v&&coz(v)}}
- async function kayitYaz(e,o,son,id){const r=await iste('/kayit',{method:'PUT',headers:{'if-match':e},body:JSON.stringify({j:JSON.stringify(ortakParca(o)),son:{...son,[cihaz]:id}})});if(r.status===412)return false;if(!r.ok)throw new Error('yazma '+r.status);return true}
- function uygula(){clearTimeout(zUyg);if(bekleyen||yaziyor||bitti)return;
+ // Yanıtı hiç gelmeyen istek eşitlemeyi kilitlemesin
+ const iste=async(yol,sec)=>{const c=new AbortController(),z=setTimeout(()=>c.abort(),sure);try{const r=await getir(YOL+yol+'.json',{cache:'no-store',...sec,signal:c.signal});if(r.status===401||r.status===403)throw YETKI;return{status:r.status,ok:r.ok,e:r.headers.get('ETag'),m:await r.text()}}finally{clearTimeout(z)}};
+ const hata=e=>{if(bitti)return;if(e===YETKI){yasak=true;es?.close();clearTimeout(zSes);de('yetkisiz');clearTimeout(zBag);zBag=setTimeout(()=>{yasak=false;baglan()},tekrar*15)}else de('kopuk')};
+ async function kayitOku(){const r=await iste('/kayit',{headers:{'X-Firebase-ETag':'true'}});if(!r.ok)throw new Error('okuma '+r.status);if(!r.e)throw new Error('ETag okunamadı');const v=JSON.parse(r.m);return{e:r.e,v,c:v&&coz(v)}}
+ async function kayitYaz(e,o,son,id,n){const r=await iste('/kayit',{method:'PUT',headers:{'if-match':e},body:JSON.stringify({j:JSON.stringify(ortakParca(o)),n,s:ORTAK_SURUM,son:{...son,[cihaz]:id}})});if(r.status===412)return false;if(!r.ok)throw new Error('yazma '+r.status);return true}
+ const kabul=c=>{if(!gelen||c.n>gelen.n)gelen=c};
+ const uymaz=v=>de(!v?'bos':coz(v)?.yeniSurum?'eski':'kopuk');
+ function uygula(){clearTimeout(zUyg);if(st.b||yaziyor||kapali())return;
+  // Geç gelen eski olay yeni hâlin yerine geçmez
+  if(gelen&&st.t&&gelen.n<=st.n)gelen=null;
   // Yazma sürerken yapılan değişiklik sırada unutulmaz
-  if(!gelen){if(taban&&!ayniMi(ortakParca(al()),taban))degisti();return}
+  if(!gelen){if(st.t&&farkli())degisti();return}
   if(mesgul()){zUyg=setTimeout(uygula,Math.min(300,gecikme));return}
-  const s=al();
-  if(!taban){if(!katil(gelen))return;koy({...JSON.parse(JSON.stringify(gelen)),kr:s.kr,kz:s.kz,set:s.set});tabanYaz(gelen);gelen=null;return degisti()}
-  const y=gelen;gelen=null;if(!ayniMi(y,taban)){koy(birlestir(taban,s,y,Date.now()));tabanYaz(y)}
-  if(!ayniMi(ortakParca(al()),taban))degisti()}
- async function gonder(){if(yaziyor||bitti||!taban||gelen)return;yaziyor=true;let yeni=null;
-  try{for(let n=0;n<20&&!bitti;n++){
-    if(!bekleyen){const g=JSON.parse(JSON.stringify(al()));if(ayniMi(ortakParca(g),taban))break;bekleyen={k:kimlik.k,id:yeniKimlik()+yeniKimlik(),g};yaz('ciftlik_bekleyen',bekleyen)}
-    const u=await kayitOku();if(bitti)break;if(!u.o){de(u.v?'kopuk':'bos');break}
-    if(u.v.son?.[cihaz]===bekleyen.id)yeni=u.o;
-    else{const m=ortakParca(birlestir(taban,bekleyen.g,u.o,Date.now()));if(!await kayitYaz(u.e,m,u.v.son,bekleyen.id)){await new Promise(r=>setTimeout(r,Math.random()*gecikme));continue}yeni=JSON.parse(JSON.stringify(m))}
-    tabanYaz(ortakParca(bekleyen.g));bekleyen=null;depo.removeItem('ciftlik_bekleyen');de('bagli');break}
+  const u=gelen.o,n=gelen.n,yerine=()=>{const s=al();gelen=null;st={...BOS,t:u,n};koy({...kopya(u),kr:s.kr,kz:s.kz,set:s.set});sakla()};
+  if(!st.t){if(!katil(u))return;yerine();return degisti()}
+  // Puan hiç azalmaz: azaldıysa kayıt tabandan geridir, fark başkasının emeğini silerdi
+  if(puan(al())<puan(st.t)){if(!yedek())return de('kopuk');return yerine()}
+  if(puan(u)<puan(st.t)){gelen=null;return de('kopuk')}
+  const m=birlestir(st.t,al(),u,Date.now());gelen=null;st={...st,t:u,n};koy(m);sakla();
+  if(farkli())degisti()}
+ async function gonder(){if(yaziyor||kapali()||gelen||(!st.t&&!st.b)||st.b?.kur)return;
+  if(!st.b){if(!farkli())return;const g=kopya(al());
+   if(puan(g)<puan(st.t)){st={...st,n:-1};return baglan()}
+   // Diske yazılamayan gönderim yapılmaz: kapanınca iki kez sayılırdı
+   st={...st,b:{id:yid(),g}};if(!sakla()){st={...st,b:null};de('dolu');return tekrarla()}}
+  yaziyor=true;let yeni=null;
+  try{for(let i=0;i<20&&!kapali();i++){
+    const u=await kayitOku();if(kapali())break;if(!u.c?.o){uymaz(u.v);break}
+    if(u.v.son?.[cihaz]===st.b.id)yeni=u.c;
+    else{const m=ortakParca(birlestir(st.t,st.b.g,u.c.o,Date.now())),n=u.c.n+1;if(!await kayitYaz(u.e,m,u.v.son,st.b.id,n)){await new Promise(r=>setTimeout(r,Math.random()*gecikme));continue}yeni={o:ortakParca(temiz(kopya(m))),n}}
+    st={...st,t:ortakParca(st.b.g),b:null};kabul(yeni);de('bagli');break}
   }catch(e){hata(e)}
-  yaziyor=false;if(bitti)return;if(yeni)gelen=yeni;
-  if(bekleyen){clearTimeout(zYaz);zYaz=setTimeout(gonder,tekrar)}else if(kacan)tazele();else uygula()}
+  yaziyor=false;if(kapali())return;
+  if(st.b)tekrarla();else if(kacan)tazele();else uygula()}
+ function tekrarla(){clearTimeout(zYaz);zYaz=setTimeout(gonder,tekrar)}
  // Yazma sürerken başka bir değişiklik geldiyse en yeni hâl yeniden okunur
- async function tazele(){kacan=false;try{const u=await kayitOku();if(u.o&&!yaziyor&&!bekleyen)gelen=u.o}catch(e){hata(e);if(!bitti)baglan()}uygula()}
- function degisti(){if(!taban||bitti)return;clearTimeout(zYaz);zYaz=setTimeout(gonder,gecikme)}
- // İlk kurulum: yalnız boş yere yazar
- async function kur(s){try{const id=yeniKimlik()+yeniKimlik(),o=JSON.parse(JSON.stringify(ortakParca(s)));
-   for(let n=0;n<5;n++){try{const u=await kayitOku();if(u.v?.son?.[cihaz]===id||!u.v&&await kayitYaz(u.e,o,{},id)){tabanYaz(o);gelen=null;de('bagli');degisti();return true}if(u.v)return false}catch(e){if(e===YETKI)throw e;await new Promise(r=>setTimeout(r,gecikme))}}
-  }catch(e){hata(e)}return false}
+ async function tazele(){kacan=false;try{const u=await kayitOku();if(u.c?.o&&!yaziyor&&!st.b)kabul(u.c)}catch(e){hata(e);if(!kapali())baglan()}uygula()}
+ function degisti(){if(!st.t||kapali())return;clearTimeout(zYaz);zYaz=setTimeout(gonder,gecikme)}
+ // İlk kurulum: yalnız boş yere yazar. Kimliği önce saklanır; yanıt gelmeden kapanırsa oyun kendi çiftliğini tanır.
+ async function kur(s){if(kuruyor||st.t)return false;kuruyor=true;const id=yid(),o=ortakParca(kopya(s));let tamam=false;st={...BOS,b:{id,g:o,kur:1}};
+  if(!sakla()){st=BOS;kuruyor=false;de('dolu');return false}
+  try{for(let i=0;i<5&&!kapali();i++){try{const u=await kayitOku();if(kapali())break;if(u.v?.son?.[cihaz]===id||!u.v&&await kayitYaz(u.e,o,{},id,1)){tamam=true;break}if(u.v){st=BOS;break}}catch(e){if(e===YETKI)throw e;await new Promise(r=>setTimeout(r,gecikme))}}}catch(e){hata(e)}
+  kuruyor=false;if(tamam){st={...BOS,t:o,n:1};de('bagli')}
+  if(!bitti){sakla();baglan();if(tamam)degisti()}return tamam}
  // ---- diğer oyuncunun yeri ve görünüşü ----
  let oy=null,oySon=0,zOy=0;const DIGER=kimlik.ben===1?2:1;
- function oyuncu(p){oy=p;if(!zOy&&!bitti)zOy=setTimeout(async()=>{zOy=0;oySon=Date.now();try{await iste('/oyuncu/'+kimlik.ben,{method:'PUT',body:JSON.stringify({...oy,t:{'.sv':'timestamp'}})})}catch{}},Math.max(0,oySon+ara-Date.now()))}
+ function oyuncu(p){oy=p;if(!zOy&&!bitti)zOy=setTimeout(async()=>{zOy=0;oySon=Date.now();if(!kapali())try{await iste('/oyuncu/'+kimlik.ben,{method:'PUT',body:JSON.stringify({...oy,t:{'.sv':'timestamp'}})})}catch{}},Math.max(0,oySon+ara-Date.now()))}
  // ---- dinleme ----
- function kayitGeldi(v){if(yaziyor||bekleyen){kacan=true;return}const o=v&&coz(v);if(!o)return de(v?'kopuk':'bos');de('bagli');gelen=o;uygula()}
+ function kayitGeldi(v){if(st.b?.kur){if(kuruyor)return;const b=st.b;st=v?.son?.[cihaz]===b.id?{...BOS,t:b.g}:BOS;sakla()}
+  if(yaziyor||st.b){kacan=true;return}const c=v&&coz(v);if(!c?.o)return uymaz(v);de('bagli');kabul(c);uygula()}
  function olay(e){let m;try{m=JSON.parse(e.data)}catch{return}if(!m)return;const p=m.path.split('/').filter(Boolean),d=m.data;
   if(!p.length){kayitGeldi(d?.kayit);if(d?.oyuncu?.[DIGER])oyuncuGeldi(d.oyuncu[DIGER])}
   else if(p[0]==='kayit'&&p.length===1)kayitGeldi(d);
   else if(p[0]==='kayit')baglan();
   else if(p[0]==='oyuncu'&&p.length===2&&+p[1]===DIGER)oyuncuGeldi(d)}
- function baglan(){if(bitti)return;clearTimeout(zBag);es?.close();const k=es=new Kaynak(YOL+'.json');
-  k.addEventListener('put',e=>{if(k===es)olay(e)});k.addEventListener('patch',()=>{if(k===es)baglan()});
-  const kop=async()=>{if(k!==es||bitti)return;k.close();de('kopuk');clearTimeout(zBag);zBag=setTimeout(baglan,tekrar);try{await iste('/oyuncu/'+kimlik.ben)}catch(e){hata(e)}};
-  k.addEventListener('cancel',kop);k.addEventListener('auth_revoked',kop);k.onerror=kop;k.onopen=()=>{if(bekleyen)gonder()}}
- return{hemen(){if(taban&&!bitti)gonder()},basla(){baglan();if(bekleyen)gonder()},kur,degisti,oyuncu,baglan,bagliMi:()=>!!taban,dur(){bitti=true;es?.close();for(const z of[zYaz,zUyg,zBag,zOy])clearTimeout(z)}}}
+ function baglan(){if(kapali())return;clearTimeout(zBag);es?.close();const k=es=new Kaynak(YOL+'.json');
+  // Veritabanı 30 saniyede bir ses verir; uzun sessizlik kopuk bağlantıdır
+  const ses=()=>{clearTimeout(zSes);zSes=setTimeout(baglan,sessiz)};ses();
+  k.addEventListener('put',e=>{if(k===es){ses();olay(e)}});k.addEventListener('patch',()=>{if(k===es)baglan()});k.addEventListener('keep-alive',()=>{if(k===es)ses()});
+  const kop=async()=>{if(k!==es||kapali())return;k.close();clearTimeout(zSes);de('kopuk');clearTimeout(zBag);zBag=setTimeout(baglan,tekrar);try{await iste('/oyuncu/'+kimlik.ben)}catch(e){if(e===YETKI)hata(e)}};
+  k.addEventListener('cancel',kop);k.addEventListener('auth_revoked',kop);k.onerror=kop;k.onopen=()=>{if(st.b)gonder()}}
+ return{basla(){baglan();if(st.b)gonder()},hemen(){gonder()},kur,degisti,oyuncu,baglan,durumu:()=>st,bagliMi:()=>!!st.t,dur(){bitti=true;es?.close();for(const z of[zYaz,zUyg,zBag,zOy,zSes])clearTimeout(z)}}}
 /* ---------- Ortak çiftliğin oyuna bağlanması ----------
    Gizli kod buraya yazılmaz, bağlantıyla gelir ve yalnız telefonda durur. */
 const ORTAK_DB=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?window.CIFTLIK_DB||'':'https://takvim-2bcd3-default-rtdb.europe-west1.firebasedatabase.app';
@@ -1227,16 +1249,27 @@ const ortakMi=()=>!!ORT?.bagliMi(),yaziyorMu=()=>/^(INPUT|TEXTAREA)$/.test(docum
 /* Adresteki bağlantı ilk görüldüğünde alınır; sonradan ayarlara yapıştırılan bağlantı simgedeki eski adrese yenilmez */
 function ortakKimlik(){let d=null;try{d=JSON.parse(localStorage.getItem('ciftlik_kimlik'))}catch{}const a=kimlikOku(location.hash);
  if(a&&d?.h!==location.hash){d={...a,h:location.hash};try{localStorage.setItem('ciftlik_kimlik',JSON.stringify(d))}catch{}}return d?.k?d:null}
-/* Yedek geri okunup doğrulanmadan hiçbir çiftlik değişmez; var olan yedeğin üstüne yazılmaz */
-function ortakYedek(){try{diskeYaz();const v=JSON.stringify(S),ayni=x=>{try{const{ts,...a}=JSON.parse(x),{ts:_,...b}=S;return ayniMi(a,b)}catch{return false}};
- for(let i=1;i<30;i++){const k=KEY+'_tek'+(i>1?i:''),e=localStorage.getItem(k);if(e===null){localStorage.setItem(k,v);return localStorage.getItem(k)===v}if(ayni(e))return true}}catch{}return false}
+/* Yedek geri okunup doğrulanmadan hiçbir çiftlik değişmez; var olan yedeğin üstüne yazılmaz. Yedeğin anahtarını döndürür. */
+function ortakYedek(){try{const v=JSON.stringify(S),sade=x=>{const{ts,_ort,...a}=x;return a};
+ for(let i=1;i<30;i++){const k=KEY+'_tek'+(i>1?i:''),e=localStorage.getItem(k);if(e===null){localStorage.setItem(k,v);return localStorage.getItem(k)===v?k:''}try{if(ayniMi(sade(JSON.parse(e)),sade(S)))return k}catch{}}}catch{}return''}
 const YEDEK_YOK='Bu telefonda yedek alınamadı, bu yüzden bağlanmadım. Çiftliğin olduğu gibi duruyor.';
 function ortakSor(baslik,metin,evet,hayir,f){if(acik()||sheet||placing||duz||tut)return void setTimeout(()=>ortakSor(baslik,metin,evet,hayir,f),500);
  pencere(`<div class="big">${ic('ev',96)}</div><h2>${baslik}</h2><p>${metin}</p><button class="go" id="orte">${evet}</button><button class="kap" id="orth">${hayir}</button>`);$('orth').onclick=kapa;$('orte').onclick=()=>{kapa();f()}}
 const ozet=o=>`${o.lv}. seviye, ${nf(o.coin)} altın`;
-function ortakKatil(u){if(BEN===2||yepyeni||ortakIzin){if(ortakYedek()){if((S.kr.tip==='e')!==(BEN===2)){S.kr=BEN===2?KR0E():KR0();if(BEN===2){S.kz=[752,732];kzKoy()}krDegis()}return true}if(!ortakSoruldu){ortakSoruldu=true;toast(YEDEK_YOK)}return false}
- if(!ortakSoruldu){ortakSoruldu=true;ortakSor('Ortak çiftlik bulundu',`Bu telefondaki çiftlik: ${ozet(S)}.<br>Ortak çiftlik: ${ozet(u)}.<br>Geçersen buradaki çiftliğin yedeği telefonda kalır.`,'Ortak çiftliğe geç','Şimdilik kalsın',()=>{ortakIzin=true;ORT.baglan()})}return false}
-function ortakDurumu(x){ortakDurum=x;if(x!=='kopuk')bekleT=0;
+function ortakKatil(u){const ileri=toplamPuan(S.lv,S.xp)>toplamPuan(u.lv,u.xp);
+ // Eşin telefonunda her zaman, diğerinde buradaki çiftlik daha ilerideyse sorulur: bağlantılar karışmış olabilir
+ if(yepyeni||ortakIzin||BEN===2&&!ileri){const y=ortakYedek();if(y){try{localStorage.setItem('ciftlik_onceki',y)}catch{}if((S.kr.tip==='e')!==(BEN===2)){S.kr=BEN===2?KR0E():KR0();if(BEN===2){S.kz=[752,732];kzKoy()}krDegis()}return true}if(!ortakSoruldu){ortakSoruldu=true;toast(YEDEK_YOK)}return false}
+ if(!ortakSoruldu){ortakSoruldu=true;ortakSor('Ortak çiftlik bulundu',`Bu telefondaki çiftlik: ${ozet(S)}.<br>Ortak çiftlik: ${ozet(u)}.<br>${ileri?'<b>Buradaki çiftlik daha ileride.</b> Bağlantılar karışmış olabilir, emin değilsen geçme.<br>':''}Geçersen buradaki çiftliğin yedeği telefonda kalır.`,'Ortak çiftliğe geç','Şimdilik kalsın',()=>{ortakIzin=true;ORT.baglan()})}return false}
+/* Eş ortak çiftlikle devam eder, diğer telefona ortaklıktan önceki çiftliği döner */
+function ortakAyril(){let o=null;if(BEN===2)try{o=JSON.parse(localStorage.getItem(localStorage.getItem('ciftlik_onceki')))}catch{}
+ if(BEN===2&&o?.v!==1)return bad('Önceki çiftliğin yedeği bulunamadı.');closeS();
+ ortakSor('Ortak çiftlikten ayrıl?',o?`Bu telefona önceki çiftliğin döner: ${ozet(o)}. Ortak çiftlik eşinde kalır.`:'Çiftlik bu telefonda aynen kalır, ama artık eşinle birlikte ilerlemez.','Ayrıl','Vazgeç',()=>{
+  if(!ortakYedek())return toast(YEDEK_YOK);ORT?.dur();ORT=null;ortIlk=null;kz2=null;BEN=1;ortakDurum='';try{localStorage.setItem('ciftlik_kimlik',JSON.stringify({h:location.hash}))}catch{}
+  if(o){S=clean(o);yenidenKur();kzKoy();mkGround()}flush();gsync();hud();toast('Ortak çiftlikten ayrıldın.')})}
+/* Diğer telefonda daha yeni oyun varsa bu telefon da yenilenir; yenilenene kadar ortak kayda dokunmaz */
+function yeniSurum(){let t=0;try{t=+sessionStorage.getItem('ciftlik_yenile')||0}catch{}if(now()-t<300e3)return toast('Oyunun yeni sürümü var. Kapatıp yeniden aç.');
+ if(tut||placing||duz||sheet||acik()||yaziyorMu())return void setTimeout(yeniSurum,1000);try{sessionStorage.setItem('ciftlik_yenile',now())}catch{}flush();location.reload()}
+function ortakDurumu(x){ortakDurum=x;if(x==='eski')yeniSurum();if(x!=='kopuk')bekleT=0;
  if(x==='bos'&&!ortakMi()&&!ortakSoruldu){ortakSoruldu=true;
   if(BEN===1&&yepyeni)modal('ev','Bu çiftlik boş','Ortak çiftlik ancak ilerlemiş çiftlikten başlatılır. Bağlantıyı, ana ekrandaki oyunun ayarlarına yapıştır.','','Tamam');
   else if(BEN===1)ortakSor('Ortak çiftlik bu olsun mu?',`${esc(S.name)}: ${ozet(S)}.<br>Eşin de bu çiftlikte oynayacak. Hiçbir şey silinmez, bir yedeği telefonda kalır.`,'Evet, ortak olsun','Şimdi değil',async()=>{if(!ortakYedek())return toast(YEDEK_YOK);const e=ORT;toast(await e.kur(S)?'Ortak çiftlik hazır!':'Bağlanamadım. Oyunu kapatıp açınca yeniden denerim.')});
@@ -1244,12 +1277,13 @@ function ortakDurumu(x){ortakDurum=x;if(x!=='kopuk')bekleT=0;
  if(sheet==='set'&&!yaziyorMu())render()}
 /* Diğer telefondan gelen hâli, oyuncunun yaptığı işi bölmeden ekrana getirir */
 function uzakUygula(o){const ar=JSON.stringify(S.ar);S=clean(o);if(S.gd[S.gi]){S.gi=sonraki(S);S.gp=0}
- diskeYaz();gsync();degisti();if(ar!==JSON.stringify(S.ar))mkGround();
- if(arg&&typeof arg==='object'&&arg.i)arg=S.decor.find(d=>d.i===arg.i)||null;
+ gsync();degisti();if(ar!==JSON.stringify(S.ar))mkGround();
+ if(sheet==='decor')arg=S.decor.find(d=>d.i===arg.i)||null;
  if(sheet&&(arg===null||sheet==='ekin'&&!S.plots[arg]))closeS();
  hud();if(sheet)try{render()}catch{closeS()}if(!$('seeds').hidden)seedlist()}
-function ortakBagla(k){ORT?.dur();BEN=k.ben;kz2=null;ortakIzin=ortakSoruldu=false;bekleT=now()+5e3;
- ORT=esitleyici({db:ORTAK_DB,kimlik:k,depo:localStorage,al(){diskeYaz();return S},koy:uzakUygula,mesgul:()=>!!(tut||placing||duz||yaziyorMu()),katil:ortakKatil,durum:ortakDurumu,oyuncuGeldi});ORT.basla()}
+function ortakBagla(k){const ilk=ortDurum();ORT?.dur();BEN=k.ben;let cihaz='';try{cihaz=localStorage.getItem('ciftlik_cihaz')||'';if(!cihaz)localStorage.setItem('ciftlik_cihaz',cihaz=yeniKimlik()+yeniKimlik())}catch{return toast(YEDEK_YOK)}
+ kz2=null;ortakIzin=ortakSoruldu=false;bekleT=now()+5e3;
+ ORT=esitleyici({db:ORTAK_DB,kimlik:k,cihaz,ilk,al:()=>S,sakla:diskeYaz,temiz:clean,yedek:ortakYedek,koy:uzakUygula,mesgul:()=>!!(tut||placing||duz||yaziyorMu()||_bas&&now()-_bas<4e3),katil:ortakKatil,durum:ortakDurumu,oyuncuGeldi});ORT.basla()}
 function ortakBasla(){const k=ORTAK_DB&&ortakKimlik();if(k)ortakBagla(k)}
 /* ---- iki karakter ---- */
 /* gelen görünüş denetlenir: bilinmeyen parça ve değer çizilmez */
@@ -1260,9 +1294,11 @@ function oyuncuGeldi(p){if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y))retu
  if(ilk&&BEN===2&&!tut&&Math.hypot(S.kz[0]-e[0],S.kz[1]-e[1])<34){const x=S.kz[0]+56;if(acikMi(x,S.kz[1])){S.kz=[x,S.kz[1]];if(sahne==='ciftlik')kzKoy();save()}}}
 /* yer ya da görünüş değişince, yoksa 20 saniyede bir haber verir */
 let _oy='',_oyT=0;setInterval(()=>{if(!ortakMi()||tut||document.hidden)return;const p={x:Math.round(kz.tx),y:Math.round(kz.ty),s:sahne,e:S.kz,kr:S.kr},j=JSON.stringify(p);if(j===_oy&&now()-_oyT<20e3)return;_oy=j;_oyT=now();ORT.oyuncu(p)},500);
-addEventListener('online',()=>ORT?.baglan());document.addEventListener('visibilitychange',()=>document.hidden?ORT?.hemen():ORT?.baglan());
+let _bas=0;addEventListener('pointerdown',()=>{if(eskiSekme())return location.reload();_bas=now()},true);for(const e of['pointerup','pointercancel'])addEventListener(e,()=>{_bas=0},true);
+addEventListener('storage',e=>{if(e.key==='ciftlik_sahip'&&eskiSekme()){ORT?.dur();toast('Oyun başka bir sekmede açıldı.')}});
+addEventListener('online',()=>ORT?.baglan());document.addEventListener('visibilitychange',()=>{if(document.hidden)ORT?.hemen();else if(eskiSekme())location.reload();else ORT?.baglan()});
 function ortakYapistir(m){const k=kimlikOku(m);if(!k)return bad('Bu bağlantı geçerli değil. Tamamını yapıştırdığından emin ol.');try{localStorage.setItem('ciftlik_kimlik',JSON.stringify({...k,h:location.hash}))}catch{return bad(YEDEK_YOK)}document.activeElement?.blur?.();closeS();toast('Ortak çiftliğe bağlanıyor...');ortakBagla(k)}
-const ortakAyar=()=>!ORTAK_DB?'':`<div class="fld" style="margin-top:14px"><label for="obk">Ortak çiftlik${ortakMi()?': '+(ortakDurum==='bagli'?'bağlı':ortakDurum==='yetkisiz'?'bağlantının kodu artık geçerli değil':'internet yok, değişiklikler bekliyor'):' bağlantısı'}</label>${ortakMi()&&ortakDurum!=='yetkisiz'?'<p>Eşinle aynı çiftlikte oynuyorsunuz.</p>':'<p>Eşinle aynı çiftlikte oynamak için sana özel bağlantıyı buraya yapıştır.</p><textarea id="obk" spellcheck="false" autocomplete="off" placeholder="Bağlantıyı buraya yapıştır"></textarea></div><div class="two"><button class="go t" data-a="obag">Bağlan</button>'}</div>`;
+const ortakAyar=()=>!ORTAK_DB?'':`<div class="fld" style="margin-top:14px"><label for="obk">Ortak çiftlik${ortakMi()?': '+(ortakDurum==='bagli'?'bağlı':ortakDurum==='yetkisiz'?'bağlantının kodu artık geçerli değil':ortakDurum==='eski'?'oyunu kapatıp yeniden aç':ortakDurum==='dolu'?'telefonda yer kalmadı':'internet yok, değişiklikler bekliyor'):' bağlantısı'}</label>${ortakMi()&&ortakDurum!=='yetkisiz'?'<p>Eşinle aynı çiftlikte oynuyorsunuz.</p><button class="kap" data-a="oayr">Ortak çiftlikten ayrıl</button>':'<p>Eşinle aynı çiftlikte oynamak için sana özel bağlantıyı buraya yapıştır.</p><textarea id="obk" spellcheck="false" autocomplete="off" placeholder="Bağlantıyı buraya yapıştır"></textarea></div><div class="two"><button class="go t" data-a="obag">Bağlan</button>'}</div>`;
 /* ---------- Arayüz ---------- */
 function dirty(){save();gsync();hud();if(sheet)render();if(!$('seeds').hidden)seedlist()}
 $('carb').onclick=()=>sahne==='carsi'?sahneye('ciftlik'):kilit(2,'Çarşı')||sahneye('carsi');$('duzb').onclick=()=>duzBas();$('duzx').onclick=()=>duzBit();
@@ -1334,7 +1370,7 @@ koy(v){openS('koy',+v);selP=1.2},rafa(){const i=arg,c=Math.max(1,Math.round(selN
 ver(){const g=arg;closeS();sellGuest(g)},yok(){leave(arg);closeS();toast('Belki başka zaman.')},ebit(){const p=S.plots[arg];if(!p||ripe(p))return closeS();if(!payI(incC(p.e-now(),20*DK)))return;p.e=now();snd('para');closeS();toast('Hasada hazır!');dirty()},
 ck(v){produce(v)},col(){collect(arg)},rush(){rush(arg)},dl(v){closeS();{const p=pos('pano');go(p[0]+30,p[1]-30)}deliver(+v)},sk(v){S.orders[v]={at:now()+60*SN};dirty()},mv(){place(arg.k,arg)},dp(){const k=arg.k;S.decor=S.decor.filter(d=>d!==arg);degisti();S.env[k]=(S.env[k]||0)+1;closeS();snd('ek');toast('Depoya kondu. Dükkân, Süsler bölümünden geri koyabilirsin.');dirty()},rm(){S.decor=S.decor.filter(d=>d!==arg);degisti();S.coin+=DE[arg.k][1]/2;closeS();snd('para');dirty()},
 odul(k){const l=S.ac[k]||0,T=AC.find(a=>a[0]===k)[3];if(l>=3||(S.st[k]||0)<T[l])return;S.ac[k]=l+1;S.inci+=[2,4,8][l];xp([10,30,80][l]);snd('ok');toast(`${[2,4,8][l]} inci kazandın!`);dirty()},git(v){closeS();if(v==='carsi')return kilit(2,'Çarşı')||sahneye('carsi');if(v==='duz')return duzBas();if(v==='foto')return fotoAc();if(v==='yardim')return openS('yardim');if(v==='hepsi')return go(1200,1000,.05);if(v==='ben')return sahne==='carsi'?(cam2={x:kz.x,y:kz.y-30,z:Z}):go(kz.x,kz.y-30);if(v==='kedi')return go(RT.pet.kedi.x,RT.pet.kedi.y);if(v.startsWith('k:'))return goK(v.slice(2),v==='k:ev'?20:-30);go(...v.split(',').map(Number))},arsa(v){arsaAl(v)},gunal(v){gunAl(+v)},gunb(){closeS();gunBonus()},yardim(){openS('yardim')},dt(v){arg=v;sec=null;den={...S.kr};render();$('shb').scrollTop=0},den(v){sec=v;den={...S.kr,[arg]:v};snd('ek');render()},giy(v){giysiAl(arg,v);den={...S.kr};render()},yuz(v){const[k,i]=v.split(':');S.kr[k]=+i;krDegis();den={...S.kr};snd('pop');dirty()},yem(v){yemAl(...YEMF[v])},gubal(){gubAl()},gub(){const i=arg;gubrele(i);if(!S.plots[i]||ripe(S.plots[i]))closeS()},mk(v){mkAl(v)},mola(v){mola(+v)},
-ayar(k){S.set[k]^=1;if(k==='kar'||k==='yol')mkGround();if(k==='kar'&&sahne==='carsi')mkCarsi();snd('pop');dirty()},async cp(){const c=enc();$('bk').value=c;try{await navigator.clipboard.writeText(c);toast('Yedek kodu kopyalandı.')}catch{$('bk').select();toast('Kod kutuda. Basılı tutup kopyala.')}},obag(){ortakYapistir($('obk').value)},ld(){if(ortakMi())return;let o;try{o=dec($('bk').value)}catch{}if(o?.v!==1)return bad('Bu kod geçerli değil. Tamamını yapıştırdığından emin ol.');S=clean(o);S.yeni=0;refill();yenidenKur();kzKoy();flush();closeS();mkGround();toast('Çiftlik geri geldi!');gsync();hud()},wp(){if(ortakMi())return;if(!wipe){wipe=1;return render()}S=clean(null);refill();gunluk();yenidenKur();kzKoy();flush();closeS();mkGround();hud();hosgeldin()}};
+ayar(k){S.set[k]^=1;if(k==='kar'||k==='yol')mkGround();if(k==='kar'&&sahne==='carsi')mkCarsi();snd('pop');dirty()},async cp(){const c=enc();$('bk').value=c;try{await navigator.clipboard.writeText(c);toast('Yedek kodu kopyalandı.')}catch{$('bk').select();toast('Kod kutuda. Basılı tutup kopyala.')}},obag(){ortakYapistir($('obk').value)},oayr(){ortakAyril()},ld(){if(ortakMi())return;let o;try{o=dec($('bk').value)}catch{}if(o?.v!==1)return bad('Bu kod geçerli değil. Tamamını yapıştırdığından emin ol.');S=clean(o);S.yeni=0;refill();yenidenKur();kzKoy();flush();closeS();mkGround();toast('Çiftlik geri geldi!');gsync();hud()},wp(){if(ortakMi())return;if(!wipe){wipe=1;return render()}S=clean(null);refill();gunluk();yenidenKur();kzKoy();flush();closeS();mkGround();hud();hosgeldin()}};
 $('shb').onclick=e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)AX[b.dataset.a](b.dataset.v)};
 $('shb').addEventListener('input',e=>{if(e.target.id==='nm'){S.name=e.target.value.trim()||fresh().name;save();hud()}});
 /* pencereler */
@@ -1390,7 +1426,7 @@ $('fotx').onclick=fotoKapa;$('fotc').onclick=()=>{draw(performance.now());const 
 if(/\.github\.io$/.test(location.hostname)){let et='';const bak=async()=>{try{const e=(await fetch(location.pathname,{method:'HEAD',cache:'no-store'})).headers.get('etag');if(et&&e&&e!==et&&!placing&&!duz&&!sheet&&!acik()&&!foto&&sahne==='ciftlik'){flush();location.reload();return}et=et||e}catch{}};bak();document.addEventListener('visibilitychange',()=>document.hidden||bak())}
 window.claude?.hot?.snapshot?.(()=>S);
 const oku=k=>{try{const o=JSON.parse(localStorage.getItem(k));return o?.v===1?o:null}catch{return null}};
-function start(d){let o=oku(KEY);const y=oku(KEY+'_yedek')||oku(KEY+'_v3')||oku(KEY+'_v2')||oku(KEY+'_v1');if(!o||y&&(+y.ts||0)>(+o.ts||0))o=y||o;try{navigator.storage?.persist?.().catch(()=>{})}catch{}if(d?.v===1&&(!o||d.ts>=o.ts))o=d;if(o&&!(o.u>=4))try{localStorage.setItem(KEY+(o.u>=3?'_v3':o.u>=2?'_v2':'_v1'),JSON.stringify(o))}catch{}yepyeni=!o;ilk=!!o&&!(o.u>=2);if(ORTAK_DB&&ortakKimlik())bekleT=now()+5e3;S=clean(o);refill();gunluk();kzKoy();mkGround();try{const c=JSON.parse(localStorage.getItem('ciftlik_kam'));if(c&&[c.x,c.y,c.z].every(Number.isFinite)){vw=innerWidth;cx=c.x;cy=c.y;Z=c.z}}catch{}size();
+function start(d){sahiplen();let o=oku(KEY);const y=oku(KEY+'_yedek')||oku(KEY+'_v3')||oku(KEY+'_v2')||oku(KEY+'_v1');if(!o||y&&(+y.ts||0)>(+o.ts||0))o=y||o;try{navigator.storage?.persist?.().catch(()=>{})}catch{}if(d?.v===1&&(!o||d.ts>=o.ts))o=d;if(o&&!(o.u>=4))try{localStorage.setItem(KEY+(o.u>=3?'_v3':o.u>=2?'_v2':'_v1'),JSON.stringify(o))}catch{}yepyeni=!o;ilk=!!o&&!(o.u>=2);if(ORTAK_DB&&ortakKimlik())bekleT=now()+5e3;ortIlk=o?._ort||null;S=clean(o);refill();gunluk();kzKoy();mkGround();try{const c=JSON.parse(localStorage.getItem('ciftlik_kam'));if(c&&[c.x,c.y,c.z].every(Number.isFinite)){vw=innerWidth;cx=c.x;cy=c.y;Z=c.z}}catch{}size();
  for(const i of document.querySelectorAll('img[data-i]'))i.outerHTML=ic(i.dataset.i,50);$('setb').innerHTML=ic('n_set',26);$('gezb').innerHTML=ic('pusula',30);$('duzb').innerHTML=ic('el',26);gsync();hud();
  addEventListener('resize',size);const kam=()=>{const q=sahne==='carsi'?sakli?.ciftlik:{cx,cy,Z};if(q)try{localStorage.setItem('ciftlik_kam',JSON.stringify({x:Math.round(q.cx),y:Math.round(q.cy),z:+q.Z.toFixed(3)}))}catch{}};addEventListener('pagehide',()=>{flush();kam()});document.addEventListener('visibilitychange',()=>{if(document.hidden){flush();kam();AU?.suspend?.()}else if(AU)AU.resume?.()});
  let p=0,pr=0,ort=16,say2=0;const loop=t=>{requestAnimationFrame(loop);const a=t-pr;pr=t;if(a<250){ort+=(a-ort)*.03;if(++say2>120&&ort>44&&kalite>.5){kalite*=.8;say2=0;ort=30;size()}}else say2=0;const g=t-p;if(g<(PTR.size||cam2||Math.abs(vel[0])+Math.abs(vel[1])>9?12:28))return;p=t;const dt=Math.min(.1,g/1e3);if(!PTR.size&&(vel[0]||vel[1])){cx+=vel[0]*dt;cy+=vel[1]*dt;const f=Math.exp(-dt*6);vel=[vel[0]*f,vel[1]*f];if(Math.hypot(...vel)<6)vel=[0,0];clampC()}step(dt);draw(t);elGoster()};requestAnimationFrame(loop);

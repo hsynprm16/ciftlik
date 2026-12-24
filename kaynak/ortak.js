@@ -6,16 +6,27 @@ const ortakMi=()=>!!ORT?.bagliMi(),yaziyorMu=()=>/^(INPUT|TEXTAREA)$/.test(docum
 /* Adresteki bağlantı ilk görüldüğünde alınır; sonradan ayarlara yapıştırılan bağlantı simgedeki eski adrese yenilmez */
 function ortakKimlik(){let d=null;try{d=JSON.parse(localStorage.getItem('ciftlik_kimlik'))}catch{}const a=kimlikOku(location.hash);
  if(a&&d?.h!==location.hash){d={...a,h:location.hash};try{localStorage.setItem('ciftlik_kimlik',JSON.stringify(d))}catch{}}return d?.k?d:null}
-/* Yedek geri okunup doğrulanmadan hiçbir çiftlik değişmez; var olan yedeğin üstüne yazılmaz */
-function ortakYedek(){try{diskeYaz();const v=JSON.stringify(S),ayni=x=>{try{const{ts,...a}=JSON.parse(x),{ts:_,...b}=S;return ayniMi(a,b)}catch{return false}};
- for(let i=1;i<30;i++){const k=KEY+'_tek'+(i>1?i:''),e=localStorage.getItem(k);if(e===null){localStorage.setItem(k,v);return localStorage.getItem(k)===v}if(ayni(e))return true}}catch{}return false}
+/* Yedek geri okunup doğrulanmadan hiçbir çiftlik değişmez; var olan yedeğin üstüne yazılmaz. Yedeğin anahtarını döndürür. */
+function ortakYedek(){try{const v=JSON.stringify(S),sade=x=>{const{ts,_ort,...a}=x;return a};
+ for(let i=1;i<30;i++){const k=KEY+'_tek'+(i>1?i:''),e=localStorage.getItem(k);if(e===null){localStorage.setItem(k,v);return localStorage.getItem(k)===v?k:''}try{if(ayniMi(sade(JSON.parse(e)),sade(S)))return k}catch{}}}catch{}return''}
 const YEDEK_YOK='Bu telefonda yedek alınamadı, bu yüzden bağlanmadım. Çiftliğin olduğu gibi duruyor.';
 function ortakSor(baslik,metin,evet,hayir,f){if(acik()||sheet||placing||duz||tut)return void setTimeout(()=>ortakSor(baslik,metin,evet,hayir,f),500);
  pencere(`<div class="big">${ic('ev',96)}</div><h2>${baslik}</h2><p>${metin}</p><button class="go" id="orte">${evet}</button><button class="kap" id="orth">${hayir}</button>`);$('orth').onclick=kapa;$('orte').onclick=()=>{kapa();f()}}
 const ozet=o=>`${o.lv}. seviye, ${nf(o.coin)} altın`;
-function ortakKatil(u){if(BEN===2||yepyeni||ortakIzin){if(ortakYedek()){if((S.kr.tip==='e')!==(BEN===2)){S.kr=BEN===2?KR0E():KR0();if(BEN===2){S.kz=[752,732];kzKoy()}krDegis()}return true}if(!ortakSoruldu){ortakSoruldu=true;toast(YEDEK_YOK)}return false}
- if(!ortakSoruldu){ortakSoruldu=true;ortakSor('Ortak çiftlik bulundu',`Bu telefondaki çiftlik: ${ozet(S)}.<br>Ortak çiftlik: ${ozet(u)}.<br>Geçersen buradaki çiftliğin yedeği telefonda kalır.`,'Ortak çiftliğe geç','Şimdilik kalsın',()=>{ortakIzin=true;ORT.baglan()})}return false}
-function ortakDurumu(x){ortakDurum=x;if(x!=='kopuk')bekleT=0;
+function ortakKatil(u){const ileri=toplamPuan(S.lv,S.xp)>toplamPuan(u.lv,u.xp);
+ // Eşin telefonunda her zaman, diğerinde buradaki çiftlik daha ilerideyse sorulur: bağlantılar karışmış olabilir
+ if(yepyeni||ortakIzin||BEN===2&&!ileri){const y=ortakYedek();if(y){try{localStorage.setItem('ciftlik_onceki',y)}catch{}if((S.kr.tip==='e')!==(BEN===2)){S.kr=BEN===2?KR0E():KR0();if(BEN===2){S.kz=[752,732];kzKoy()}krDegis()}return true}if(!ortakSoruldu){ortakSoruldu=true;toast(YEDEK_YOK)}return false}
+ if(!ortakSoruldu){ortakSoruldu=true;ortakSor('Ortak çiftlik bulundu',`Bu telefondaki çiftlik: ${ozet(S)}.<br>Ortak çiftlik: ${ozet(u)}.<br>${ileri?'<b>Buradaki çiftlik daha ileride.</b> Bağlantılar karışmış olabilir, emin değilsen geçme.<br>':''}Geçersen buradaki çiftliğin yedeği telefonda kalır.`,'Ortak çiftliğe geç','Şimdilik kalsın',()=>{ortakIzin=true;ORT.baglan()})}return false}
+/* Eş ortak çiftlikle devam eder, diğer telefona ortaklıktan önceki çiftliği döner */
+function ortakAyril(){let o=null;if(BEN===2)try{o=JSON.parse(localStorage.getItem(localStorage.getItem('ciftlik_onceki')))}catch{}
+ if(BEN===2&&o?.v!==1)return bad('Önceki çiftliğin yedeği bulunamadı.');closeS();
+ ortakSor('Ortak çiftlikten ayrıl?',o?`Bu telefona önceki çiftliğin döner: ${ozet(o)}. Ortak çiftlik eşinde kalır.`:'Çiftlik bu telefonda aynen kalır, ama artık eşinle birlikte ilerlemez.','Ayrıl','Vazgeç',()=>{
+  if(!ortakYedek())return toast(YEDEK_YOK);ORT?.dur();ORT=null;ortIlk=null;kz2=null;BEN=1;ortakDurum='';try{localStorage.setItem('ciftlik_kimlik',JSON.stringify({h:location.hash}))}catch{}
+  if(o){S=clean(o);yenidenKur();kzKoy();mkGround()}flush();gsync();hud();toast('Ortak çiftlikten ayrıldın.')})}
+/* Diğer telefonda daha yeni oyun varsa bu telefon da yenilenir; yenilenene kadar ortak kayda dokunmaz */
+function yeniSurum(){let t=0;try{t=+sessionStorage.getItem('ciftlik_yenile')||0}catch{}if(now()-t<300e3)return toast('Oyunun yeni sürümü var. Kapatıp yeniden aç.');
+ if(tut||placing||duz||sheet||acik()||yaziyorMu())return void setTimeout(yeniSurum,1000);try{sessionStorage.setItem('ciftlik_yenile',now())}catch{}flush();location.reload()}
+function ortakDurumu(x){ortakDurum=x;if(x==='eski')yeniSurum();if(x!=='kopuk')bekleT=0;
  if(x==='bos'&&!ortakMi()&&!ortakSoruldu){ortakSoruldu=true;
   if(BEN===1&&yepyeni)modal('ev','Bu çiftlik boş','Ortak çiftlik ancak ilerlemiş çiftlikten başlatılır. Bağlantıyı, ana ekrandaki oyunun ayarlarına yapıştır.','','Tamam');
   else if(BEN===1)ortakSor('Ortak çiftlik bu olsun mu?',`${esc(S.name)}: ${ozet(S)}.<br>Eşin de bu çiftlikte oynayacak. Hiçbir şey silinmez, bir yedeği telefonda kalır.`,'Evet, ortak olsun','Şimdi değil',async()=>{if(!ortakYedek())return toast(YEDEK_YOK);const e=ORT;toast(await e.kur(S)?'Ortak çiftlik hazır!':'Bağlanamadım. Oyunu kapatıp açınca yeniden denerim.')});
@@ -23,12 +34,13 @@ function ortakDurumu(x){ortakDurum=x;if(x!=='kopuk')bekleT=0;
  if(sheet==='set'&&!yaziyorMu())render()}
 /* Diğer telefondan gelen hâli, oyuncunun yaptığı işi bölmeden ekrana getirir */
 function uzakUygula(o){const ar=JSON.stringify(S.ar);S=clean(o);if(S.gd[S.gi]){S.gi=sonraki(S);S.gp=0}
- diskeYaz();gsync();degisti();if(ar!==JSON.stringify(S.ar))mkGround();
- if(arg&&typeof arg==='object'&&arg.i)arg=S.decor.find(d=>d.i===arg.i)||null;
+ gsync();degisti();if(ar!==JSON.stringify(S.ar))mkGround();
+ if(sheet==='decor')arg=S.decor.find(d=>d.i===arg.i)||null;
  if(sheet&&(arg===null||sheet==='ekin'&&!S.plots[arg]))closeS();
  hud();if(sheet)try{render()}catch{closeS()}if(!$('seeds').hidden)seedlist()}
-function ortakBagla(k){ORT?.dur();BEN=k.ben;kz2=null;ortakIzin=ortakSoruldu=false;bekleT=now()+5e3;
- ORT=esitleyici({db:ORTAK_DB,kimlik:k,depo:localStorage,al(){diskeYaz();return S},koy:uzakUygula,mesgul:()=>!!(tut||placing||duz||yaziyorMu()),katil:ortakKatil,durum:ortakDurumu,oyuncuGeldi});ORT.basla()}
+function ortakBagla(k){const ilk=ortDurum();ORT?.dur();BEN=k.ben;let cihaz='';try{cihaz=localStorage.getItem('ciftlik_cihaz')||'';if(!cihaz)localStorage.setItem('ciftlik_cihaz',cihaz=yeniKimlik()+yeniKimlik())}catch{return toast(YEDEK_YOK)}
+ kz2=null;ortakIzin=ortakSoruldu=false;bekleT=now()+5e3;
+ ORT=esitleyici({db:ORTAK_DB,kimlik:k,cihaz,ilk,al:()=>S,sakla:diskeYaz,temiz:clean,yedek:ortakYedek,koy:uzakUygula,mesgul:()=>!!(tut||placing||duz||yaziyorMu()||_bas&&now()-_bas<4e3),katil:ortakKatil,durum:ortakDurumu,oyuncuGeldi});ORT.basla()}
 function ortakBasla(){const k=ORTAK_DB&&ortakKimlik();if(k)ortakBagla(k)}
 /* ---- iki karakter ---- */
 /* gelen görünüş denetlenir: bilinmeyen parça ve değer çizilmez */
@@ -39,6 +51,8 @@ function oyuncuGeldi(p){if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y))retu
  if(ilk&&BEN===2&&!tut&&Math.hypot(S.kz[0]-e[0],S.kz[1]-e[1])<34){const x=S.kz[0]+56;if(acikMi(x,S.kz[1])){S.kz=[x,S.kz[1]];if(sahne==='ciftlik')kzKoy();save()}}}
 /* yer ya da görünüş değişince, yoksa 20 saniyede bir haber verir */
 let _oy='',_oyT=0;setInterval(()=>{if(!ortakMi()||tut||document.hidden)return;const p={x:Math.round(kz.tx),y:Math.round(kz.ty),s:sahne,e:S.kz,kr:S.kr},j=JSON.stringify(p);if(j===_oy&&now()-_oyT<20e3)return;_oy=j;_oyT=now();ORT.oyuncu(p)},500);
-addEventListener('online',()=>ORT?.baglan());document.addEventListener('visibilitychange',()=>document.hidden?ORT?.hemen():ORT?.baglan());
+let _bas=0;addEventListener('pointerdown',()=>{if(eskiSekme())return location.reload();_bas=now()},true);for(const e of['pointerup','pointercancel'])addEventListener(e,()=>{_bas=0},true);
+addEventListener('storage',e=>{if(e.key==='ciftlik_sahip'&&eskiSekme()){ORT?.dur();toast('Oyun başka bir sekmede açıldı.')}});
+addEventListener('online',()=>ORT?.baglan());document.addEventListener('visibilitychange',()=>{if(document.hidden)ORT?.hemen();else if(eskiSekme())location.reload();else ORT?.baglan()});
 function ortakYapistir(m){const k=kimlikOku(m);if(!k)return bad('Bu bağlantı geçerli değil. Tamamını yapıştırdığından emin ol.');try{localStorage.setItem('ciftlik_kimlik',JSON.stringify({...k,h:location.hash}))}catch{return bad(YEDEK_YOK)}document.activeElement?.blur?.();closeS();toast('Ortak çiftliğe bağlanıyor...');ortakBagla(k)}
-const ortakAyar=()=>!ORTAK_DB?'':`<div class="fld" style="margin-top:14px"><label for="obk">Ortak çiftlik${ortakMi()?': '+(ortakDurum==='bagli'?'bağlı':ortakDurum==='yetkisiz'?'bağlantının kodu artık geçerli değil':'internet yok, değişiklikler bekliyor'):' bağlantısı'}</label>${ortakMi()&&ortakDurum!=='yetkisiz'?'<p>Eşinle aynı çiftlikte oynuyorsunuz.</p>':'<p>Eşinle aynı çiftlikte oynamak için sana özel bağlantıyı buraya yapıştır.</p><textarea id="obk" spellcheck="false" autocomplete="off" placeholder="Bağlantıyı buraya yapıştır"></textarea></div><div class="two"><button class="go t" data-a="obag">Bağlan</button>'}</div>`;
+const ortakAyar=()=>!ORTAK_DB?'':`<div class="fld" style="margin-top:14px"><label for="obk">Ortak çiftlik${ortakMi()?': '+(ortakDurum==='bagli'?'bağlı':ortakDurum==='yetkisiz'?'bağlantının kodu artık geçerli değil':ortakDurum==='eski'?'oyunu kapatıp yeniden aç':ortakDurum==='dolu'?'telefonda yer kalmadı':'internet yok, değişiklikler bekliyor'):' bağlantısı'}</label>${ortakMi()&&ortakDurum!=='yetkisiz'?'<p>Eşinle aynı çiftlikte oynuyorsunuz.</p><button class="kap" data-a="oayr">Ortak çiftlikten ayrıl</button>':'<p>Eşinle aynı çiftlikte oynamak için sana özel bağlantıyı buraya yapıştır.</p><textarea id="obk" spellcheck="false" autocomplete="off" placeholder="Bağlantıyı buraya yapıştır"></textarea></div><div class="two"><button class="go t" data-a="obag">Bağlan</button>'}</div>`;

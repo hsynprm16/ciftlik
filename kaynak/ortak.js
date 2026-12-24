@@ -29,7 +29,7 @@ function yeniSurum(){let t=0;try{t=+sessionStorage.getItem('ciftlik_yenile')||0}
 function ortakDurumu(x){ortakDurum=x;if(x==='eski')yeniSurum();if(x!=='kopuk')bekleT=0;
  if(x==='bos'&&!ortakMi()&&!ortakSoruldu){ortakSoruldu=true;
   if(BEN===1&&yepyeni)modal('ev','Bu çiftlik boş','Ortak çiftlik ancak ilerlemiş çiftlikten başlatılır. Bağlantıyı, ana ekrandaki oyunun ayarlarına yapıştır.','','Tamam');
-  else if(BEN===1)ortakSor('Ortak çiftlik bu olsun mu?',`${esc(S.name)}: ${ozet(S)}.<br>Eşin de bu çiftlikte oynayacak. Hiçbir şey silinmez, bir yedeği telefonda kalır.`,'Evet, ortak olsun','Şimdi değil',async()=>{if(!ortakYedek())return toast(YEDEK_YOK);const e=ORT;toast(await e.kur(S)?'Ortak çiftlik hazır!':'Bağlanamadım. Oyunu kapatıp açınca yeniden denerim.')});
+  else if(BEN===1)ortakSor('Ortak çiftlik bu olsun mu?',`${esc(S.name)}: ${ozet(S)}.<br>Eşin de bu çiftlikte oynayacak. Hiçbir şey silinmez, bir yedeği telefonda kalır.`,'Evet, ortak olsun','Şimdi değil',async()=>{if(!ortakYedek())return toast(YEDEK_YOK);const e=ORT;if(await e.kur(S))return toast('Ortak çiftlik hazır!');toast('Bağlanamadım, birazdan yeniden soracağım. Çiftliğin olduğu gibi duruyor.');setTimeout(()=>{if(e!==ORT||ortakMi())return;ortakSoruldu=false;ortakDurumu(ortakDurum)},4000)});
   else toast('Önce eşin kendi bağlantısını açmalı.')}
  if(sheet==='set'&&!yaziyorMu())render()}
 /* Diğer telefondan gelen hâli, oyuncunun yaptığı işi bölmeden ekrana getirir */

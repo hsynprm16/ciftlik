@@ -4,7 +4,8 @@ disk=lambda s:s.evaluate("()=>JSON.parse(localStorage.getItem('ciftlik1'))")
 try:
   with sync_playwright() as p:
     b=p.webkit.launch();ileri=kayitYap(b,9,4321);geri=kayitYap(b,2,77)
-    a=ac(b,f'/#c={KOD}&ben=1',ileri);olana(lambda:a.locator('#orte').is_visible(),'kurulum sorulur');a.locator('#orte').click();olana(lambda:db()['kayit'],'kurulur')
+    a=ac(b,f'/#c={KOD}&ben=1',ileri);olana(lambda:a.locator('#orte').is_visible(),'kurulum sorulur')
+    a.route('**/kayit.json',lambda r:r.fulfill(status=503,body='{}'));a.locator('#orte').click();olana(lambda:'yeniden soracağım' in a.locator('#toast').inner_text(),'kurulum başarısızlığı söylenir',15);a.unroute('**/kayit.json');olana(lambda:a.locator('#orte').is_visible(),'kurulum olmazsa yeniden sorulur',12);tamam(S(a,'coin')==4321 and db()['kayit'] is None,'başarısız kurulum çiftliği değiştirmez');a.locator('#orte').click();olana(lambda:db()['kayit'],'kurulur')
     c=ac(b,f'/#c={KOD}&ben=2',geri);olana(lambda:S(c,'coin')==4321,'katılır');kapat(a);kapat(c)
     # aynı telefonda iki sekme
     a2=a.context.new_page();a2.goto(U+f'/#c={KOD}&ben=1');a2.wait_for_function('window.__t&&__t.S');kapat(a2)
@@ -23,5 +24,5 @@ try:
     e.evaluate("()=>{__t.S.coin+=1;__t.dirty()}");e.reload();e.wait_for_function('window.__t&&__t.S');time.sleep(1.5);tamam(S(e,'coin')==78 and json.loads(db()['kayit']['j'])['coin']==9330,'ayrılan çiftlik ortak kaydı etkilemez')
     # gün farkı
     r=c.evaluate("()=>{const d=new Date(Date.now()+864e5);__t.S.gun={d:`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`,g:[],b:0};__t.gunluk();return __t.S.gun.g.length}");tamam(r==0,'yarının işleri silinip yeniden üretilmez')
-    tamam(not hatalar,'konsolda hata yok '+str(hatalar[:3]));print(len(gecen),'geçti');b.close()
+    hatalar[:]=[h for h in hatalar if '503' not in h];tamam(not hatalar,'konsolda hata yok '+str(hatalar[:3]));print(len(gecen),'geçti');b.close()
 finally:sun.kill()

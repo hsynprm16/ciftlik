@@ -15,7 +15,7 @@ function sahteDb({port=0,sayfa}={}){
     if(p[0]!==KOD){r.statusCode=401;return r.end('{"error":"Permission denied"}')}
     if((q.headers.accept||'').includes('event-stream')){r.setHeader('Content-Type','text/event-stream');r.write(`event: put\ndata: ${JSON.stringify({path:'/',data:oku(p)})}\n\n`);const d={r,n:p.length};din.add(d);q.on('close',()=>din.delete(d));return}
     if(q.method==='PUT'){let b='';q.on('data',d=>b+=d).on('end',()=>{
-      const im=q.headers['if-match'],v=JSON.parse(b);
+      const im=q.headers['if-match'],v=JSON.parse(b,(_,x)=>x?.['.sv']==='timestamp'?Date.now():x);
       if(im&&im!==etag(oku(p))){r.statusCode=412;r.setHeader('ETag',etag(oku(p)));return r.end(JSON.stringify(oku(p)))}
       koy(p,v);yazma.push(p.slice(1).join('/'));for(const d of din)d.r.write(`event: put\ndata: ${JSON.stringify({path:'/'+p.slice(d.n).join('/'),data:v})}\n\n`);
       if(kayip&&p[1]==='kayit'){kayip=false;return q.socket.destroy()}

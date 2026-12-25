@@ -58,9 +58,9 @@ function arazi(){const kara=d=>{const p=new Path2D();p.moveTo(0,kiyi(0)+d);for(l
  gokyuzu(W,130);{const g=G.createRadialGradient(1010,52,8,1010,52,95);g.addColorStop(0,'#fffbe0');g.addColorStop(.28,'#fff3c4');g.addColorStop(.34,'#fff3c466');g.addColorStop(1,'#fff3c400');G.fillStyle=g;G.fillRect(900,0,220,150)}
  for(let i=0;i<9;i++)ser('zbulut'+i%3,200+i*370,46+i%3*17,.85+i%2*.3);serit('zufuk',14,W);serit('zdeniz',132,W);
  for(const[x,y,q,k]of[[300,205,.8,1],[560,178,.62,0],[1420,186,.66,2],[1760,204,.8,0],[2250,182,.62,1],[2760,198,.78,2]])ser('zyelken'+k,x,y,q);
- G.save();G.filter='none';boya('#ffffff38',kara(-15));boya('#ffffff70',kara(-10));boya('#ffffffd0',kara(-5));boya('#b99a62',kara(0));boya(doseme('zkum'),kara(1));boya('#7a5a2a2e',kara(1));boya(doseme('zkum'),kara(9));G.restore();
+ G.save();G.beginPath();G.rect(0,0,W,350);G.clip();boya('#ffffff38',kara(-15));boya('#ffffff70',kara(-10));boya('#ffffffd0',kara(-5));boya('#b99a62',kara(0));boya(doseme('zkum'),kara(1));boya('#7a5a2a2e',kara(1));boya(doseme('zkum'),kara(9));boya('#5f8f3a',kara(32));G.restore();
  for(let i=0;i<110;i++){const x=sr()*W,y=kiyi(x)+12+sr()*18;i%4?ser('ztas'+i%3,x,y,.16+sr()*.18):ser('zkabuk'+(i>>2)%3,x,y,.42+sr()*.2)}
- boya('#5f8f3a',kara(32));boya(doseme('zcim'),kara(34));boya(KIS?'#e4f0f24a':'#b4dc8a30',kara(34));for(let x=0;x<W;x+=11)ser('zot'+(sr()*3|0),x,kiyi(x)+36+sr()*4,.5+sr()*.3);
+ boya(doseme('zcim'),kara(34));boya(KIS?'#e4f0f24a':'#b4dc8a30',kara(34));for(let x=0;x<W;x+=11)ser('zot'+(sr()*3|0),x,kiyi(x)+36+sr()*4,.5+sr()*.3);
  G.save();G.clip(kara(34));benek(240,W,330,1900);G.restore();
  for(const k in AR)if(!S.ar[k]){const[x,y,w,h]=AR[k][3];RR('#2f6a3040',x-4,y-6,w+8,h+12,46)}
  if(S.set.yol){const L=YP.map(patika);for(let i=0;i<4;i++)for(const c of L)c[i]();for(const l of YP)for(let j=1;j<l.length;j++){const a=l[j-1],b=l[j],d=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/d,ny=(b[0]-a[0])/d;for(let t=0;t<d;t+=9)for(const q of[-16,16]){const x=a[0]+(b[0]-a[0])*t/d+nx*q+(sr()-.5)*4,y=a[1]+(b[1]-a[1])*t/d+ny*q+(sr()-.5)*3;if(yolda(x,y,13))continue;sr()<.8?ser('zot'+(sr()*3|0),x,y+2,.4+sr()*.25):ser('ztas'+(sr()*3|0),x,y,.3+sr()*.25)}}}

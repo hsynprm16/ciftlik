@@ -18,7 +18,7 @@ try:
     a.evaluate("()=>__t.plant(4,'bugday')");olana(lambda:S(c,'plots[4]?.c')=='bugday','ekilen tarla diğer telefonda görünür')
     # sürüklerken gelen değişiklik
     c.evaluate("()=>{const d=__t.S.decor[0];if(!__t.kavra(d.x,d.y-4))throw Error('süs tutulamadı')}")
-    a.evaluate("()=>{__t.S.coin+=500;__t.dirty()}");time.sleep(2);tamam(S(c,'coin')==4321,'sürüklerken değişiklik bekler')
+    a.evaluate("()=>{__t.S.coin+=500;__t.dirty()}");bekle(2);tamam(S(c,'coin')==4321,'sürüklerken değişiklik bekler')
     c.evaluate('()=>__t.birak(1)');olana(lambda:S(c,'coin')==4821,'bırakınca değişiklik gelir')
     # açık pencere
     c.evaluate("()=>__t.openS('ekin',4)");a.evaluate("()=>{__t.S.plots[4]=null;__t.dirty()}");olana(lambda:S(c,'plots[4]') is None,'açık penceredeki tarla boşalır');tamam(c.evaluate('()=>__t.sheet')is None,'boşalan tarlanın penceresi kapanır')
@@ -28,8 +28,8 @@ try:
     # aynı anda
     a.evaluate("()=>{__t.S.coin+=100;__t.dirty()}");c.evaluate("()=>{__t.S.coin-=21;__t.dirty()}");olana(lambda:S(a,'coin')==4900 and S(c,'coin')==4900,'aynı anda kazanma ve harcama toplanır')
     # çevrimdışı ve yeniden açma
-    c.context.set_offline(True);c.evaluate("()=>{__t.S.coin+=50;__t.dirty()}");time.sleep(1.5);c.context.set_offline(False);c.reload();c.wait_for_function('window.__t&&__t.S');olana(lambda:S(a,'coin')==4950 and S(c,'coin')==4950,'çevrimdışı kazanç sonradan gelir',12)
-    n=db()['yazma'];time.sleep(4);tamam(db()['yazma']-n<=2,'boştayken gereksiz yazma yok (%d)'%(db()['yazma']-n))
+    c.context.set_offline(True);c.evaluate("()=>{__t.S.coin+=50;__t.dirty()}");bekle(1.5);c.context.set_offline(False);c.reload();c.wait_for_function('window.__t&&__t.S');olana(lambda:S(a,'coin')==4950 and S(c,'coin')==4950,'çevrimdışı kazanç sonradan gelir',12)
+    n=db()['yazma'];bekle(4);tamam(db()['yazma']-n<=2,'boştayken gereksiz yazma yok (%d)'%(db()['yazma']-n))
     # adreste kod yokken de bağlı kalır (ana ekran simgesi)
     a.goto(U+'/simge.png');a.goto(U+'/');a.wait_for_function('window.__t&&__t.S');olana(lambda:a.evaluate('()=>!!__t.ORT?.bagliMi()'),'simge kodsuz adresle açılınca da bağlı')
     # eşin kaydı kendiliğinden değişmez
@@ -37,11 +37,11 @@ try:
     # yapıştırarak bağlanma
     e=ac(b,'/',geri);kapat(e);tamam(not e.istek,'kodsuz oyunda ağ isteği yok');e.evaluate("()=>__t.openS('set')");e.fill('#obk',f'https://x/#c={KOD}&ben=2');e.locator('[data-a=obag]').click();olana(lambda:S(e,'coin')==4950,'bağlantı yapıştırınca bağlanır')
     # yedek alınamazsa bağlanma durur
-    f=ac(b,'/',geri);kapat(f);f.evaluate("()=>{const g=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k.startsWith('ciftlik1_tek'))throw Error('dolu');return g.call(this,k,v)};__t.openS('set')}");f.fill('#obk',f'#c={KOD}&ben=2');f.locator('[data-a=obag]').click();time.sleep(1.5);tamam(S(f,'coin')==77,'yedek alınamazsa çiftlik değişmez')
+    f=ac(b,'/',geri);kapat(f);f.evaluate("()=>{const g=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k.startsWith('ciftlik1_tek'))throw Error('dolu');return g.call(this,k,v)};__t.openS('set')}");f.fill('#obk',f'#c={KOD}&ben=2');f.locator('[data-a=obag]').click();bekle(1.5);tamam(S(f,'coin')==77,'yedek alınamazsa çiftlik değişmez')
     # eski kayıtlar
     for u in(None,1,3,4):
         k=None if u is None else {**{x:y for x,y in ileri.items() if x!='u'},**({'u':u} if u>1 else {}),'decor':[{'k':'lale','x':548,'y':752}]}
-        g=ac(b,'/',k);kapat(g);time.sleep(.6);tamam(not g.istek and (k is None or S(g,'coin')>=4321),f'kayıt sürümü {u} açılır')
+        g=ac(b,'/',k);kapat(g);bekle(.6);tamam(not g.istek and (k is None or S(g,'coin')>=4321),f'kayıt sürümü {u} açılır')
     if (K.parent/'kaynak/erkek.js').exists() and 'kz2' in (K.parent/'kaynak/dunya.js').read_text('utf8'):
         import time;exec((K/'iki_karakter.py').read_text('utf8'))
     tamam(not hatalar,'konsolda hata yok '+str(hatalar[:3]))

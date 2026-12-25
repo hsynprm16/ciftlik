@@ -33,7 +33,9 @@ function clean(o){const f=fresh();if(!o||typeof o!=='object'||o.v!==1)return f;c
  const gn=obj(o.gun);f.gun={d:String(gn.d||'').slice(0,12),g:arr(gn.g).slice(0,3).filter(q=>GUNP[q?.k]).map(q=>({k:q.k,n:Math.max(1,num(q.n,1,999)|0),p:num(q.p,0,999)|0,o:q.o?1:0})),b:gn.b?1:0};
  if(!(o.u>=4))f.yeni=1;if(old3)f.ol.n+=10;
  for(const b in f.bl)kimlikVer(f.bl[b].q,c=>c.r+':'+c.s);kimlikVer(f.decor,d=>d.k+':'+d.x+':'+d.y);
- if(old3)yerles(f);if(!f.gi)f.gi=sonraki(f);return f}
+ if(old3)yerles(f);if(f.lv>=YENI_LV)yeniYer(f);if(f.gi==='son'&&!f.gp||!f.gi)f.gi=sonraki(f);return f}
+/* Sonradan eklenen bina ve ağaçların hazır yeri doluysa ya da arazisi kapalıysa en yakın boş yeri seçer. Aynı kayıt her telefonda aynı yeri verir. */
+function yeniYer(f){let d=0;for(const k of YENI_YER){if(f.yer[k])continue;const[x0,y0]=P0(k),L=nesne(f);if(bos(k,x0,y0,k,f,0,L))continue;let m=1e9,b=null;for(let x=260;x<3040;x+=26)for(let y=460;y<2130;y+=16){const q=Math.hypot(x-x0,y-y0);if(q<m&&bos(k,x,y,k,f,0,L)){m=q;b=[x,y]}}if(b){f.yer[k]=b;d=1}}return d}
 /* eski kayıttaki kimliksiz öğeler her telefonda aynı kimliği alır */
 function kimlikVer(L,ad){const v=new Set();L.forEach((q,n)=>{let i=q.i?String(q.i).slice(0,60):ad(q)+':'+n;while(v.has(i))i+='+';v.add(i);q.i=i})}
 const want=w=>Object.fromEntries(Object.entries(obj(w)).filter(([k])=>IT[k]).map(([k,v])=>[k,Math.max(1,num(v)|0)]));
@@ -74,7 +76,7 @@ const goal=()=>GO.find(g=>g[0]===S.gi)||['son','10 sipariş teslim et','siparis'
 function ev(k,n=1){const b=k.split(':')[0];if(AC.some(a=>a[0]===b)&&b!=='tezgah'&&b!=='kazan')say(b,n);for(const q of S.gun.g)if(q.k===b)q.p=Math.min(q.n,q.p+n);const g=goal();if(g[2]===k||g[2]===b)S.gp=Math.min(g[3],S.gp+n)}
 /* satın alma görevleri: zaten sahipse tamam say */
 function gsync(){const g=goal(),[a,k]=g[2].split(':');if(a==='al'&&(S.an[k]?.length||S.pet[k])||a==='arsa'&&Object.keys(S.ar).length||a==='giysi'&&Object.keys(S.gar).length||a==='kur'&&S.bl[k]||a==='cark'&&S.ca===today())S.gp=g[3]}
-const ups=[];function xp(n){if(S.bo.x>now())n=Math.round(n*1.5);S.xp+=n;while(S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;const c=S.lv*20,i=S.lv%5?1:3;S.coin+=c;S.inci+=i;ups.push([S.lv,c,i])}if(ups.length)setTimeout(levelUp,350)}
+const ups=[];function xp(n){if(S.bo.x>now())n=Math.round(n*1.5);S.xp+=n;while(S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;if(S.lv>=YENI_LV&&yeniYer(S))degisti();const c=seviyeAltin(S.lv),i=S.lv%5?1:3;S.coin+=c;S.inci+=i;ups.push([S.lv,c,i])}if(ups.length)setTimeout(levelUp,350)}
 const ripe=p=>p&&now()>=p.e;
 function avail(k){if(k==='yem')return false;if(CR[k])return S.lv>=CR[k].lv;const r=RC[k];if(r)return S.lv>=r.lv&&!!S.bl[r.b]&&Object.keys(r.in).every(avail);if(FISH[k])return S.lv>=FISH[k]&&(S.st.balik||0)>0;return Object.keys(GR).some(g=>GR[g].out===k&&S.an[g]?.length)}
 const avs=()=>Object.keys(IT).filter(avail);
@@ -141,7 +143,7 @@ function gubrele(i){const p=S.plots[i];if(!p||ripe(p)||S.gub<1)return;S.gub--;p.
 function mola(i){const[ik,n,a,c,l,t,dk]=KAFE[i];if(S.lv<l||!pay(c))return;S.bo[t]=Math.max(now(),S.bo[t])+dk*DK;ev('mola');snd('ok');heart(kz.x,kz.y-70);toast(`${n} iyi geldi! ${a}.`);dirty()}
 function arsaAl(k){const a=AR[k];if(S.ar[k]||S.lv<a[1]||!pay(a[2]))return;S.ar[k]=1;ev('arsa');snd('lv');closeS();mkGround();degisti();const[x,y,w,h]=a[3];for(let i=0;i<24;i++)puff(x+Math.random()*w,y+Math.random()*h,'#7cc44e');xp(40);dirty();modal('arazi',`${a[0]} açıldı!`,'Tarla, atölye, ağıl ya da süslerini buraya taşıyabilirsin.','')}
 /* ---------- Günlük işler, sürpriz sandık ---------- */
-const GUNP={hasat:['tarla hasat et','bugday',1,l=>10+l],siparis:['sipariş teslim et','n_ord',1,()=>3],sula:['ekin sula','su',1,l=>6+(l>>1)],topla:['hayvan ya da ağaç ürünü topla','yumurta',2,l=>5+(l>>1)],pisir:['atölyede ürün yap','ekmek',2,l=>Math.min(8,3+(l>>2))],sev:['hayvan sev','a_kedi',1,()=>3],misafir:['misafire satış yap','yz2',3,()=>2],tezgah:['tezgâha ürün koy','tezgah',3,()=>2],balik:['balık tut','sazan',4,()=>2],sandik:['tekne sandığı doldur','sandik',5,()=>2]};
+const GUNP={ek:['tarlaya tohum ek','tarla',1,l=>8+(l>>1)],hasat:['tarla hasat et','bugday',1,l=>10+l],siparis:['sipariş teslim et','n_ord',1,()=>3],sula:['ekin sula','su',1,l=>6+(l>>1)],topla:['hayvan ya da ağaç ürünü topla','yumurta',2,l=>5+(l>>1)],pisir:['atölyede ürün yap','ekmek',2,l=>Math.min(8,3+(l>>2))],sev:['hayvan sev','a_kedi',1,()=>3],misafir:['misafire satış yap','yz2',3,()=>2],tezgah:['tezgâha ürün koy','tezgah',3,()=>2],balik:['balık tut','sazan',4,()=>2],sandik:['tekne sandığı doldur','sandik',5,()=>2]};
 /* iki telefonun günü gece yarısı ya da saat farkıyla ayrılırsa günün işleri gidip gelmesin */
 const gunNo=d=>{const[y,a,g]=String(d).split('-').map(Number);return g?Date.UTC(y,a-1,g)/864e5:0};
 function gunluk(){const fark=gunNo(today())-gunNo(S.gun.d);if(fark===0||fark===-1||uretBekle())return;const K=Object.keys(GUNP).filter(k=>S.lv>=GUNP[k][2]).sort(()=>Math.random()-.5).slice(0,3);S.gun={d:today(),g:K.map(k=>({k,n:GUNP[k][3](S.lv),p:0,o:0})),b:0};save()}

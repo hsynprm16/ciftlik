@@ -4,12 +4,16 @@ from playwright.sync_api import sync_playwright
 K=pathlib.Path(__file__).parent;KOD='testkod_ciftlik_1234567890';CIK=pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else None
 sun=subprocess.Popen(['node',str(K/'sunucu.js')],stdout=subprocess.PIPE,text=True);U=sun.stdout.readline().strip()
 db=lambda:json.load(urllib.request.urlopen(U+'/_db'))
-hatalar=[];gecen=[]
+hatalar=[];gecen=[];sayfalar=[]
+def bekle(sn):
+    # time.sleep yakalanan yazı tipi isteklerini yanıtsız bırakır, sayfa donar: beklerken tarayıcıyla konuşulur
+    s=next((s for s in reversed(sayfalar) if not s.is_closed()),None)
+    s.wait_for_timeout(sn*1000) if s else time.sleep(sn)
 def olana(f,ad,sn=6):
     son=time.time()+sn
     while time.time()<son:
         if f():gecen.append(ad);print('✔',ad);return
-        time.sleep(.05)
+        bekle(.05)
     raise SystemExit('✖ '+ad)
 def tamam(k,ad):
     if not k:raise SystemExit('✖ '+ad)
@@ -17,8 +21,9 @@ def tamam(k,ad):
 def ac(b,yol,kayit=None):
     c=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,has_touch=True,locale='tr-TR',timezone_id='Europe/Istanbul')
     c.route('**/fonts.g*/**',lambda r:r.abort())
+    c.add_init_script("localStorage.setItem('ciftlik_yenilik','2')")
     if kayit is not None:c.add_init_script("if(!localStorage.getItem('ciftlik1'))localStorage.setItem('ciftlik1',%s)"%json.dumps(json.dumps(kayit)))
-    s=c.new_page();s.on('pageerror',lambda e:hatalar.append(str(e)));s.on('console',lambda m:m.type=='error' and 'ERR_FAILED' not in m.text and 'fonts' not in m.text and '412' not in m.text and 'internal error' not in m.text and hatalar.append(m.text));s.istek=[]
+    s=c.new_page();sayfalar.append(s);s.on('pageerror',lambda e:hatalar.append(str(e)));s.on('console',lambda m:m.type=='error' and 'ERR_FAILED' not in m.text and 'fonts' not in m.text and '412' not in m.text and 'internal error' not in m.text and hatalar.append(m.text));s.istek=[]
     s.on('request',lambda r:'/c/' in r.url and s.istek.append(r.url));s.goto(U+yol)
     try:s.wait_for_function('window.__t&&__t.S',timeout=8000)
     except Exception:raise SystemExit('✖ oyun açılmadı: '+str(hatalar[:4]))

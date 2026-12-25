@@ -16,7 +16,9 @@ const enMap=(y={},u={})=>{const m={};for(const k of _an(u,y))m[k]=Math.max(+u[k]
 /* kimlikli liste: silinen geri gelmez, iki tarafın ekledikleri kalır */
 function kimlikListe(t=[],y=[],u=[]){const T=new Map(t.map(q=>[q.i,q])),Y=new Map(y.map(q=>[q.i,q])),U=new Set(u.map(q=>q.i));
  return[...u.filter(q=>Y.has(q.i)||!T.has(q.i)).map(q=>Y.has(q.i)?tekSec(T.get(q.i),Y.get(q.i),q):q),...y.filter(q=>!U.has(q.i)&&!T.has(q.i))]}
-const sevOdul=(a,b)=>{let c=0,i=0;for(let l=a+1;l<=b;l++){c+=l*20;i+=l%5?1:3}return[c,i]};
+/* seviye atlayınca gelen altın: ilk 10 seviyede eskisi gibi, sonra siparişlerin büyümesine ayak uydurur */
+const seviyeAltin=l=>l*20+(l>10?(l-10)**2*8:0);
+const sevOdul=(a,b)=>{let c=0,i=0;for(let l=a+1;l<=b;l++){c+=seviyeAltin(l);i+=l%5?1:3}return[c,i]};
 /* iki tarafın da ödediği basamakların tutarı */
 const ortakBasamak=(t,y,u,f)=>{let c=0;for(let i=t;i<Math.min(y,u);i++)c+=f(i);return c};
 function birlestir(T,Y,U,simdi){[T,Y,U]=JSON.parse(JSON.stringify([T,Y,U]));const M={...U};let altin=0,inci=0;

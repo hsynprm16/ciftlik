@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),yukle=require('./yukle');
-const O=yukle(['art','art2','art3','data','notlar','birlestir','mantik','dunya'],['birlestir','ortakParca','toplamPuan','need','fresh','clean','PET','BI','GR','landC']);
+const O=yukle(['art','art2','art3','data','notlar','birlestir','koy','mantik','dunya'],['birlestir','ortakParca','toplamPuan','need','fresh','clean','PET','BI','GR','landC']);
 const kop=o=>JSON.parse(JSON.stringify(o)),T0=1e12;
 const uc=(d={})=>{const t=Object.assign(kop(O.fresh()),{coin:1000,inci:5,yeni:0},d);return[kop(t),kop(t),kop(t)]};
 const bir=(t,y,u)=>kop(O.birlestir(t,y,u,T0));
@@ -29,7 +29,7 @@ test('kr kz set yerelden gelir',()=>{const[t,y,u]=uc();y.kr.esarp='siyah';y.kz=[
 test('girdiler değişmez',()=>{const[t,y,u]=uc();y.coin=1;u.store.bugday=9;const a=JSON.stringify([t,y,u]);bir(t,y,u);assert.equal(JSON.stringify([t,y,u]),a)});
 test('tek taraf değiştiyse o taraf aynen gelir',()=>{const[t,y]=uc();y.coin=40;y.lv=3;y.xp=7;y.plots[0]=null;y.store={sut:1};y.decor.pop();y.land=8;y.an={tavuk:[{e:4}]};y.gd={e0:1};y.gi='e1';y.notes=[['2026-12-25',1]];y.yer={ev:[1,2]};const s=O.ortakParca;assert.deepEqual(kop(s(bir(t,y,t))),kop(s(y)));assert.deepEqual(kop(s(bir(t,t,y))),kop(s(y)))});
 test('kimliksiz eski kayıt clean ile iki kez aynı kimliği alır',()=>{const[o]=uc({bl:{firin:{s:3,q:[{r:'ekmek',s:1,e:5},{r:'ekmek',s:1,e:5}]}}}),a=kop(O.clean(kop(o))),b=kop(O.clean(kop(o)));assert.deepEqual(a.decor,b.decor);assert.deepEqual(a.bl,b.bl);const k=[...a.decor,...a.bl.firin.q].map(q=>q.i);assert.ok(k.every(i=>typeof i==='string'&&i));assert.equal(new Set(k).size,k.length);assert.deepEqual(kop(O.clean(a)).decor,a.decor)});
-const K=()=>yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','mantik','dunya'],['fresh','clean','KR0','KR0E','DOLAP','FI','birlestir']);
+const K=()=>yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy','mantik','dunya'],['fresh','clean','KR0','KR0E','DOLAP','FI','birlestir']);
 test('clean erkek görünüşünü ve iki türün kıyafetlerini korur',()=>{const k=K(),o=kop(k.fresh());o.kr={...kop(k.KR0E()),e_ust:'kareli',e_sakal:'biyik',goz:2};o.gar={'e_ust:kareli':1,'esarp:siyah':1};const c=kop(k.clean(o));assert.deepEqual(c.kr,o.kr);assert.deepEqual(c.gar,o.gar)});
 test('tipi olmayan görünüş kadın karakter olarak aynen kalır',()=>{const k=K(),o=kop(k.fresh());o.kr.kas=2;const c=kop(k.clean(o));assert.deepEqual(c.kr,o.kr);assert.equal(c.kr.tip,undefined)});
 test('satın alınmamış ücretli erkek parçası giyilemez',()=>{const k=K(),o=kop(k.fresh());o.kr={...kop(k.KR0E()),e_ust:'takim'};assert.equal(k.clean(o).kr.e_ust,'tisort')});

@@ -1,6 +1,6 @@
 // Fiyat, seviye ve görev dengesi: yeni içerik eklenince de geçmeli
 const test=require('node:test'),assert=require('node:assert/strict'),yukle=require('./yukle.js');
-const O=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','mantik','dunya'],['CR','IT','GR','BI','RC','FISH','PET','DE','AR','GO','AC','GUNP','KAFE','YENI','YARDIM','IC','PL','DC','BL','ISIK','need','clean','fresh','nesne','bos','sonraki','sevOdul','birlestir','seviyeAltin','P0','today']);
+const O=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy','mantik','dunya'],['CR','IT','GR','BI','RC','FISH','PET','DE','AR','GO','AC','GUNP','KAFE','YENI','YARDIM','IC','PL','DC','BL','ISIK','need','clean','fresh','nesne','bos','sonraki','sevOdul','birlestir','seviyeAltin','P0','today']);
 const d=k=>O.IT[k][1],kop=o=>JSON.parse(JSON.stringify(o)),malz=r=>Object.entries(O.RC[r].in).reduce((a,[k,n])=>a+n*d(k),0);
 const hayvan=k=>Object.keys(O.GR).find(g=>O.GR[g].out===k);
 // bir ürünün elde edilebildiği ilk seviye

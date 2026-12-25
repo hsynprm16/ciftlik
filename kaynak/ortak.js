@@ -48,9 +48,9 @@ function gorunus(kr){const f=kr?.tip==='e'?KR0E():KR0(),A={ten:TEN,goz:GOZ,kas:K
 function oyuncuGeldi(p){if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y))return;const s=p.s==='carsi'?'carsi':'ciftlik',e=Array.isArray(p.e)&&p.e.every(Number.isFinite)&&p.e.length===2?p.e:[p.x,p.y],kr=gorunus(p.kr),ilk=!kz2;
  kz2??={x:p.x,y:p.y,tx:p.x,ty:p.y,go:0,f:1,arka:0,son:null,t:1};if(!ayniMi(kr,kz2.kr)){kz2.kr=kr;krDegis()}
  const atla=ilk||kz2.s!==s||Math.hypot(p.x-kz2.x,p.y-kz2.y)>420;kz2.s=s;kz2.e=e;kz2.t0=+p.t||0;kz2.tx=p.x;kz2.ty=p.y;if(atla){kz2.x=p.x;kz2.y=p.y;kz2.go=0}else kz2.go=1;
- if(ilk&&BEN===2&&!tut&&Math.hypot(S.kz[0]-e[0],S.kz[1]-e[1])<34){const x=S.kz[0]+56;if(acikMi(x,S.kz[1])){S.kz=[x,S.kz[1]];if(sahne==='ciftlik')kzKoy();save()}}}
+ if(ilk&&BEN===2&&!tut&&Math.hypot(S.kz[0]-e[0],S.kz[1]-e[1])<34){const x=S.kz[0]+56;if(acikMi(x,S.kz[1])){S.kz=[x,S.kz[1]];if(sahne==='ciftlik')kzKoy();save()}}anGeldi(p)}
 /* yer ya da görünüş değişince, yoksa 20 saniyede bir haber verir */
-let _oy='',_oyT=0;setInterval(()=>{if(!ortakMi()||tut||document.hidden)return;const p={x:Math.round(kz.tx),y:Math.round(kz.ty),s:sahne,e:S.kz,kr:S.kr},j=JSON.stringify(p);if(j===_oy&&now()-_oyT<20e3)return;_oy=j;_oyT=now();ORT.oyuncu(p)},500);
+let _oy='',_oyT=0;setInterval(()=>{if(!ortakMi()||tut||document.hidden)return;const h=anMesaj(),p={x:Math.round(kz.tx),y:Math.round(kz.ty),s:sahne,e:S.kz,kr:S.kr,...(h?{h}:{})},j=JSON.stringify(p);if(j===_oy&&now()-_oyT<20e3)return;_oy=j;_oyT=now();ORT.oyuncu(p)},500);
 let _bas=0;addEventListener('pointerdown',()=>{if(eskiSekme())return location.reload();_bas=now()},true);for(const e of['pointerup','pointercancel'])addEventListener(e,()=>{_bas=0},true);
 addEventListener('storage',e=>{if(e.key==='ciftlik_sahip'&&eskiSekme()){ORT?.dur();toast('Oyun başka bir sekmede açıldı.')}});
 addEventListener('online',()=>ORT?.baglan());document.addEventListener('visibilitychange',()=>{if(document.hidden)ORT?.hemen();else if(eskiSekme())location.reload();else ORT?.baglan()});

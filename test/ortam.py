@@ -1,5 +1,5 @@
 # iki.py ve guvenlik.py'nin ortak başlangıcı. İki oyunu WebKit'te sahte veritabanıyla yan yana dener: python test/iki.py [ekran görüntüsü klasörü]
-import subprocess,sys,json,time,urllib.request,pathlib
+import os,subprocess,sys,json,time,urllib.request,pathlib
 from playwright.sync_api import sync_playwright
 K=pathlib.Path(__file__).parent;KOD='testkod_ciftlik_1234567890';CIK=pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else None
 sun=subprocess.Popen(['node',str(K/'sunucu.js')],stdout=subprocess.PIPE,text=True);U=sun.stdout.readline().strip()
@@ -21,7 +21,7 @@ def tamam(k,ad):
 def ac(b,yol,kayit=None):
     c=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,has_touch=True,locale='tr-TR',timezone_id='Europe/Istanbul')
     c.route('**/fonts.g*/**',lambda r:r.abort())
-    c.add_init_script("localStorage.setItem('ciftlik_yenilik','2')")
+    c.add_init_script("localStorage.setItem('ciftlik_yenilik','%s')"%('2' if os.environ.get('OYUN_ESKI') else '3'))
     if kayit is not None:c.add_init_script("if(!localStorage.getItem('ciftlik1'))localStorage.setItem('ciftlik1',%s)"%json.dumps(json.dumps(kayit)))
     s=c.new_page();sayfalar.append(s);s.on('pageerror',lambda e:hatalar.append(str(e)));s.on('console',lambda m:m.type=='error' and 'ERR_FAILED' not in m.text and 'fonts' not in m.text and '412' not in m.text and 'internal error' not in m.text and hatalar.append(m.text));s.istek=[]
     s.on('request',lambda r:'/c/' in r.url and s.istek.append(r.url));s.goto(U+yol)

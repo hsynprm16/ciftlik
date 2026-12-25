@@ -6,7 +6,7 @@ const FX=721,FY=760,FX2=520,FY2=1300,TW=42,TH=22,W=3200,H=2240;
 const now=()=>Date.now();
 const fresh=()=>({v:1,u:4,ts:0,name:"Ahsen'in Çiftliği",coin:5000,inci:3,xp:0,lv:1,store:{bugday:3},cap:80,land:6,
  plots:Array.from({length:NP},(_,i)=>i<3?{c:'bugday',s:0,e:1,w:1}:null),an:{},bl:{mutfak:{s:3,q:[]},firin:{s:3,q:[]}},orders:[],tz:[null,null,null,null],te:null,ol:{n:6},ca:'',pet:{},env:{},yer:{},ar:{},kr:KR0(),gar:{},gub:1,mk:{d:'',s:{}},bo:{x:0,a:0},notes:[],kz:[700,700],gun:{d:'',g:[],b:0},st:{},ac:{},
- decor:[{k:'lale',x:548,y:752,i:'ilk0'},{k:'lale',x:868,y:768,i:'ilk1'},{k:'kalpcali',x:880,y:930,i:'ilk2'},{k:'bank',x:500,y:940,i:'ilk3'}],gd:{},gi:'e0',gp:0,nord:0,gift:{d:'',n:0},sev:{},yeni:0,set:{snd:1,amb:1,night:1,kar:1,yol:1,el:1}});
+ decor:[{k:'lale',x:548,y:752,i:'ilk0'},{k:'lale',x:868,y:768,i:'ilk1'},{k:'kalpcali',x:880,y:930,i:'ilk2'},{k:'bank',x:500,y:940,i:'ilk3'}],gd:{},gi:'e0',gp:0,nord:0,gift:{d:'',n:0},hd:[],kim:{1:{},2:{}},hf:null,sev:{},yeni:0,set:{snd:1,amb:1,night:1,kar:1,yol:1,el:1}});
 const num=(v,d=0,m=1e15)=>Number.isFinite(+v)?Math.min(m,Math.max(0,+v)):d,arr=a=>Array.isArray(a)?a:[],obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};
 /* Kayıt temizliği ve eski sürümden geçiş: hiçbir ürün, hayvan, altın kaybolmaz */
 function clean(o){const f=fresh();if(!o||typeof o!=='object'||o.v!==1)return f;const old=!(o.u>=2),old3=!(o.u>=3);
@@ -32,6 +32,9 @@ function clean(o){const f=fresh();if(!o||typeof o!=='object'||o.v!==1)return f;c
  if(Array.isArray(o.kz))f.kz=[num(o.kz[0],700,W),num(o.kz[1],700,H)];
  const gn=obj(o.gun);f.gun={d:String(gn.d||'').slice(0,12),g:arr(gn.g).slice(0,3).filter(q=>GUNP[q?.k]).map(q=>({k:q.k,n:Math.max(1,num(q.n,1,999)|0),p:num(q.p,0,999)|0,o:q.o?1:0})),b:gn.b?1:0};
  if(!(o.u>=4))f.yeni=1;if(old3)f.ol.n+=10;
+ {const H=arr(o.hd).filter(q=>Object.hasOwn(HEDIYE,q?.k)&&(q.b===1||q.b===2)).map(q=>({i:q.i,k:q.k,b:q.b,m:String(q.m||'').slice(0,140),t:num(q.t),a:num(q.a)}));kimlikVer(H,q=>q.k+':'+q.t);const eski=new Set(H.filter(q=>q.a).sort((a,b)=>b.t-a.t||(a.i<b.i?1:-1)).slice(200));f.hd=H.filter(q=>!eski.has(q))}
+ for(const b of[1,2])for(const k of KIMS){const n=num(o.kim?.[b]?.[k]);if(n)f.kim[b][k]=n}
+ {const h=o.hf,w=want(h?.w);if(gunNo(h?.d)&&HAFTA[h.h]&&Object.keys(w).length){f.hf={d:h.d,h:h.h,w,p:{1:{},2:{}},o:h.o?1:0};for(const b of[1,2])for(const k in w){const n=num(h.p?.[b]?.[k])|0;if(n)f.hf.p[b][k]=n}}}
  for(const b in f.bl)kimlikVer(f.bl[b].q,c=>c.r+':'+c.s);kimlikVer(f.decor,d=>d.k+':'+d.x+':'+d.y);
  if(old3)yerles(f);if(f.lv>=YENI_LV)yeniYer(f);if(f.gi==='son'&&!f.gp||!f.gi)f.gi=sonraki(f);return f}
 /* Sonradan eklenen bina ve ağaçların hazır yeri doluysa ya da arazisi kapalıysa en yakın boş yeri seçer. Aynı kayıt her telefonda aynı yeri verir. */
@@ -73,7 +76,7 @@ const earn=c=>{S.coin+=c;say('kazan',c)},artis=c=>S.bo.a>now()?Math.round(c*1.25
 function pay(c){if(S.coin<c)return bad(`${nf(c-S.coin)} altın daha lazım.`);S.coin-=c;return true}
 function payI(c){if(S.inci<c)return bad(`${c-S.inci} inci daha lazım. Seviye, tekne ve başarımlardan inci kazanırsın.`);S.inci-=c;return true}
 const goal=()=>GO.find(g=>g[0]===S.gi)||['son','10 sipariş teslim et','siparis',10,500];
-function ev(k,n=1){const b=k.split(':')[0];if(AC.some(a=>a[0]===b)&&b!=='tezgah'&&b!=='kazan')say(b,n);for(const q of S.gun.g)if(q.k===b)q.p=Math.min(q.n,q.p+n);const g=goal();if(g[2]===k||g[2]===b)S.gp=Math.min(g[3],S.gp+n)}
+function ev(k,n=1){const b=k.split(':')[0];if(AC.some(a=>a[0]===b)&&b!=='tezgah'&&b!=='kazan')say(b,n);if(KIMS.includes(b)){const m=S.kim[typeof BEN==='undefined'?1:BEN];m[b]=(m[b]||0)+n}for(const q of S.gun.g)if(q.k===b)q.p=Math.min(q.n,q.p+n);const g=goal();if(g[2]===k||g[2]===b)S.gp=Math.min(g[3],S.gp+n)}
 /* satın alma görevleri: zaten sahipse tamam say */
 function gsync(){const g=goal(),[a,k]=g[2].split(':');if(a==='al'&&(S.an[k]?.length||S.pet[k])||a==='arsa'&&Object.keys(S.ar).length||a==='giysi'&&Object.keys(S.gar).length||a==='kur'&&S.bl[k]||a==='cark'&&S.ca===today())S.gp=g[3]}
 const ups=[];function xp(n){if(S.bo.x>now())n=Math.round(n*1.5);S.xp+=n;while(S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;if(S.lv>=YENI_LV&&yeniYer(S))degisti();const c=seviyeAltin(S.lv),i=S.lv%5?1:3;S.coin+=c;S.inci+=i;ups.push([S.lv,c,i])}if(ups.length)setTimeout(levelUp,350)}
@@ -150,6 +153,14 @@ function gunluk(){const fark=gunNo(today())-gunNo(S.gun.d);if(fark===0||fark===-
 const gunO=()=>80+S.lv*30;
 function gunAl(i){const q=S.gun.g[i];if(!q||q.o||q.p<q.n)return;q.o=1;S.coin+=gunO();xp(8+S.lv);snd('para');toast(`${nf(gunO())} altın kazandın!`);dirty()}
 function gunBonus(){if(S.gun.b||S.gun.g.length<3||S.gun.g.some(q=>!q.o))return;S.gun.b=1;S.inci+=3;S.gub+=2;snd('lv');modal('hazine','Bugünün işleri bitti!','Harikasın, dinlenmeyi hak ettin.',`<li>${ic('inci',56)}3 inci</li><li>${ic('gubre',56)}2 gübre</li>`);dirty()}
+/* ---------- Haftalık ortak hedef ---------- */
+const haftaD=(d=new Date())=>{const p=new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7);return`${p.getFullYear()}-${p.getMonth()+1}-${p.getDate()}`};
+/* aynı hafta, seviye ve ürünlerle her telefonda aynı hedef çıkar */
+function haftaUret(d,lv,urunler){const no=Math.round((gunNo(d)-4)/7);let s=no*7919+lv*31+7;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<5;i++)r();
+ const A=urunler.filter(k=>!FISH[k]).sort((a,b)=>val(b)-val(a)||(a<b?-1:1)),ust=Math.max(1,Math.ceil(A.length*.4)),w={},pay1=(900+lv*lv*66)/3;
+ while(Object.keys(w).length<Math.min(3,A.length)){const n=Object.keys(w).length,k=A[Math.floor(r()*(n<2?ust:A.length))];if(w[k]&&n<2&&n>=ust){const z=A.find(q=>!w[q]);w[z]=1;continue}w[k]=1}
+ for(const k in w)w[k]=RC[k]?Math.max(3,Math.min(20,Math.floor(10*SA/RC[k].t),Math.round(pay1/val(k)))):Math.max(6,Math.min(60,Math.round(pay1/val(k))));
+ return{d,h:(no%HAFTA.length+HAFTA.length)%HAFTA.length,w,p:{1:{},2:{}},o:0}}
 let hz=null,hzT=45;
 function hazineKoy(){hzT=60;if(duz||placing||sheet||acik())return;const L=nesne();for(let i=0;i<40;i++){const x=Math.round(cx+rnd(-150,150)),y=Math.round(cy+rnd(-120,180));if([[0,0],[-46,0],[46,0],[0,-30],[0,30]].every(([a,b])=>bos('d',x+a,y+b,null,S,'bank',L))&&!petAt(x,y)&&Math.hypot(x-kz.x,y-kz.y)>50){hz={x,y};puff(x,y-10,'#ffd65e');return}}hzT=12}
 function hazineAc(){const{x,y}=hz;hz=null;hzT=rnd(420,840);const l=S.lv,q=Math.random();let i,n,t;if(q<.5){n=40+l*18+rint(0,40);S.coin+=n;i='para';t=`${nf(n)} altın`}else if(q<.68){n=q<.62?1:2;S.inci+=n;i='inci';t=`${n} inci`}else if(q<.8){n=2;S.gub+=2;i='gubre';t='2 gübre'}else if(q<.9&&l>=4){n=4;S.ol.n+=4;i='yem';t='4 olta yemi'}else{const K=avs().filter(k=>val(k)<200),k=pick(K);n=Math.min(3,Math.max(1,S.cap-total()));S.store[k]=have(k)+n;i=k;t=`${n} ${kc(IT[k][0])}`}for(let j=0;j<4;j++)puff(x,y-16,['#ffd65e','#fff','#ff9fb6','#8fdcec'][j]);fly(i,n,x,y-40);snd('ok');toast(`Sürpriz sandıktan ${t} çıktı!`);dirty()}

@@ -21,6 +21,10 @@ const seviyeAltin=l=>l*20+(l>10?(l-10)**2*8:0);
 const sevOdul=(a,b)=>{let c=0,i=0;for(let l=a+1;l<=b;l++){c+=seviyeAltin(l);i+=l%5?1:3}return[c,i]};
 /* iki tarafın da ödediği basamakların tutarı */
 const ortakBasamak=(t,y,u,f)=>{let c=0;for(let i=t;i<Math.min(y,u);i++)c+=f(i);return c};
+/* haftalık hedef: iki oyuncunun katkısı istenene ulaştı mı */
+const HAFTA_INCI=5,haftaTamam=h=>!!h&&Object.entries(h.w).every(([k,n])=>(h.p[1][k]||0)+(h.p[2][k]||0)>=n);
+function haftaBirlestir(t,y,u){if(!y||!u)return y||u||null;if(y.d!==u.d)return gunNo(y.d)>gunNo(u.d)?y:u;
+ if(!ayniMi([y.h,y.w],[u.h,u.w]))return u;const a=t&&t.d===u.d&&ayniMi(t.w,u.w)?t.p:{};return{...u,p:{1:farkMap(a[1],y.p[1],u.p[1]),2:farkMap(a[2],y.p[2],u.p[2])},o:y.o||u.o?1:0}}
 function birlestir(T,Y,U,simdi){[T,Y,U]=JSON.parse(JSON.stringify([T,Y,U]));const M={...U};let altin=0,inci=0;
  for(const k of['name','v','u','mk','gift','ca','gi','yeni'])M[k]=tekSec(T[k],Y[k],U[k]);
  for(const k of['gub','cap','nord'])M[k]=farkTop(T[k],Y[k],U[k]);
@@ -38,6 +42,11 @@ function birlestir(T,Y,U,simdi){[T,Y,U]=JSON.parse(JSON.stringify([T,Y,U]));cons
   for(let i=1;i<=f;i++)altin+=d.c*(1+y.length-i)}
  M.bl={};for(const b of _an(U.bl,Y.bl)){const t=T.bl[b],y=Y.bl[b],u=U.bl[b];if(!y||!u){M.bl[b]=y||u;continue}if(!t)altin+=BI[b].c;
   M.bl[b]={s:Math.max(y.s,u.s),q:kimlikListe(t?.q,y.q,u.q).sort((a,b)=>a.e-b.e)};altin+=ortakBasamak(t?.s??3,y.s,u.s,n=>[300,600,1000,1600][n-3]||0)}
+ // birlikte oynama (taban ya da karşı kayıt bu alanlar eklenmeden önce yazılmış olabilir)
+ M.hd=kimlikListe(T.hd,Y.hd,U.hd);M.kim={};for(const b of[1,2])M.kim[b]=farkMap(T.kim?.[b],Y.kim?.[b],U.kim?.[b]);
+ {const t=T.hf,y=Y.hf,u=U.hf,h=M.hf=haftaBirlestir(t,y,u),sus=h&&HAFTA[h.h][2];
+  if(h&&y?.o&&u?.o&&y.d===u.d&&!(t?.o&&t.d===u.d)){inci-=HAFTA_INCI;const s=HAFTA[y.h][2];if(!(--M.env[s]>0))delete M.env[s]}
+  if(h&&!h.o&&haftaTamam(h)){h.o=1;inci+=HAFTA_INCI;M.env[sus]=(M.env[sus]||0)+1}}
  // tekne
  {const t=T.te,y=Y.te,u=U.te;if(y?.cr&&u?.cr&&y.end===u.end){const cr=u.cr.map((c,i)=>c.d?c:y.cr[i]);M.te={...u,cr};
    if(cr.every(c=>c.d)){altin+=Math.round(cr.reduce((a,c)=>a+c.c,0)*.25);inci+=2;M.te={at:simdi+25*DK}}}

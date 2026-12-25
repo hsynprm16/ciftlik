@@ -2,8 +2,9 @@
 # Çıktı: resim/ciftlik-<özet>.bin (WebP'ler art arda) ve kaynak/resimler.js (hangi resim nerede)
 import sys,io,json,hashlib,pathlib
 from concurrent.futures import ThreadPoolExecutor
-from PIL import Image,ImageChops
+from PIL import Image,ImageChops,ImageDraw
 D=pathlib.Path(sys.argv[1]);T=json.load(open(sys.argv[2]));K=pathlib.Path(__file__).resolve().parents[1];BINA=['ev','ambar','firin','kumes','degirmen','sut','recel','dokuma','sabun','tatlici','serbetci','kuruyemis']
+DOKU=['zcim','ztop','zkum','ztarla','zmeydan','zyol','zdeniz','zufuk']
 O,IK=2.6,4 # haritadaki resimlerin ve simgelerin sıklığı
 def ac(ad):return Image.open(D/(ad+'.png')).convert('RGBA')
 def webp(i,q):b=io.BytesIO();i.save(b,'WEBP',quality=q,alpha_quality=90,method=6);return b.getvalue()
@@ -11,6 +12,17 @@ def oyunAdi(k):
     if k in BINA:return'b'+k
     if k in('yuv0','yuv1','cam'):return'agc'+k
     return k
+def doku(k,kar):
+    """yan yana döşenen resim: kenarını karşı kenardan devam ettirip küçült ki ek yeri görünmesin"""
+    w,h=T[k][:2];i=ac(k+kar);n=32;y=k not in('zyol','zdeniz','zufuk');b=Image.new('RGBA',(i.width+2*n,i.height+2*n))
+    for a in(-1,0,1):
+        for c in((-1,0,1) if y else(0,)):b.paste(i,(n+a*i.width,n+c*i.height))
+    return k+kar,webp(b.resize((round(w*1.4),round(h*1.4)),Image.LANCZOS,(n,n,n+i.width,n+i.height)),82),[w,h,0,0]
+def yuz(k):
+    """komşunun yüzü: yuvarlak zemin önünde, başı çerçeveden taşar"""
+    n=64*IK;q=n*4;m=Image.new('L',(q,q));d=ImageDraw.Draw(m);d.ellipse([q*.055,q*.095,q*.945,q*.985],fill=255);ic=Image.new('L',(q,q));d=ImageDraw.Draw(ic);d.ellipse([q*.085,q*.125,q*.915,q*.955],fill=255);ust=ic.copy();ImageDraw.Draw(ust).rectangle([0,0,q,q*.54],fill=255)
+    m,ic,ust=(x.resize((n,n),Image.LANCZOS) for x in(m,ic,ust));z=Image.new('RGBA',(n,n));z.paste((255,253,247,255),(0,0),m);g=Image.linear_gradient('L').resize((n,n));z.paste(Image.composite(Image.new('RGBA',(n,n),'#6fc3bf'),Image.new('RGBA',(n,n),'#c4ece4'),g),(0,0),ic)
+    b=ac(k).resize((n,n),Image.LANCZOS);b.putalpha(ImageChops.multiply(b.getchannel('A'),ust));z.alpha_composite(b);return k,webp(z,84),[64,64,32,32]
 def dunya(k,kar):
     w,h,ox,oy,_,ek,_=T[k];i=ac(k+kar);b=i.getchannel('A').point(lambda a:255*(a>12)).getbbox() or (0,0,1,1)
     if b[2]>=i.width or b[0]<=0 or b[1]<=0 or b[3]>=i.height:print('KENARDA',k+kar,b,i.size)
@@ -28,7 +40,8 @@ def kucuk(ad,k,kar=''):
 AN=['tavuk','inek','koyun','keci','kopek','kedi','tavsan','tiftik','manda','kuzu','tospik'];AG=['zeytin','seftali','elma','kiraz','nar','limon','ceviz','findik','incir']
 I=[]
 for k,v in T.items():
-    if k.startswith('ic'):I.append((simge,k));continue
+    if k.startswith('ic'):I.append((yuz if k.startswith('icyz') else simge,k));continue
+    if k in DOKU:[I.append((doku,k,x)) for x in(['','+'] if v[6] else[''])];continue
     I.append((dunya,k,''));v[6] and I.append((dunya,k,'+'))
 def ek(ad,k):I.append((kucuk,ad,k));T[k][6] and I.append((kucuk,ad,k,'+'))
 for k in AN:ek('a_'+k,'an'+k+'0')

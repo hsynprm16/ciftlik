@@ -8,3 +8,4 @@ test('bütün ürün, bina, hayvan, ağaç, ekin ve süslerin hazır resmi var',
   for(const k in CR){bak('ic'+k);bak('cr'+k+'2');bak('cr'+k+'3')}for(const k in RC)bak('ic'+k);for(const k in FISH)bak('ic'+k);
   for(const g in GR){bak('ica_'+g);bak('ic'+GR[g].out);if(GR[g].pen){bak('an'+g+'0');bak('an'+g+'1')}else if(g!=='ari')bak('ag'+g+'1')}
   for(const b in BI){bak('icb_'+b);bak(b==='mutfak'?'bev':'b'+b)}for(const k in DE){bak('d'+k);bak('icd_'+k)}for(const k in PET){bak('ica_'+k);bak('an'+k+'0')}assert.deepEqual(yok,[])});
+test('arazinin ve komşuların hazır resmi var',()=>{const yok=[...['zcim','ztop','zkum','ztarla','zmeydan','zyol','zdeniz','zufuk','zgol','pf0','pf1'],...[0,1,2].flatMap(i=>['zot','ztas','zkar','zkabuk','zbulut','zyelken'].map(k=>k+i)),...[0,1,2,3].map(i=>'zcic'+i),...[0,1,2,3,4,5,6,7].flatMap(i=>['kisi'+i+'0','kisi'+i+'1','icyz'+i])].filter(k=>!RES[k]);assert.deepEqual(yok,[])});

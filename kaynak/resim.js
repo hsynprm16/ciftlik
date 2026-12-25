@@ -9,7 +9,7 @@ function resCoz(a){const[,,w,h,ox,oy]=RES[a],o=RY[a]={c:BOS,w,h,ox,oy},b=resBlob
 let RK={},rkKis=0;function hazirResim(k0){if(!RB)return null;if(rkKis!==KIS){RK={};rkKis=KIS}let r=RK[k0];if(r===undefined){const a=resAd(k0);if(a&&!RY[a])resCoz(a);r=RK[k0]=a?RY[a]:null}return r?.c?r:null}
 const resUrl=k=>{if(!RB)return'';const a=resAd('ic'+k);return a?URL.createObjectURL(resBlob(a)):''};
 /* haritada görünebilecek her şeyi baştan aç ki gezerken beliren resim olmasın */
-const dunyaHazir=()=>Promise.all(Object.keys(RES).filter(a=>!a.startsWith('ic')&&(KIS?a.endsWith('+')||!RES[a+'+']:!a.endsWith('+'))).map(a=>RY[a]?.p||resCoz(a)));
+const dunyaHazir=()=>Promise.all(Object.keys(RES).filter(a=>RES[a]&&!a.startsWith('ic')&&(KIS?a.endsWith('+')||!RES[a+'+']:!a.endsWith('+'))).map(a=>RY[a]?.p||resCoz(a)));
 async function resIndir(say){let c=null;try{c=await caches.open('ciftlik-resim');const r=await c.match(RESIM_D);if(r){const b=new Uint8Array(await r.arrayBuffer());if(b.length===RESIM_B)return b}}catch{}
  const r=await fetch(RESIM_D);if(!r.ok)throw Error('resim '+r.status);const b=new Uint8Array(RESIM_B);let n=0;
  if(r.body?.getReader){const o=r.body.getReader();for(;;){const{done,value}=await o.read();if(done)break;if(n+value.length>RESIM_B)throw Error('resim boyu');b.set(value,n);n+=value.length;say(n/RESIM_B)}}else{const d=new Uint8Array(await r.arrayBuffer());n=d.length;if(n===RESIM_B)b.set(d)}

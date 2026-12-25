@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),yukle=require('./yukle'),{sahteDb,Kaynak,KOD}=require('./sahte');
-const O=yukle(['art','art2','art3','data','notlar','birlestir','koy','mantik','dunya','esitle'],['esitleyici','kimlikOku','fresh','clean','ortakParca','PET']);
+const O=yukle(['art','art2','art3','data','notlar','birlestir','koy','kasaba','mantik','dunya','esitle'],['esitleyici','kimlikOku','fresh','clean','ortakParca','PET']);
 const kop=o=>JSON.parse(JSON.stringify(o)),uyu=ms=>new Promise(r=>setTimeout(r,ms));
 const olana=async(f,ad='koşul')=>{for(let i=0;i<300;i++){if(f())return;await uyu(10)}assert.fail(ad+' gerçekleşmedi')};
 const yeni=(coin=100)=>Object.assign(kop(O.fresh()),{coin,yeni:0});

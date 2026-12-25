@@ -1,6 +1,6 @@
 // Köyün kayıt, birleştirme ve kural testleri
 const test=require('node:test'),assert=require('node:assert/strict'),yukle=require('./yukle');
-const O=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy','mantik','dunya'],['birlestir','fresh','clean','KOY','DOST','ESKI','ESYA','TAKIM','asama','ihtiyac','onarF','dostF','kalpSev','dogumMu','trenF','trenVerF','pazarHafta','pazarF','PAZAR_GUN','parcaF','esyaF','senlikTur','senlikF','kazanc','IT','RC','CR','DE','HEDIYE_PUAN','sevAc']);
+const O=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy','kasaba','mantik','dunya'],['birlestir','fresh','clean','KOY','DOST','ESKI','ESYA','TAKIM','asama','ihtiyac','onarF','dostF','kalpSev','dogumMu','trenF','trenVerF','pazarHafta','pazarF','PAZAR_GUN','parcaF','esyaF','senlikTur','senlikF','kazanc','IT','RC','CR','DE','HEDIYE_PUAN','sevAc']);
 const kop=o=>JSON.parse(JSON.stringify(o)),T0=1e12,G='2026-12-26',D='2026-12-27';
 const kayit=(d={})=>Object.assign(kop(O.fresh()),{coin:1000,inci:5,yeni:0,lv:30,cap:5000},d);
 const uc=(d={})=>{const t=kayit(d);return[kop(t),kop(t),kop(t)]},bir=(t,y,u)=>kop(O.birlestir(t,y,u,T0));

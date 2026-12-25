@@ -1,6 +1,6 @@
 // Köyün dengeye etkisini hesaplar, yalnız tablo yazar: node test/benzetim.js
 // Varsayım: günde 4 kez oyuna bakılır; her bakışta tarlalar bir kez, hayvanlar bir kez, her atölye 3 iş bitirir.
-const yukle=require('./yukle'),O=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy','mantik'],['IT','CR','RC','GR','BI','KOY','need','sevAc','asamaOdul','fresh','trenF','pazarHafta','ESYA','PAZAR_GUN','PAZAR_KAT','senlikF','ihtiyac']),BAK=4,d=k=>O.IT[k][1];
+const yukle=require('./yukle'),O=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy','kasaba','mantik'],['IT','CR','RC','GR','BI','KOY','need','sevAc','asamaOdul','fresh','trenF','pazarHafta','ESYA','PAZAR_GUN','PAZAR_KAT','senlikF','ihtiyac']),BAK=4,d=k=>O.IT[k][1];
 const gun=l=>{const tarla=Math.min(30,6+l),e=Object.keys(O.CR).filter(k=>O.CR[k].lv<=l).map(k=>2*d(k)-O.CR[k].c).sort((a,b)=>b-a),en=e.slice(0,4).reduce((a,b)=>a+b,0)/Math.min(4,e.length);
  const hay=Object.values(O.GR).filter(g=>g.lv<=l).reduce((a,g)=>a+g.q*Math.min(g.max,3)*d(g.out),0),at=Object.keys(O.BI).filter(b=>O.BI[b].lv<=l).reduce((a,b)=>{const R=Object.keys(O.RC).filter(r=>O.RC[r].b===b&&r!=='yem'&&O.sevAc(r)<=l).map(r=>d(r)-Object.entries(O.RC[r].in).reduce((t,[k,n])=>t+n*d(k),0));return a+(R.length?3*Math.max(...R):0)},0);return BAK*(tarla*en+hay+at)};
 const satir=l=>{const s=O.fresh();s.lv=l;for(const y of Object.keys(O.KOY))if(O.KOY[y].lv<=l)O.KOY[y].m.forEach((m,a)=>{for(const k in m)s.kt[`${y}:${a}:${k}`]=m[k]});
@@ -9,4 +9,15 @@ const satir=l=>{const s=O.fresh();s.lv=l;for(const y of Object.keys(O.KOY))if(O.
 if(require.main===module){console.log('sv  günlük üretim   tren  pazar şenlik  köyün payı');for(const l of[5,7,9,11,13,15,17,20,24,28,32,36,40]){const q=satir(l);console.log(String(l).padStart(2),[q.uretim,q.tren,q.paz,q.sn].map(n=>String(Math.round(n)).padStart(9)).join(''),'  %'+Math.round(q.oran*100))}
  console.log('\nyer        aşama değerleri (üretim günü)      puan / seviye ihtiyacı');for(const[y,k]of Object.entries(O.KOY)){const g=gun(k.lv),v=k.m.map(m=>Object.entries(m).reduce((a,[k,n])=>a+n*d(k),0));console.log(y.padEnd(10),v.map(v=>`${v} (${(v/g).toFixed(1)})`).join('  ').padEnd(38),`${Math.round(v.reduce((a,b)=>a+b)/9)} / ${O.need(k.lv)}`)}
  console.log('\nkonak eşyası: en ucuz takım',Object.values(O.ESYA).reduce((a,e)=>a+e.s.a[1],0),'hepsi',Object.values(O.ESYA).reduce((a,e)=>a+e.s.a[1]+e.s.b[1]+e.s.c[1],0))}
-module.exports={satir,gun};
+/* iş kasabası: günde 4 bakış; enerjinin üçte ikisi kullanılır, masaların ve odaların yarısı ağırlanır. Kazanç, ürünün zaten edeceği değerin üstünde kalandır. */
+const K=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy','kasaba','mantik'],['fresh','KSB','CEVHER','mdKare','MKARE','kazF','mdMerdiven','rsMisafir','rsMasa','pnMisafir','CALISAN','sepet','IT','RST','PNT','GUNMS','ALC','PNC','PNY','RSD']);
+const kasaba=(l,g=30)=>{const s=K.fresh(),t0=1.8e12;s.lv=l;for(const b in K.KSB)if(K.KSB[b].lv<=l)s.ks.b[b]=1;const L=l>=22?2:l>=16?1:0,kat=Math.max(1,Math.min(28,(l-9)*2));for(const a of['kazma','fener','semaver','terazi'])s.ks.al[a]=L;
+ let md=0;for(let k=Math.max(1,kat-3);k<=kat;k++){let en=0,v=0;for(let i=0;i<K.MKARE;i++){const q=K.mdKare(k,i);en+=Math.max(1,{toprak:1,tas:2,kaya:4}[q.c]-L);v+=q.o?q.n*K.CEVHER[q.o][1]:0}md+=v/en/4*200}
+ s.ks.rs.p=Math.max(0,(l-13)*22);s.ks.md.k=kat;let rs=0,pn=0,cl=0;
+ if(s.ks.b.restoran)for(let j=0;j<g*4;j++)for(let i=0;i<K.rsMasa(s);i++){const q=K.rsMisafir(s,i,t0+j*K.RST*7);rs+=(q.fiyat-d(q.k))*.5/g}
+ if(s.ks.b.pansiyon){for(let i=0;i<Math.min(6,1+(l-18>>1));i++)s.ks.pn.o[i]=l>=26?3:l>=21?2:1;for(let j=0;j<g*4;j++)for(let i=0;i<6;i++){const q=K.pnMisafir(s,i,t0+j*K.PNT);if(q)pn+=(q.fiyat-Object.entries(q.w).reduce((a,[k,n])=>a+n*d(k),0))*.6/g}}
+ if(s.ks.b.buro)for(const k of['ciftci','bakici','madenci']){const u=K.CALISAN[k].u(l);s.ks.cl[k]={b:t0+99*K.GUNMS,g:102,t:t0};for(let j=0;j<g;j++){s.ks.cl[k].t=t0+j*K.GUNMS;cl+=(Object.entries(K.sepet(k,s,t0+j*K.GUNMS+14*36e5)).reduce((a,[i,n])=>a+n*(K.IT[i]||K.CEVHER[i])[1],0)-u)/g}}
+ return{md,rs,pn,cl,oran:(md+rs+pn+cl)/gun(l)}};
+if(require.main===module){console.log('\nsv    maden restoran pansiyon çalışan  kasabanın payı');for(const l of[10,12,14,16,18,20,22,24,28,32,36,40]){const q=kasaba(l);console.log(String(l).padStart(2),[q.md,q.rs,q.pn,q.cl].map(n=>String(Math.round(n)).padStart(9)).join(''),'  %'+Math.round(q.oran*100))}
+ console.log('\nharcanacak yer: binalar',Object.values(K.KSB).reduce((a,b)=>a+b.c,0),'aletler',8*K.ALC.reduce((a,b)=>a+b),'odalar',K.PNC.reduce((a,b)=>a+b)+6*K.PNY.reduce((a,b)=>a+b),'dekor',Object.values(K.RSD).flatMap(e=>Object.values(e.s)).reduce((a,q)=>a+q[1],0))}
+module.exports={satir,gun,kasaba};

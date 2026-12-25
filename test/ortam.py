@@ -20,9 +20,11 @@ def tamam(k,ad):
     gecen.append(ad);print('✔',ad)
 def ac(b,yol,kayit=None,armagan=False):
     c=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,has_touch=True,locale='tr-TR',timezone_id='Europe/Istanbul')
+    # OYUN_SAAT: açılış anına eklenecek saat (gündüz ya da yaz görüntüsü için)
+    if os.environ.get('OYUN_SAAT'):c.add_init_script('{const F=%s*36e5,D=Date;window.Date=class extends D{constructor(...a){a.length?super(...a):super(D.now()+F)}static now(){return D.now()+F}}}'%os.environ['OYUN_SAAT'])
     c.route('**/fonts.g*/**',lambda r:r.abort())
-    c.add_init_script("localStorage.setItem('ciftlik_yenilik','%s')"%('3' if os.environ.get('OYUN_ESKI') else '4'))
-    if not armagan:c.add_init_script("localStorage.setItem('ciftlik_armagan','altin1')")
+    c.add_init_script("localStorage.setItem('ciftlik_yenilik','%s')"%('4' if os.environ.get('OYUN_ESKI') else '5'))
+    if not armagan:c.add_init_script("localStorage.setItem('ciftlik_armagan',%s)"%("document.cookie.includes('yeni=1')?'altin2':'altin1'" if os.environ.get('OYUN_ESKI') else "'altin2'"))
     if kayit is not None:c.add_init_script("if(!localStorage.getItem('ciftlik1'))localStorage.setItem('ciftlik1',%s)"%json.dumps(json.dumps(kayit)))
     s=c.new_page();sayfalar.append(s);s.on('pageerror',lambda e:hatalar.append(str(e)));s.on('console',lambda m:m.type=='error' and 'ERR_FAILED' not in m.text and 'fonts' not in m.text and '412' not in m.text and 'internal error' not in m.text and hatalar.append(m.text));s.istek=[]
     s.on('request',lambda r:'/c/' in r.url and s.istek.append(r.url));s.goto(U+yol)

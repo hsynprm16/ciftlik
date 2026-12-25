@@ -1,6 +1,6 @@
 // Hediye, sayaç ve haftalık hedefin kaydı ve birleştirilmesi
 const test=require('node:test'),assert=require('node:assert/strict'),yukle=require('./yukle');
-const O=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy','mantik','dunya'],['birlestir','ortakParca','fresh','clean','HEDIYE','HAFTA','KIM','KIMS','DE','IT','RC','CR','GR','BI','FISH','haftaD','haftaUret','haftaTamam']);
+const O=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy','kasaba','mantik','dunya'],['birlestir','ortakParca','fresh','clean','HEDIYE','HAFTA','KIM','KIMS','DE','IT','RC','CR','GR','BI','FISH','haftaD','haftaUret','haftaTamam']);
 const kop=o=>JSON.parse(JSON.stringify(o)),T0=1e12;
 const uc=(d={})=>{const t=Object.assign(kop(O.fresh()),{coin:1000,inci:5,yeni:0},d);return[kop(t),kop(t),kop(t)]};
 const bir=(t,y,u)=>kop(O.birlestir(t,y,u,T0));

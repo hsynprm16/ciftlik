@@ -43,7 +43,7 @@ try:
         k=None if u is None else {**{x:y for x,y in ileri.items() if x!='u'},**({'u':u} if u>1 else {}),'decor':[{'k':'lale','x':548,'y':752}]}
         g=ac(b,'/',k);kapat(g);bekle(.6);tamam(not g.istek and (k is None or S(g,'coin')>=4321),f'kayıt sürümü {u} açılır')
     if (K.parent/'kaynak/erkek.js').exists() and 'kz2' in (K.parent/'kaynak/dunya.js').read_text('utf8'):
-        import time;exec((K/'iki_karakter.py').read_text('utf8'))
+        import time;e.context.close();exec((K/'iki_karakter.py').read_text('utf8'))
     tamam(not hatalar,'konsolda hata yok '+str(hatalar[:3]))
     print(len(gecen),'geçti');b.close()
 finally:sun.kill()

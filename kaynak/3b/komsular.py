@@ -1,7 +1,10 @@
 # Komşular: haritada gezen kisi<no><adım> ve menüdeki yüzleri icyz<no>. Oyuncuların karakterleri burada değil (art3.js, erkek.js)
 from temel import *
 #      ten       saç       tür     giysi
-YZ=[('#f3c7a2','#8b9aa3','esarp','#d8344a'),('#e3a67a','#dfe3e4','sapka','#5d8a34'),('#f3c5a0','#5b3418','uzun','#ffb92e'),('#dc9f70','#74797e','biyik','#2b6f8f'),('#f1bf98','#a5522a','gozluk','#1590a0'),('#d08d60','#eef0f1','bere','#28587a'),('#eab58c','#4b3325','asci','#f6f4ee'),('#f1bf98','#3b2a22','topuz','#8a5bd0')]
+YZ=[('#f3c7a2','#8b9aa3','esarp','#d8344a'),('#e3a67a','#dfe3e4','sapka','#5d8a34'),('#f3c5a0','#5b3418','uzun','#ffb92e'),('#dc9f70','#74797e','biyik','#2b6f8f'),('#f1bf98','#a5522a','gozluk','#1590a0'),('#d08d60','#eef0f1','bere','#28587a'),('#eab58c','#4b3325','asci','#f6f4ee'),('#f1bf98','#3b2a22','topuz','#8a5bd0'),
+# iş kasabası çalışanları: çiftçi, bakıcı, aşçı, madenci, garson; ünlü misafirler: şarkıcı, gurme, film yıldızı
+('#e0a273','#5b3a22','sapka','#c98a2e'),('#f3c5a0','#8a3f22','gozluk','#5aa34a'),('#f1c39c','#2b1f1a','asci','#d8344a'),('#d99b6c','#4a3326','kask','#2f6fa8'),('#f3c7a2','#2b1f1a','topuz','#22303a'),
+('#f6cfae','#f0c04a','uzun','#e0408a'),('#eab58c','#5a5f66','biyik','#6a3f9a'),('#c98a5c','#1d1614','gozluk','#c9252f')]
 def bas(i,c,r,e):
     """c: başın ortası, r: yarıçapı, e: yüzün yukarı bakma açısı"""
     ten,sac,tur,giy=YZ[i];f=ON*cos(e)+Z*sin(e);u=Z*cos(e)-ON*sin(e);c=Vector(c);M=Matrix((YAN,-f,u)).transposed();R=M.to_euler()
@@ -16,7 +19,7 @@ def bas(i,c,r,e):
         if tur!='bere':boru([p(q*.2,.33,yz(.2,.33)+.01),p(q*.36,.4,yz(.36,.4)+.02),p(q*.52,.33,yz(.52,.33)+.01)],(.055 if tur in('biyik','bere','sapka') else .035)*r,H if tur!='esarp' else mat('#6b4a36'))
     k(0,-.13,.97,(.12,.1,.1),T_)
     if tur!='biyik':boru([p(-.28,-.31,yz(.28,.31)+.01),p(-.12,-.47,yz(.12,.47)+.015),p(.12,-.47,yz(.12,.47)+.015),p(.28,-.31,yz(.28,.31)+.01)],.045*r,mat('#a8433a',.5,0))
-    if tur in('uzun','gozluk','topuz','biyik','asci'):k(0,.2,-.17,(1.1,1.0,1.02),H,4)
+    if tur in('uzun','gozluk','topuz','biyik','asci','kask'):k(0,.2,-.17,(1.1,1.0,1.02),H,4)
     if tur in('uzun','gozluk'):
         k(0,-.45,-.42,(1.12,1.0,.72),H,4)
         for q in(-1,1):k(q*.92,-.35,.02,(.27,.75,.34),H)
@@ -36,6 +39,8 @@ def bas(i,c,r,e):
         k(0,.12,-.2,(1.07,.86,.96),H);S_=mat('#d9b565',.85,.14,2.5,kab=.7);torna([(1.75*r,-.06*r),(1.8*r,0),(1.15*r,.1*r),(.98*r,.18*r),(.9*r,.75*r),(.6*r,.95*r),(.05*r,1.0*r)],S_,p(0,.45,-.06),48,Matrix((YAN,-f,u)).transposed()@Matrix.Rotation(-.12,3,'X'));torna([(1.02*r,.14*r),(1.0*r,.38*r)],mat(giy,.6,.05),p(0,.45,-.06),48,Matrix((YAN,-f,u)).transposed()@Matrix.Rotation(-.12,3,'X'))
         [k(q*.2,-.33,.93,(.25,.1,.12),H,3,-q*.3) for q in(-1,1)]
     if tur=='biyik':[k(q*.25,-.36,.93,(.32,.13,.15),H,3,-q*.32) for q in(-1,1)]
+    if tur=='kask':
+        S_=mat('#ffc32e',.3,.03,parla=.9);k(0,.55,-.08,(1.1,.86,1.06),S_,4);torna([(1.2*r,-.06*r),(1.42*r,0),(1.4*r,.08*r),(1.1*r,.12*r)],S_,p(0,.56,-.02),48,M@Matrix.Rotation(-.12,3,'X'));cubuk(p(0,.92,.76),p(0,.92,1.0),.2*r,mat('#59636b',.4));k(0,.92,1.08,(.24,.24,.08),mat('#fffbe0',.2,0,isik=1.4));[k(q*.24,-.34,.94,(.26,.1,.12),H,3,-q*.3) for q in(-1,1)]
     if tur=='bere':
         S_=mat('#2f79a3',.85,.08,4,kab=.5);k(0,.42,-.08,(1.08,.92,1.04),S_,4);torna([(1.06*r,-.16*r),(1.15*r,-.1*r),(1.17*r,.06*r),(1.08*r,.16*r)],mat('#1f5877',.85,.06,4,kab=.5),p(0,.42,-.03),48,M@Matrix.Rotation(-.12,3,'X'));k(0,1.42,-.1,(.27,.27,.27),mat('#f3f6f7',.9,.05))
         for a in range(13):q=pi*(a/12)+pi;k(cos(q)*.8,sin(q)*.68-.12,.36+.32*abs(sin(q)),(.27,.27,.26),H)
@@ -74,7 +79,7 @@ def kisi(i,f):
         e=P(1.4,.5,1.75);torna([(.42,0),(.6,.1),(.66,.55)],mat('#c98a4a',.8,.15,3,kab=.6),e-Z*.5,24);halka(e+Z*.05,.5,.06,mat('#a86c33'),Matrix((YAN,Z,-ON)).transposed(),20,0,pi);[kure(e+YAN*a*.3+ON*b*.2+Z*.12,.22,mat(k_,.4)) for a,b,k_ in((-1,0,'#e5352f'),(1,0,'#ff9a3c'),(0,1,'#7cc95a'))]
     if tur=='gozluk':kutuP(P(-1.12,.72,2.45),(.42,.14,.55),mat('#e4475c',.6,.04),.05,.2);kutuP(P(-1.12,.72,2.45),(.38,.17,.5),mat('#fff7ea'),.03,.2)
     bas(i,(0,0,5.55),1.22,.42)
-for _i in range(8):
+for _i in range(len(YZ)):
     for _f in(0,1):model(f'kisi{_i}{_f}',40,84,20,76)(lambda i=_i,f=_f:kisi(i,f))
 def yuz(i):
     ZEMIN[0]=0;e=radians(30);u=Z*cos(e)-ON*sin(e);ten,sac,tur,giy=YZ[i]
@@ -84,4 +89,4 @@ def yuz(i):
     if tur=='sapka':[cubuk(o+YAN*q*.85+(ON*cos(e)+Z*sin(e))*1.0-u*.05,o+YAN*q*.95+(ON*cos(e)+Z*sin(e))*1.55-u*1.4,.17,mat('#7b4a26',.6)) for q in(-1,1)]
     if tur=='topuz':[kure(o+YAN*sin(a*.36)*1.0-u*(.0+.42*cos(a*.36))+(ON*cos(e)+Z*sin(e))*(1.25+.1*cos(a*.36)),.14,mat('#fff7ea',.2,0,parla=.9)) for a in range(-3,4)]
     bas(i,u*-.25,1.62,e)
-for _i in range(8):T[f'icyz{_i}']=(lambda i=_i:yuz(i),64,64,32,32,1,(0,0),0)
+for _i in range(len(YZ)):T[f'icyz{_i}']=(lambda i=_i:yuz(i),64,64,32,32,1,(0,0),0)

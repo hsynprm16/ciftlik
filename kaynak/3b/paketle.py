@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from PIL import Image,ImageChops,ImageDraw
 D=pathlib.Path(sys.argv[1]);T=json.load(open(sys.argv[2]));K=pathlib.Path(__file__).resolve().parents[1];BINA=['ev','ambar','firin','kumes','degirmen','sut','recel','dokuma','sabun','tatlici','serbetci','kuruyemis']
 DOKU=['zcim','ztop','zkum','ztarla','zmeydan','zyol','zdeniz','zufuk']
-KOY=('koy_','oda_','es_','sn_') # köy dosyasına girenler
+KOY=('koy_','oda_','es_','sn_','ks_') # köy dosyasına girenler
 O,IK=2.6,4 # haritadaki resimlerin ve simgelerin sıklığı
 def ac(ad):return Image.open(D/(ad+'.png')).convert('RGBA')
 def webp(i,q):b=io.BytesIO();i.save(b,'WEBP',quality=q,alpha_quality=90,method=6);return b.getvalue()

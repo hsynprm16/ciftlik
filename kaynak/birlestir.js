@@ -61,5 +61,5 @@ function birlestir(T,Y,U,simdi){[T,Y,U]=JSON.parse(JSON.stringify([T,Y,U]));cons
  {let p=farkTop(toplamPuan(T.lv,T.xp),toplamPuan(Y.lv,Y.xp),toplamPuan(U.lv,U.xp)),l=1;while(p>=need(l)){p-=need(l);l++}M.lv=l;M.xp=p;
   const a=sevOdul(T.lv,l),b=sevOdul(T.lv,Y.lv),c=sevOdul(T.lv,U.lv);altin+=a[0]-b[0]-c[0];inci+=a[1]-b[1]-c[1]}
  M.coin=Math.max(0,U.coin+Y.coin-T.coin+altin);M.inci=Math.max(0,U.inci+Y.inci-T.inci+inci);
- koyBirlestir(T,Y,U,M,simdi);
+ koyBirlestir(T,Y,U,M,simdi);ksBirlestir(T,Y,U,M);
  M.ts=Math.max(Y.ts||0,U.ts||0);for(const k of['kr','kz','set'])M[k]=Y[k];return M}

@@ -70,6 +70,21 @@ def senlik():
     m='A5:1 C6:1 B5:1 A5:1.5|E5:.5 A5:.5 C6:1 B5:.5 C6:.5 A5:1.5|D6:1 C6:.5 B5:.5 A5:1 F5:1.5|E5:1 A5:1 A5:2.5|D6:.5 E6:.5 F6:1 E6:.5 D6:.5 D6:1.5|C6:.5 D6:.5 E6:1 C6:.5 B5:.5 A5:1.5|B5:.5 C6:.5 B5:.5 A5:.5 G#5:1 E5:1.5|A5:1 A5:1 A5:2.5|C6:.5 D6:.5 C6:.5 A5:.5 F5:1 A5:1.5|D6:.5 E6:.5 D6:.5 B5:.5 G5:1 B5:1.5|C6:1 A5:1 F5:.5 A5:.5 C6:1.5|B5:1 G#5:1 E5:2.5|F5:.5 G5:.5 A5:1 D6:1 A5:1.5|C6:.5 B5:.5 A5:1 E5:1 A5:1.5|G#5:.5 A5:.5 B5:1 D6:.5 C6:.5 B5:1.5|A5:2 -:2.5'
     R=[(i*4.5+t,.2,n,v) for i in range(16) for t,n,v in((0,64,80),(.5,62,40),(1,63,60),(1.5,62,42),(2,64,70),(2.5,62,40),(3,63,66),(3.5,63,50),(4,62,56),(0,54,40),(1,54,34),(2,54,40),(3,54,46))]
     return V,132,[(71,0,88,58,55,ezgi(m,0,90)),(15,1,62,84,50,ezgi(m,0,72)),(21,2,54,44,50,[(i*4.5+t,.4,n+60-(12 if n>7 else 0),54) for i,a in enumerate(A_) for t in(1,2,3.5) for n in akor(a)[1]]),(32,3,86,64,20,[(i*4.5+t,.7,akor(a)[0]+36,74) for i,a in enumerate(A_) for t in(0,2,3)]),(0,9,84,64,35,R)]
+def maden():
+    # yeraltı: çelesta, damla sesi, derin telli çalgılar
+    A_='Am F C G Am F Dm E Am C F G Dm Am E Am'.split();V=64
+    m='E5:1.5 A5:.5 C6:2|A5:1.5 G5:.5 F5:2|G5:1 E5:1 C5:1 E5:1|D5:4|E5:1.5 A5:.5 C6:1 E6:1|F6:1.5 E6:.5 C6:2|D6:1 C6:1 A5:1 F5:1|E5:4|C6:1 B5:.5 A5:.5 E5:2|G5:1 A5:.5 G5:.5 E5:2|F5:1 A5:1 C6:1 D6:1|B5:3 G5:1|A5:1.5 F5:.5 D5:2|C6:1 B5:.5 A5:.5 E5:2|G#5:1 B5:1 D6:1 B5:1|A5:4'
+    D=[(i*4+t,.5,n,v) for i in range(16) for t,n,v in((1.5,96,40),(1.75,91,30),(3.5,88+(i%3)*3,34))]
+    R=[(i*4+t,.2,n,v) for i in range(16) for t,n,v in((0,76,44),(1.5,77,30),(2,77,38),(3.5,76,26))]
+    return V,76,[(8,0,86,56,95,ezgi(m,0,72)),(11,1,46,80,95,ezgi(m,0,52)),(45,2,70,50,80,arpej(A_,4,[(0,0),(.5,2),(1,1),(1.5,3),(2,2),(2.5,1),(3,3),(3.5,2)],3,56,.4)),(89,3,50,64,95,yay(A_,4,44,3)),(32,4,74,64,45,bas(A_,4,[(0,1.6,0),(2,.8,0),(3,.8,1)],58)),(14,5,30,92,100,D),(0,9,46,40,90,R)]
+def restoran():
+    # sıcak akşam yemeği: bossa nova; piyano, naylon tel gitar, klarnet
+    A_='F Gm C F Dm Gm C F Bb C Am Dm Gm C F F F Gm C F Dm Gm C F'.split();V=96
+    m='C6:1.5 A5:.5 G5:.5 A5:1.5|Bb5:1.5 G5:.5 D5:2|E5:.5 G5:.5 Bb5:1 A5:.5 G5:1.5|A5:3 -:1|D6:1.5 C6:.5 A5:.5 F5:1.5|G5:.5 A5:.5 Bb5:1 D6:2|C6:.5 Bb5:.5 G5:1 E5:.5 G5:1.5|F5:3 -:1|D6:1 D6:.5 C6:.5 Bb5:1 F5:1|E6:1 D6:.5 C6:.5 G5:2|C6:1.5 B5:.5 C6:.5 E5:1.5|A5:3 -:1|Bb5:.5 A5:.5 G5:1 D5:1 G5:1|E5:.5 G5:.5 C6:1 D6:.5 C6:1.5|A5:2 F5:2|-:4'
+    c='-:1 A5:1 C6:1 F6:1|D6:2 Bb5:2|G5:1 Bb5:1 E6:1 D6:1|C6:3 -:1|A5:1 D6:1 F6:1 D6:1|Bb5:2 D6:2|E6:1 D6:1 C6:1 Bb5:1|A5:3 -:1'
+    G_=[(i*4+t,d,n+60-(12 if n>7 else 0),50) for i,a in enumerate(A_) for t,d in((0,.4),(1.5,.4),(2.5,.7)) for n in akor(a)[1]+[akor(a)[1][0]+(10 if a in('C','Gm','Dm','Am') else 11)]]
+    R=[(i*4+t,.2,n,v) for i in range(24) for t,n,v in((0,36,44),(1.5,36,34),(2,36,44),(3.5,36,34),(0,37,34),(1.5,37,34),(3,37,34),*[(q/2,42,26+(q%2)*8) for q in range(8)])]
+    return V,112,[(24,0,80,44,60,G_),(0,1,78,72,65,ezgi(m,0,74)),(71,2,66,56,70,ezgi(c,64,72)),(32,3,84,64,30,[(i*4+t,d,akor(a)[0]+36+q,68) for i,a in enumerate(A_) for t,d,q in((0,1.3,0),(1.5,.4,7),(2,1.3,7),(3.5,.4,0))]),(48,4,28,64,85,yay(A_,4,36)),(0,9,58,64,45,R)]
 def muzik(f):
     ad=f.__name__;random.seed(ad);V,b,P=f();sn=V*60/b;w=midi('mz_'+ad,b,tur(P,V));c=G/f'{ad}.mp3'
     ff('-ss',f'{sn:.4f}','-t',f'{sn+.6:.4f}','-i',w,'-af','loudnorm=I=-21:TP=-3:LRA=9','-ac','2','-ar','44100','-c:a','libmp3lame','-b:a','80k',c);return ad,c,round(sn,4)
@@ -115,8 +130,16 @@ def efektler():
     E['toren']=cal('toren',120,(61,96,65,ezgi('G4+B4+D5:.33 G4+B4+D5:.33 G4+B4+D5:.34 C5+E5+G5:1 A4+C5+F5:.5 B4+D5+G5:.5 C5+E5+C6:2.6',0,98)),(47,84,60,[(3+i*.125,.12,43,60+i*5) for i in range(8)]+[(4,1,36,110)]),(9,76,65,ezgi('C6:.25 E6:.25 G6:.25 C7:.25 E7:.25 G7:.25 C7:1',4,84)),(126,58,60,[(4,3,60,86)]))
     random.seed(34);E['kar1']=yaz('kar1',kar((0,vurus(210,.07)),(0,gurultu(.22,Z(20),.35,.04))));E['atis']=yaz('atis',gurultu(.22,lambda t:math.sin(math.pi*t/.22)**2,lambda t:.15+1.8*t,.08))
     E['zil']=cal('zil',150,(14,104,70,ezgi('C6:.5 G5:.5 C6:1.6',0,92)));E['say']=cal('say',120,(12,108,30,ezgi('C6:.4',0,96)));E['basla']=cal('basla',120,(12,108,40,ezgi('C6+E6+G6:1',0,100)),(9,70,50,ezgi('C7:1',0,90)))
+    for j in(1,2,3):random.seed(40+j);E[f'kazma{j}']=yaz(f'kazma{j}',kar((0,ton(2100+j*160,1900+j*150,.11,.5,8)),(0,ton(3300+j*210,3200,.07,.25,9)),(0,vurus(230+j*20,.08)),(.006,gurultu(.1,Z(38),.7,.08)),*[(random.uniform(.05,.2),[v*.35 for v in gurultu(.04,Z(90),.6,.1)]) for _ in range(4)]))
+    for j in(1,2):random.seed(50+j);E[f'kir{j}']=yaz(f'kir{j}',kar((0,vurus(120+j*18,.16)),(0,gurultu(.3,Z(12),.4,.03)),*[(random.uniform(.03,.34),kar((0,ton(f:=random.uniform(300,800),f*.6,.05,random.uniform(.15,.4),5)),(0,[v*.5 for v in gurultu(.05,Z(70),.6,.1)]))) for _ in range(11)]))
+    E['kristal']=cal('kristal',140,(9,106,90,ezgi('E6:.12 A6:.12 C7:.12 E7:.12 A7:1.4',0,90)),(98,54,90,ezgi('A5+E6:1.4',0,64)),(14,40,90,ezgi('A6:1.2',.4,60)))
+    random.seed(60);E['ors']=yaz('ors',kar(*[(0,ton(f,f*.995,.9,v,k)) for f,v,k in((1480,.5,6),(2230,.4,7),(3710,.3,9),(5240,.18,11))],(0,vurus(300,.06)),(0,gurultu(.03,Z(90),.9,.2))))
+    random.seed(61);E['coz']=yaz('coz',kar((0,gurultu(1.0,lambda t:min(1,t/.03)*math.exp(-3.4*t)*(.7+.3*math.sin(70*t)),lambda t:.9-.5*t,.35)),*[(random.uniform(.05,.6),ton(f:=random.uniform(500,1200),f*1.7,.05,.15,3)) for _ in range(9)]))
+    E['tabak']=cal('tabak',130,(9,92,50,ezgi('C7:.12 G6:.5',0,92)),(112,58,45,ezgi('G6:.4',.02,80)),(15,66,40,ezgi('C6:.2 E6:.4',.25,70)));E['afiyet']=cal('afiyet',128,(24,104,55,ezgi('F4+A4+C5:.33 G4+Bb4+D5:.33 A4+C5+F5:1.2',0,88)),(9,70,55,ezgi('C6:.33 D6:.33 F6:1.1',0,80)))
+    E['zilr']=cal('zilr',120,(9,110,65,ezgi('G6:.12 G6:.9',0,104)),(14,42,70,ezgi('G6:1',0,70)))
+    random.seed(62);E['merdiven']=yaz('merdiven',kar(*[(i*.13,[v*(1-i*.12) for v in kar((0,vurus(330-i*28,.07)),(0,gurultu(.05,Z(60),.35)))]) for i in range(6)]));E['yarasa']=yaz('yarasa',kar(*[(i*.075,[v*(1-i*.09) for v in gurultu(.07,lambda t:math.sin(math.pi*t/.07)**2,.35,.08)]) for i in range(9)],*[(t,ton(4200,3300,.05,.25,3)) for t in(.04,.2,.31)]))
     return E
-SURE={'tik':.12,'pop1':.75,'pop2':.75,'pop3':.75,'no':.7,'say':.5,'basla':1.2,'para':1.2,'ok':1.5,'lv':2.6,'kapi':1.9,'duduk':1.8,'kalp':1.7,'toren':5.2,'zil':2.2}
+SURE={'kristal':1.6,'tabak':1.0,'afiyet':1.8,'zilr':1.2,'tik':.12,'pop1':.75,'pop2':.75,'pop3':.75,'no':.7,'say':.5,'basla':1.2,'para':1.2,'ok':1.5,'lv':2.6,'kapi':1.9,'duduk':1.8,'kalp':1.7,'toren':5.2,'zil':2.2}
 SES={'tik':.4,'ek1':.75,'ek2':.75,'no':.7}
 def mp3(a):
     ad,w=a;s=SURE.get(ad);c=G/f'e_{ad}.mp3'
@@ -126,7 +149,7 @@ def mp3(a):
     ff('-i',w,'-af',f,'-ac','1','-ar','32000','-c:a','libmp3lame','-b:a','56k',c);return ad,base64.b64encode(c.read_bytes()).decode()
 if __name__=='__main__':
     with ThreadPoolExecutor(4) as p:
-        M=list(p.map(muzik,(ciftlik,gece,koy,konak,senlik)));E=dict(p.map(mp3,efektler().items()))
+        M=list(p.map(muzik,(ciftlik,gece,koy,konak,senlik,maden,restoran)));E=dict(p.map(mp3,efektler().items()))
     D=K.parent/'muzik';D.mkdir(exist_ok=True)
     for e in D.glob('*.mp3'):e.unlink()
     L={}

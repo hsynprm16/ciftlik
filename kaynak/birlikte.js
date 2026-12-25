@@ -45,7 +45,9 @@ function ozetTik(){const t=now(),s=S.kim[diger()];if(!ozO){try{ozO=JSON.parse(lo
 function ozetGoster(L){const a=KIM[diger()];pencere(`<div class="big">${ic('hd_kalp',96)}</div><h2>Sen yokken ${a}</h2><ul class="oz">${L.map(([k,n])=>`<li>${ic(OZ[k][0],38)}<span>${OZ[k][1](nf(n))}</span></li>`).join('')}</ul><button class="go" id="ozk">Kalp gönder</button><button class="kap" id="ozx">Kapat</button>`);$('ozx').onclick=kapa;$('ozk').onclick=()=>{kapa();if(hediyeGonder('kalp',''))toast(`Kalbin ${a} için yola çıktı.`)}}
 
 /* ---- bir kerelik altın: yalnız 2. oyuncunun telefonu alır, ortak çiftliğe eşitlemeyle geçer; alındığı telefonda işaretlenir ---- */
-const ARMAGAN=['altin1',10000];
+const ARMAGAN=['altin2',20000];
+/* ortak olmayan çiftlik güncelleme penceresinde alır */
+function ksHediye(){if(ortakKimlik())return;const[k,n]=ARMAGAN;if(localStorage.getItem('ciftlik_armagan')===k)return;localStorage.setItem('ciftlik_armagan',k);if(localStorage.getItem('ciftlik_armagan')===k){S.coin+=n;dirty()}}
 function armaganTik(){if(BEN!==2||ortakDurum!=='bagli'||mesgulMu())return;const[k,n]=ARMAGAN;try{if(localStorage.getItem('ciftlik_armagan')===k)return;localStorage.setItem('ciftlik_armagan',k);if(localStorage.getItem('ciftlik_armagan')!==k)return}catch{return}
  S.coin+=n;dirty();snd('para');modal('para',`${nf(n)} altın geldi!`,'Yeni şeyler alıp denemen için. Gönlünce harca!',`<li>${ic('para',56)}${nf(n)} altın</li>`,'Teşekkürler')}
 

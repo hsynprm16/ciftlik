@@ -7,10 +7,10 @@ cesme:{n:'Köy çeşmesi',lv:5,at:[750,830],m:[{bugday:20,havuc:10},{domates:12,
 okul:{n:'Köy okulu',lv:7,at:[1130,560],m:[{ekmek:6,yumurta:12},{kazak:2,patates:12},{un:6,kurabiye:6,aycicegi:8}],oz:'Kazandığın puan yüzde 5 artar.',h:'Elif Öğretmen çatısı akan sınıfta ders anlatıyor.'},
 degirmen:{n:'Yel değirmeni',lv:9,at:[330,640],m:[{bugday:60,tereyagi:2},{un:12,misir:25},{aycicekyagi:3,seker:3,pogaca:3}],oz:'Un, şeker ve yağ üçte bir daha çabuk hazır olur.',h:'Kanatları kırık, ama taşı hâlâ sağlam.'},
 iskele:{n:'Balıkçı iskelesi',lv:11,at:[1110,1230],m:[{alabalik:5,zeytinyagi:2},{balik:5,kilim:2},{corba:5,levrek:4,mum:2}],oz:'Tuttuğun balık bazen bir tane fazla gelir.',h:'Balıkçı Rıza teknesini bağlayacak yer arıyor.'},
-cay:{n:'Çay bahçesi',lv:13,at:[1160,910],m:[{komposto:4,atki:2},{sutlac:3,pasta:2},{kahvalti:3,sabun:2,gomlek:2}],oz:'Her gün bir bardak çay ikramı: 15 dakika puanlar 1,5 kat.',h:'Çınarın altındaki masalar boş kalmasın.'},
-istasyon:{n:'Tren istasyonu',lv:15,at:[640,440],m:[{kilim:4,gomlek:2},{manti:4,yastik:2},{gulsuyu:1,lokum:2,kahvalti:5}],oz:'Köye tren gelir, yolcular iyi para verir.',h:'Son tren geçeli on yıl olmuş.'},
-muze:{n:'Köy müzesi',lv:17,at:[340,960],m:[{pekmez:2,atki:4},{asure:4,gulrecel:1},{demlicay:4,uzumsuyu:4,gulsuyu:2}],oz:'Tarlada, gölde ve trende eski eşyalar bulunur.',h:'Toprağın altında kim bilir neler saklı.'},
-konak:{n:'Eski konak',lv:20,at:[400,1270],m:[{limonata:3,yorgan:1},{kunefe:2,tart:3},{baklava:4,kunefe:2,kaymak:3}],oz:'Kapısı açılır, odalarını birlikte döşersiniz.',h:'Göle bakan bu ev bir gün sizin olabilir.'}};
+cay:{n:'Çay bahçesi',lv:13,at:[1160,910],m:[{komposto:6,atki:3},{sutlac:5,pasta:3},{kahvalti:5,sabun:3,gomlek:3}],oz:'Her gün bir bardak çay ikramı: 15 dakika puanlar 1,5 kat.',h:'Çınarın altındaki masalar boş kalmasın.'},
+istasyon:{n:'Tren istasyonu',lv:15,at:[640,440],m:[{kilim:6,gomlek:3},{manti:6,yastik:3},{gulsuyu:2,lokum:3,kahvalti:8}],oz:'Köye tren gelir, yolcular iyi para verir.',h:'Son tren geçeli on yıl olmuş.'},
+muze:{n:'Köy müzesi',lv:17,at:[340,960],m:[{pekmez:3,atki:6},{asure:6,gulrecel:2},{demlicay:6,uzumsuyu:6,gulsuyu:3}],oz:'Tarlada, gölde ve trende eski eşyalar bulunur.',h:'Toprağın altında kim bilir neler saklı.'},
+konak:{n:'Eski konak',lv:20,at:[400,1270],m:[{limonata:5,yorgan:2},{kunefe:3,tart:5},{baklava:6,kunefe:3,kaymak:5}],oz:'Kapısı açılır, odalarını birlikte döşersiniz.',h:'Göle bakan bu ev bir gün sizin olabilir.'}};
 const ASAMA_INCI=[3,5,10];
 /* köylüler FO ile aynı sırada. sev: sevdikleri, dg: doğum günü, tarif: 3. kalpte öğretilen, sus: 5. kalpte gelen hatıra */
 const DOST=[
@@ -33,10 +33,10 @@ const TAKIM={comlek:['Toprağın elleri','k_amfora'],hazine:['Kayıp hazine','k_
 const ODA={salon:'Salon',yatak:'Yatak odası',mutfak:'Mutfak',teras:'Teras'};
 const _es=(n,o,p,a,b,c,f)=>({n,o,p,s:{a:[a,f],b:[b,f*2],c:[c,f*3]}});
 const ESYA={
-s_hali:_es('Halı','salon',[300,430],'Köy kilimi','Mavi halı','Çiçekli halı',900),s_koltuk:_es('Koltuk','salon',[175,350],'Ahşap divan','Turkuaz kanepe','Gül kanepe',2000),s_masa:_es('Sehpa','salon',[310,425],'Kütük sehpa','Pirinç sehpa','Kalp sehpa',1100),s_lamba:_es('Lamba','salon',[455,330],'Hasır lamba','Ayaklı lamba','Çiçek lamba',800),
-y_hali:_es('Halı','yatak',[310,440],'Yün post','Lacivert halı','Papatya halı',900),y_yatak:_es('Yatak','yatak',[195,370],'Ahşap yatak','Cibinlikli yatak','Bulut yatak',3000),y_dolap:_es('Dolap','yatak',[430,320],'Ceviz dolap','Boyalı dolap','Aynalı dolap',2200),y_ayna:_es('Komodin','yatak',[330,325],'Tahta komodin','Mermer komodin','Pembe komodin',1000),
-m_ocak:_es('Ocak','mutfak',[180,320],'Kuzine soba','Turkuaz ocak','Kırmızı ocak',2400),m_masa:_es('Yemek masası','mutfak',[310,430],'Köy masası','Yuvarlak masa','Bistro masası',1800),m_raf:_es('Raf','mutfak',[430,320],'Tabaklık','Baharat rafı','Çiçekli raf',1200),m_saksi:_es('Pencere önü','mutfak',[310,312],'Fesleğen','Limon ağacı','Sardunya',600),
-t_salincak:_es('Salıncak','teras',[180,360],'Tahta salıncak','Hasır salıncak','Gelin salıncağı',2600),t_masa:_es('Çay masası','teras',[330,435],'Fıçı masa','Çini masa','Beyaz masa',1300),t_cicek:_es('Çiçeklik','teras',[455,345],'Lavantalık','Gül tarhı','Begonvil',900),t_fener:_es('Işıklar','teras',[320,300],'Gemici feneri','Ampul dizisi','Yıldız fenerler',1000)};
+s_hali:_es('Halı','salon',[255,362],'Köy kilimi','Mavi halı','Çiçekli halı',900),s_koltuk:_es('Koltuk','salon',[175,258],'Ahşap divan','Turkuaz kanepe','Gül kanepe',2000),s_masa:_es('Sehpa','salon',[265,362],'Kütük sehpa','Pirinç sehpa','Kalp sehpa',1100),s_lamba:_es('Lamba','salon',[495,250],'Hasır lamba','Ayaklı lamba','Çiçek lamba',800),
+y_hali:_es('Halı','yatak',[365,360],'Yün post','Lacivert halı','Papatya halı',900),y_yatak:_es('Yatak','yatak',[160,300],'Ahşap yatak','Cibinlikli yatak','Bulut yatak',3000),y_dolap:_es('Dolap','yatak',[505,236],'Ceviz dolap','Boyalı dolap','Aynalı dolap',2200),y_ayna:_es('Komodin','yatak',[285,238],'Tahta komodin','Mermer komodin','Pembe komodin',1000),
+m_ocak:_es('Ocak','mutfak',[110,246],'Kuzine soba','Turkuaz ocak','Kırmızı ocak',2400),m_masa:_es('Yemek masası','mutfak',[330,356],'Köy masası','Yuvarlak masa','Bistro masası',1800),m_raf:_es('Raf','mutfak',[475,104],'Tabaklık','Baharat rafı','Çiçekli raf',1200),m_saksi:_es('Pencere önü','mutfak',[300,146],'Fesleğen','Limon ağacı','Sardunya',600),
+t_salincak:_es('Salıncak','teras',[155,270],'Tahta salıncak','Hasır salıncak','Gelin salıncağı',2600),t_masa:_es('Çay masası','teras',[355,350],'Fıçı masa','Çini masa','Beyaz masa',1300),t_cicek:_es('Çiçeklik','teras',[490,240],'Lavantalık','Gül tarhı','Begonvil',900),t_fener:_es('Işıklar','teras',[300,72],'Gemici feneri','Ampul dizisi','Yıldız fenerler',1000)};
 
 /* ---- yardımcılar ---- */
 const degeri=k=>IT[k][1],elde=(s,k)=>s.store[k]||0,cik=(s,k,n)=>{s.store[k]=elde(s,k)-n;if(!(s.store[k]>0))delete s.store[k]};

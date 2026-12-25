@@ -11,3 +11,7 @@ Hayvan sesleri, freesound.org uzerinden CC0 (kamu mali) kayitlardan kesildi (ESC
 - cat meow II, tuberatanka: http://www.freesound.org/people/tuberatanka/sounds/110010/
 - dogbark.wav, ipears1: http://www.freesound.org/people/ipears1/sounds/118072/
 - rooster.wav, bob58: http://www.freesound.org/people/bob58/sounds/164859/
+
+Fon muzikleri (muzik/*.mp3) ve kisa oyun sesleri (kaynak/efekt.js) bu oyun icin kaynak/ses/uret.py icinde bestelendi ve uretildi; hazir muzik ya da kayit kullanilmadi.
+- Calgi sesleri: GeneralUser GS, S. Christian Collins (lisansi muzik uretiminde serbest kullanima izin verir): https://www.schristiancollins.com/generaluser.php
+- Araclar: FluidSynth (LGPL) ve FFmpeg; oyunun icinde yer almazlar.

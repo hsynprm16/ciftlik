@@ -1,8 +1,9 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),yukle=require('./yukle');
-const {RESIM_D,RESIM_B,RES}=yukle(['resimler'],['RESIM_D','RESIM_B','RES']);
-const dosya=fs.readFileSync(path.join(__dirname,'..',RESIM_D));
-test('resim dosyası listeyle aynı boyda, tek başına duruyor',()=>{assert.equal(dosya.length,RESIM_B);assert.equal(fs.readdirSync(path.join(__dirname,'../resim')).length,1)});
-test('listedeki her resim dosyada WebP olarak var',()=>{let son=0;for(const[k,[y,b,w,h]]of Object.entries(RES)){assert.equal(y,son,k);son+=b;assert.equal(dosya.toString('latin1',y,y+4)+dosya.toString('latin1',y+8,y+12),'RIFFWEBP',k);assert.ok(w>0&&h>0,k)}assert.equal(son,RESIM_B)});
+const {RESIM_D,RESIM_B,KOY_D,KOY_B,RES}=yukle(['resimler'],['RESIM_D','RESIM_B','KOY_D','KOY_B','RES']);
+const oku=d=>fs.readFileSync(path.join(__dirname,'..',d)),P=[[oku(RESIM_D),RESIM_B],[oku(KOY_D),KOY_B]];
+test('iki resim dosyası listeyle aynı boyda, klasörde başka dosya yok',()=>{for(const[d,b]of P)assert.equal(d.length,b);assert.equal(fs.readdirSync(path.join(__dirname,'../resim')).length,2)});
+test('listedeki her resim dosyasında WebP olarak var',()=>{const son=[0,0];for(const[k,q]of Object.entries(RES)){const[y,b,w,h]=q,i=q[6]?1:0,dosya=P[i][0];assert.equal(y,son[i],k);son[i]+=b;assert.equal(dosya.toString('latin1',y,y+4)+dosya.toString('latin1',y+8,y+12),'RIFFWEBP',k);assert.ok(w>0&&h>0,k)}assert.deepEqual(son,[RESIM_B,KOY_B])});
+test('köyün, konağın ve müzenin bütün resimleri var',()=>{const{KOY,ESKI,ESYA,ODA,DOST}=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy'],['KOY','ESKI','ESYA','ODA','DOST']),L=['senlik','agac','lamba','pazar','pano','isaret','kanat','ray','loko','vagon0','vagon1'].map(k=>'koy_'+k);for(const y in KOY)for(const i of[0,1,2])L.push('koy_'+y+i,'koy_'+y+i+'+');for(const i of[0,1,2])for(const f of[0,1])L.push(`koy_cocuk${i}${f}`);for(const o in ODA)L.push('oda_'+o);for(const y in ESYA)for(const a in ESYA[y].s)L.push(`es_${y}_${a}`);for(const k in ESKI)L.push('icm_'+k);for(const d of DOST)L.push('icd_'+d.sus,'d'+d.sus);for(const k of['koy','tren','pazar','muze','konak','onar','senlik','dost','muzik','sn_kartopu','sn_cizme'])L.push('ic'+k);L.push('sn_hedef','sn_tepe','sn_ucurtma');assert.deepEqual(L.filter(k=>!RES[k]),[])});
 test('bütün ürün, bina, hayvan, ağaç, ekin ve süslerin hazır resmi var',()=>{
   const{CR,RC,GR,BI,DE,PET,FISH}=yukle(['art','art2','art3','erkek','yapilar','data'],['CR','RC','GR','BI','DE','PET','FISH']),yok=[],bak=k=>RES[k]||yok.push(k);
   for(const k in CR){bak('ic'+k);bak('cr'+k+'2');bak('cr'+k+'3')}for(const k in RC)bak('ic'+k);for(const k in FISH)bak('ic'+k);

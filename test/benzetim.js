@@ -1,0 +1,12 @@
+// Köyün dengeye etkisini hesaplar, yalnız tablo yazar: node test/benzetim.js
+// Varsayım: günde 4 kez oyuna bakılır; her bakışta tarlalar bir kez, hayvanlar bir kez, her atölye 3 iş bitirir.
+const yukle=require('./yukle'),O=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy','mantik'],['IT','CR','RC','GR','BI','KOY','need','sevAc','asamaOdul','fresh','trenF','pazarHafta','ESYA','PAZAR_GUN','PAZAR_KAT','senlikF','ihtiyac']),BAK=4,d=k=>O.IT[k][1];
+const gun=l=>{const tarla=Math.min(30,6+l),e=Object.keys(O.CR).filter(k=>O.CR[k].lv<=l).map(k=>2*d(k)-O.CR[k].c).sort((a,b)=>b-a),en=e.slice(0,4).reduce((a,b)=>a+b,0)/Math.min(4,e.length);
+ const hay=Object.values(O.GR).filter(g=>g.lv<=l).reduce((a,g)=>a+g.q*Math.min(g.max,3)*d(g.out),0),at=Object.keys(O.BI).filter(b=>O.BI[b].lv<=l).reduce((a,b)=>{const R=Object.keys(O.RC).filter(r=>O.RC[r].b===b&&r!=='yem'&&O.sevAc(r)<=l).map(r=>d(r)-Object.entries(O.RC[r].in).reduce((t,[k,n])=>t+n*d(k),0));return a+(R.length?3*Math.max(...R):0)},0);return BAK*(tarla*en+hay+at)};
+const satir=l=>{const s=O.fresh();s.lv=l;for(const y of Object.keys(O.KOY))if(O.KOY[y].lv<=l)O.KOY[y].m.forEach((m,a)=>{for(const k in m)s.kt[`${y}:${a}:${k}`]=m[k]});
+ let tren=0;if(l>=15){for(let i=0;i<200;i++){s.tr=null;O.trenF(s,1e12);const t=s.tr.y.reduce((a,q)=>a+q.c,0);tren+=t*1.25-s.tr.y.reduce((a,q)=>a+q.n*d(q.k),0)}tren=tren/200*2}
+ let paz=0;for(let i=0;i<20;i++){s.pz={h:'',u:[],d:'',n:0};const U=O.pazarHafta(`2027-${1+i%12}-${1+i}`,s);paz+=Math.max(...U.map(d))*O.PAZAR_GUN*(O.PAZAR_KAT-1)}paz/=20;const sn=3*(20+l*12)*1.4;return{l,uretim:gun(l),tren,paz,sn,oran:(tren+paz+sn)/gun(l)}};
+if(require.main===module){console.log('sv  günlük üretim   tren  pazar şenlik  köyün payı');for(const l of[5,7,9,11,13,15,17,20,24,28,32,36,40]){const q=satir(l);console.log(String(l).padStart(2),[q.uretim,q.tren,q.paz,q.sn].map(n=>String(Math.round(n)).padStart(9)).join(''),'  %'+Math.round(q.oran*100))}
+ console.log('\nyer        aşama değerleri (üretim günü)      puan / seviye ihtiyacı');for(const[y,k]of Object.entries(O.KOY)){const g=gun(k.lv),v=k.m.map(m=>Object.entries(m).reduce((a,[k,n])=>a+n*d(k),0));console.log(y.padEnd(10),v.map(v=>`${v} (${(v/g).toFixed(1)})`).join('  ').padEnd(38),`${Math.round(v.reduce((a,b)=>a+b)/9)} / ${O.need(k.lv)}`)}
+ console.log('\nkonak eşyası: en ucuz takım',Object.values(O.ESYA).reduce((a,e)=>a+e.s.a[1],0),'hepsi',Object.values(O.ESYA).reduce((a,e)=>a+e.s.a[1]+e.s.b[1]+e.s.c[1],0))}
+module.exports={satir,gun};

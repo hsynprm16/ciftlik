@@ -1,7 +1,7 @@
 # Kullanım: blender -b -P kaynak/3b/ciz.py -- çıkış ad[,ad] [örnek]; adın sonuna + gelirse karlı çizilir; ad yerine 'liste' bütün adları yazar
 import sys,os,time,json;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));sys.dont_write_bytecode=True
 from temel import *
-import binalar,canlilar,tarla,susler,ikonlar,dukkanlar,komsular,zemin
+import binalar,canlilar,tarla,susler,ikonlar,dukkanlar,komsular,zemin,esyalar,koy
 A=sys.argv[sys.argv.index('--')+1:]
 if A[1]=='liste':json.dump({k:list(v[1:]) for k,v in T.items()},open(A[0],'w'))
 else:

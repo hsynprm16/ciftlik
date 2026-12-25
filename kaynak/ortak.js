@@ -45,7 +45,7 @@ function ortakBasla(){const k=ORTAK_DB&&ortakKimlik();if(k)ortakBagla(k)}
 /* ---- iki karakter ---- */
 /* gelen görünüş denetlenir: bilinmeyen parça ve değer çizilmez */
 function gorunus(kr){const f=kr?.tip==='e'?KR0E():KR0(),A={ten:TEN,goz:GOZ,kas:KAS,dudak:DUDAK};for(const k in f){if(k==='tip')continue;const v=kr?.[k];if(A[k]?Number.isInteger(v)&&A[k][v]:DOLAP[k]&&Object.hasOwn(DOLAP[k],v))f[k]=v}return f}
-function oyuncuGeldi(p){if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y))return;const s=p.s==='carsi'?'carsi':'ciftlik',e=Array.isArray(p.e)&&p.e.every(Number.isFinite)&&p.e.length===2?p.e:[p.x,p.y],kr=gorunus(p.kr),ilk=!kz2;
+function oyuncuGeldi(p){if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y))return;const s=Object.hasOwn(YERLER,p.s)?p.s:'ciftlik',e=Array.isArray(p.e)&&p.e.every(Number.isFinite)&&p.e.length===2?p.e:[p.x,p.y],kr=gorunus(p.kr),ilk=!kz2;
  kz2??={x:p.x,y:p.y,tx:p.x,ty:p.y,go:0,f:1,arka:0,son:null,t:1};if(!ayniMi(kr,kz2.kr)){kz2.kr=kr;krDegis()}
  const atla=ilk||kz2.s!==s||Math.hypot(p.x-kz2.x,p.y-kz2.y)>420;kz2.s=s;kz2.e=e;kz2.t0=+p.t||0;kz2.tx=p.x;kz2.ty=p.y;if(atla){kz2.x=p.x;kz2.y=p.y;kz2.go=0}else kz2.go=1;
  if(ilk&&BEN===2&&!tut&&Math.hypot(S.kz[0]-e[0],S.kz[1]-e[1])<34){const x=S.kz[0]+56;if(acikMi(x,S.kz[1])){S.kz=[x,S.kz[1]];if(sahne==='ciftlik')kzKoy();save()}}anGeldi(p)}

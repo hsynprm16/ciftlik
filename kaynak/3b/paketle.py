@@ -1,10 +1,12 @@
 # Çizilmiş resimleri oyuna hazırlar: python paketle.py <png klasörü> <liste.json>
-# Çıktı: resim/ciftlik-<özet>.bin (WebP'ler art arda) ve kaynak/resimler.js (hangi resim nerede)
+# Çıktı: resim/ciftlik-<özet>.bin ile resim/koy-<özet>.bin (WebP'ler art arda) ve kaynak/resimler.js (hangi resim nerede)
+# Köy dosyası köye ilk gidişte iner; listedeki yedinci sayı (1) resmin orada olduğunu söyler
 import sys,io,json,hashlib,pathlib
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image,ImageChops,ImageDraw
 D=pathlib.Path(sys.argv[1]);T=json.load(open(sys.argv[2]));K=pathlib.Path(__file__).resolve().parents[1];BINA=['ev','ambar','firin','kumes','degirmen','sut','recel','dokuma','sabun','tatlici','serbetci','kuruyemis']
 DOKU=['zcim','ztop','zkum','ztarla','zmeydan','zyol','zdeniz','zufuk']
+KOY=('koy_','oda_','es_','sn_') # köy dosyasına girenler
 O,IK=2.6,4 # haritadaki resimlerin ve simgelerin sıklığı
 def ac(ad):return Image.open(D/(ad+'.png')).convert('RGBA')
 def webp(i,q):b=io.BytesIO();i.save(b,'WEBP',quality=q,alpha_quality=90,method=6);return b.getvalue()
@@ -50,11 +52,14 @@ ek('a_ari','kovan');ek('ev','ev');ek('b_mutfak','ev')
 for k in BINA:k not in('ev','kumes') and ek('b_'+k,k)
 for k in T:k[0]=='d' and not k.startswith('duk') and ek('d_'+k[1:],k)
 with ThreadPoolExecutor(8) as p:R=list(p.map(lambda a:a[0](*a[1:]),I))
-B=b'';Y={}
-for ad,b,o in sorted(R):Y[ad]=[len(B),len(b)]+o;B+=b
-oz=hashlib.sha256(B).hexdigest()[:10];(K.parent/'resim').mkdir(exist_ok=True)
-for e in(K.parent/'resim').glob('ciftlik-*.bin'):e.unlink()
-(K.parent/'resim'/f'ciftlik-{oz}.bin').write_bytes(B)
+Y={};DO=K.parent/'resim';DO.mkdir(exist_ok=True);C=[]
+for no,on in enumerate(('ciftlik','koy')):
+    B=b''
+    for ad,b,o in sorted(R):
+        if ad.startswith(KOY)==bool(no):Y[ad]=[len(B),len(b)]+o+[1]*no;B+=b
+    yol=f'{on}-{hashlib.sha256(B).hexdigest()[:10]}.bin'
+    for e in DO.glob(on+'-*.bin'):e.unlink()
+    (DO/yol).write_bytes(B);C+=[json.dumps('resim/'+yol),len(B)]
 S=[f"{json.dumps(k)}:{json.dumps(v,separators=(',',':'))}" for k,v in Y.items()]
-(K/'resimler.js').write_text('/* kaynak/3b/paketle.py üretir, elle düzenleme: ad:[yer,boy,en,yükseklik,tutma x,tutma y] */\nconst RESIM_D='+json.dumps(f'resim/ciftlik-{oz}.bin')+f',RESIM_B={len(B)},RES={{'+',\n'.join(S)+'};\n',encoding='utf-8',newline='\n')
-print(len(Y),'resim',len(B)//1024,'KB; simge',sum(len(b) for a,b,_ in R if a.startswith('ic'))//1024,'karlı',sum(len(b) for a,b,_ in R if a.endswith('+'))//1024)
+(K/'resimler.js').write_text('/* kaynak/3b/paketle.py üretir, elle düzenleme: ad:[yer,boy,en,yükseklik,tutma x,tutma y,köy dosyasında mı] */\nconst RESIM_D=%s,RESIM_B=%d,KOY_D=%s,KOY_B=%d,RES={'%tuple(C)+',\n'.join(S)+'};\n',encoding='utf-8',newline='\n')
+print(len(Y),'resim',C[1]//1024,'KB; köy',C[3]//1024,'KB; simge',sum(len(b) for a,b,_ in R if a.startswith('ic'))//1024,'karlı',sum(len(b) for a,b,_ in R if a.endswith('+'))//1024)

@@ -5,22 +5,22 @@ al=lambda s:{k:s.evaluate("k=>JSON.parse(JSON.stringify(__t.S[k]??null))",k) for
 yeni=lambda s:s.context.add_cookies([{'name':'yeni','value':'1','url':U}])
 def hazir(s):s.wait_for_function('window.__t&&__t.S');kapat(s)
 def yenilendi(s):
-    try:return s.evaluate("()=>!!window.__t&&!!__t.DATA?.().DE.h_semaver")
+    try:return s.evaluate("()=>!!window.__t&&!!__t.DATA?.().DE.k_sardunya")
     except Exception as e:
         if 'navigation' in str(e):return False # sayfa tam o anda kendini yeniliyor
         raise
-surum=lambda s:s.evaluate("()=>!!__t.DATA?.().DE.h_semaver")
+surum=lambda s:s.evaluate("()=>!!__t.DATA?.().DE.k_sardunya")
 try:
   with sync_playwright() as p:
     b=p.webkit.launch();ileri=kayitYap(b,26,54321);ileri.update(inci=77,store={'bugday':12,'kunefe':3,'safran':5},ar={'guney':1,'dogu':1},land=22,pet={'kopek':1},gi='son');ileri['bl'].update({k:{'s':4,'q':[]} for k in['sut','recel','sabun','tatlici']});ileri['an']={'inek':[{'e':0},{'e':0}],'manda':[{'e':0}]}
     a=ac(b,f'/#c={KOD}&ben=1',ileri);olana(lambda:a.locator('#orte').is_visible(),'eski sürümde ortak çiftlik kurulur');tamam(not surum(a),'önce eski sürüm açık');a.locator('#orte').click();olana(lambda:db()['kayit'],'kayıt oluşur');kapat(a)
-    c=ac(b,f'/#c={KOD}&ben=2',kayitYap(b,2,77));olana(lambda:S(c,'coin')==54321,'ikinci telefon katılır');kapat(c);bekle(1.5);once=al(a);tamam(db()['kayit'].get('s')==2,'eski sürüm kaydı')
+    c=ac(b,f'/#c={KOD}&ben=2',kayitYap(b,2,77));olana(lambda:S(c,'coin')==54321,'ikinci telefon katılır');kapat(c);bekle(1.5);once=al(a);tamam(db()['kayit'].get('s')==3,'eski sürüm kaydı')
     # yeni sürüm yayınlanır: birinci telefon açılışta alır, ikincisi o sırada eski sürümle açık durur
     yeni(a);yeni(c);c.evaluate("()=>{__t.S.coin+=100;__t.S.store.elma=6;localStorage.setItem('ciftlik1',JSON.stringify(__t.S))}");tamam(not surum(c),'ikinci telefon hâlâ eski sürümde')
-    a.reload();a.wait_for_function('window.__t&&__t.S');olana(lambda:'birlikte daha güzel' in a.locator('#up').inner_text(),'yenilik penceresi çıkar');CIK and a.screenshot(path=CIK/'yenilik.png');hazir(a);tamam(surum(a),'birinci telefon yeni sürümde');s2=al(a)
+    a.reload();a.wait_for_function('window.__t&&__t.S');olana(lambda:'Köy sizi bekliyor' in a.locator('#up').inner_text(),'yenilik penceresi çıkar');CIK and a.screenshot(path=CIK/'yenilik.png');hazir(a);tamam(surum(a),'birinci telefon yeni sürümde');s2=al(a)
     for k in AL:tamam(s2[k]==once[k],'güncellemede aynı kalır: '+k)
     c.evaluate('()=>__t.dirty()')
-    a.evaluate("()=>{const S=__t.S;S.coin+=1000;S.lv=27;S.store.findik=4;S.an.findik=[{e:5}];S.bl.kuruyemis={s:3,q:[]};__t.dirty()}");olana(lambda:db()['kayit'].get('s')==3,'yeni sürüm yazar',12)
+    a.evaluate("()=>{const S=__t.S;S.coin+=1000;S.lv=27;S.store.findik=4;S.an.findik=[{e:5}];S.bl.kuruyemis={s:3,q:[]};__t.dirty()}");olana(lambda:db()['kayit'].get('s')==4,'yeni sürüm yazar',12)
     # ikinci telefon hiçbir şeye dokunulmadan kendi yenilenir
     olana(lambda:yenilendi(c),'ikinci telefon kendiliğinden yenilenir',12);hazir(c)
     olana(lambda:S(c,'coin')==55421 and S(c,'store.findik')==4,'yenilenen telefon son hâli alır');olana(lambda:S(a,'coin')==55421 and S(a,'store.elma')==6,'eski sürümdeyken kazanılan kaybolmaz, karşıya ulaşır');tamam(c.evaluate("()=>!!__t.S.bl.kuruyemis&&__t.S.an.findik.length===1"),'yeni bina ve ağaç iki telefonda da var')

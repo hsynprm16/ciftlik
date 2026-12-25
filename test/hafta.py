@@ -24,7 +24,7 @@ try:
     k=sus[0][0];c.evaluate("()=>__t.openS('shop',2)");tamam(c.locator('[data-a=de][data-v^=h_]').count()==1,'mağazada yalnız kazanılan hatıra var');foto(c,'magaza');c.evaluate("k=>__t.AX.de(k)",k);bekle(.6);c.locator('#placeok').click();olana(lambda:any(d['k']==k for d in S(a,'decor')),'hatıra yerleşir, karşıda da görünür')
     m=S(c,'coin');c.evaluate("k=>{__t.AX.de(k);__t.openS('decor',__t.S.decor.find(d=>d.k===k))}",k);tamam(c.locator('[data-a=rm]').count()==0,'hatıra satılamaz');c.evaluate('()=>{__t.AX.rm();__t.closeS()}');tamam(any(d['k']==k for d in S(c,'decor')) and S(c,'coin')==m and not S(c,'env').get(k),'hatıra çoğalmaz, kaybolmaz')
     # sen yokken
-    bekle(1.2);o=a.evaluate("()=>{document.dispatchEvent(new Event('visibilitychange'));return __t.ozGeri(31)}");kis=a.evaluate("()=>__t.ozGeri(5)");kimlik=a.context;a.goto(U+'/simge.png');a.evaluate("o=>localStorage.setItem('ciftlik_son',o)",o)
+    bekle(1.2);o=a.evaluate("()=>{document.dispatchEvent(new Event('visibilitychange'));return __t.ozGeri(11)}");kis=a.evaluate("()=>__t.ozGeri(5)");kimlik=a.context;a.goto(U+'/simge.png');a.evaluate("o=>localStorage.setItem('ciftlik_son',o)",o)
     c.evaluate("()=>{const S=__t.S;S.kim[2].hasat=(S.kim[2].hasat||0)+12;S.kim[2].siparis=(S.kim[2].siparis||0)+3;__t.dirty()}");bekle(1.6)
     a.goto(U+'/');a.wait_for_function('window.__t&&__t.S');olana(lambda:'Sen yokken Hüseyin' in up(a),'dönünce özet çıkar',10);tamam('12 tarla' in up(a) and '3 sipariş' in up(a),'özet yapılanları sayar');foto(a,'ozet')
     a.locator('#ozk').click();olana(lambda:c.evaluate('()=>__t.banaGelen().map(q=>q.k).join()')=='kalp','kalp gider');bekle(2);tamam(a.locator('#up').is_hidden(),'özet bir kez çıkar')

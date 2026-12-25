@@ -35,7 +35,7 @@ function anUst(t){if(!an||an.k==='foto')return;const o=an.k==='el'?an.bas:an,q=p
 function birlikteFoto(){closeS();if(!yanimda())return bad(`${KIM[diger()]} şu an yanında değil.`);anBasla('foto',kz);anKamera();cam2.z=2.3;fotoAc()}
 
 /* ---- sen yokken: diğer oyuncunun sayaçları en son görüldüğü hâliyle karşılaştırılır ---- */
-const OZET_ARA=30*DK,OZ={hasat:['bugday',n=>`${n} tarla hasat etti`],topla:['yumurta',n=>`${n} hayvan ve ağaç ürünü topladı`],siparis:['n_ord',n=>`${n} sipariş gönderdi`],pisir:['ekmek',n=>`Atölyelerde ${n} ürün yaptı`],balik:['sazan',n=>`${n} balık tuttu`],misafir:['yz2',n=>`${n} misafir ağırladı`]};
+const OZET_ARA=10*DK,OZ={hasat:['bugday',n=>`${n} tarla hasat etti`],topla:['yumurta',n=>`${n} hayvan ve ağaç ürünü topladı`],siparis:['n_ord',n=>`${n} sipariş gönderdi`],pisir:['ekmek',n=>`Atölyelerde ${n} ürün yaptı`],balik:['sazan',n=>`${n} balık tuttu`],misafir:['yz2',n=>`${n} misafir ağırladı`]};
 let ozO=null,ozB=null,ozY=0;const mesgulMu=()=>acik()||!!(sheet||placing||duz||tut||foto||paint||PTR.size)||!$('seeds').hidden;
 const ozYaz=()=>{if(ozO&&!ozB)try{localStorage.setItem('ciftlik_son',JSON.stringify(ozO))}catch{}};
 function ozetTik(){const t=now(),s=S.kim[diger()];if(!ozO){try{ozO=JSON.parse(localStorage.getItem('ciftlik_son'))}catch{}if(!ozO?.s||ozO.b!==BEN||!(ozO.t<=t))ozO={t,b:BEN,s:{...s}}}

@@ -14,7 +14,7 @@ const LG=(x0,y0,x1,y1,...c)=>{const g=G.createLinearGradient(x0,y0,x1,y1);c.forE
 const SP={},SS=Math.min(2.6,Math.max(2,(window.devicePixelRatio||1)*1.25));
 let LOD=0;const _tm=[0,1,2].map(()=>document.createElement('canvas')),DUZK=/^(glow|pf|soil|dtoprakyol|dtasyol)/;
 /* her resim bir kez çizilir: gölge + ince kontur + sol üstten ışık */
-function sprite(k0,w,h,ox,oy,fn,s=0){const k=s||!LOD?k0:k0+'§';if(SP[k])return SP[k];s=s||(LOD?SS*2:SS);const pw=Math.ceil(w*s),ph=Math.ceil(h*s),c=document.createElement('canvas');c.width=pw;c.height=ph;const o=G,os=GS,cx=c.getContext('2d');
+function sprite(k0,w,h,ox,oy,fn,s=0){const hz=hazirResim(k0);if(hz)return hz;const k=s||!LOD?k0:k0+'§';if(SP[k])return SP[k];s=s||(LOD?SS*2:SS);const pw=Math.ceil(w*s),ph=Math.ceil(h*s),c=document.createElement('canvas');c.width=pw;c.height=ph;const o=G,os=GS,cx=c.getContext('2d');
  if(DUZK.test(k0)){GS=null;G=cx;G.scale(s,s);G.translate(ox,oy);fn();G=o;GS=os;return SP[k]={c,w,h,ox,oy}}
  const m=os?document.createElement('canvas'):_tm[0],g=os?document.createElement('canvas'):_tm[1],t=os?document.createElement('canvas'):_tm[2];for(const q of[m,g,t]){q.width=pw;q.height=ph}
  G=m.getContext('2d');GS=g.getContext('2d');G.scale(s,s);G.translate(ox,oy);fn();const M=G;G=o;GS=os;
@@ -149,4 +149,4 @@ IC.a_ari=()=>{G.translate(0,25);G.scale(1.05,1.05);MISC.kovan()};
 for(const k of['zeytin','seftali'])IC['a_'+k]=()=>{G.scale(.7,.7);G.translate(0,38);agac(k,1)};
 for(const k in DC)IC['d_'+k]=()=>{const s=['fener','gulkemer','kuyu'].includes(k)?.78:k==='cesme'?.86:k==='piknik'?.86:1;G.scale(s,s);G.translate(0,k==='piknik'?0:k==='lale'?8:k==='bank'?14:k==='kardan'?25:k==='cesme'?24:k==='kalpcali'?25:34);DC[k]()};
 const icon=k=>sprite('ic'+k,64,64,32,32,()=>{if(/^[ad]_/.test(k)){E(0,0,32,32,'#c4e8a6');G.scale(.84,.84)}IC[k]()});
-const _u={};const ic=(k,s=40)=>`<img alt="" width="${s}" height="${s}" src="${_u[k]??=icon(k).c.toDataURL()}">`;
+const _u={};const ic=(k,s=40)=>`<img alt="" width="${s}" height="${s}" src="${_u[k]??=resUrl(k)||icon(k).c.toDataURL()}">`;

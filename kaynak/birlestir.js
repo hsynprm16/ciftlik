@@ -31,7 +31,7 @@ function birlestir(T,Y,U,simdi){[T,Y,U]=JSON.parse(JSON.stringify([T,Y,U]));cons
  M.store=farkMap(T.store,Y.store,U.store);M.env=farkMap(T.env,Y.env,U.env);M.st=farkMap(T.st,Y.st,U.st,1);M.ol={n:farkTop(T.ol?.n,Y.ol?.n,U.ol?.n)};
  for(const k of['ac','sev','bo'])M[k]=enMap(Y[k],U[k]);
  for(const k of['plots','orders','tz'])M[k]=Array.from({length:Math.max(Y[k].length,U[k].length)},(_,i)=>i>=U[k].length?Y[k][i]:i>=Y[k].length?U[k][i]:tekSec(T[k][i],Y[k][i],U[k][i])??null);
- M.yer=tekMap(T.yer,Y.yer,U.yer);M.decor=kimlikListe(T.decor,Y.decor,U.decor);
+ M.dz=Math.max(+Y.dz||0,+U.dz||0);M.yer=tekMap(T.yer,Y.yer,U.yer);M.decor=kimlikListe(T.decor,Y.decor,U.decor);
  // satın alınanlar: aynı şeyi iki taraf da aldıysa ikinci ödeme geri verilir
  const alinan=(k,fiyat)=>{M[k]={...U[k],...Y[k]};for(const a in Y[k])if(U[k]?.[a]&&!T[k]?.[a])altin+=fiyat(a)};
  alinan('pet',k=>PET[k].c);alinan('ar',k=>AR[k][2]);alinan('gar',a=>{const[t,k]=a.split(':');return DOLAP[t][k][FI[t]]});

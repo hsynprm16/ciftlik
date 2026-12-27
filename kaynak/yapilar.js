@@ -74,7 +74,7 @@ kuruyemis(){YER();yergolge(54);const x=MX,y=MY;P(LG(x-48,0,x+48,0,'#d9964f','#d9
  for(const[a,b,c]of[[-58,0,'#c98849'],[56,-3,'#7f9a4a']]){P('#d9c29a',`M${a-10} ${b-14}Q${a-13} ${b+4} ${a} ${b+4}Q${a+13} ${b+4} ${a+10} ${b-14}Z`);E(a,b-14,10,4.6,'#f0e0bf');for(const[p,q]of[[-5,0],[0,-2],[5,0],[0,1]])E(a+p,b-15+q,3.2,2.8,c)}}
 });
 /* gece ışıkları: [x, y, boy], bacalar: [x, y] */
-const ISIK={firin:[[-2,-18,110]],sut:[[-24,-34,70],[29,-30,60]],recel:[[-30,-32,64],[26,-32,64],[-3,-16,60]],dokuma:[[-20,-28,66],[40,-34,66]],sabun:[[-31,-28,66],[30,-32,70],[-2,-74,80]],tatlici:[[-34,-20,64],[30,-20,64]],serbetci:[[-2,-54,130]],kuruyemis:[[-27,-54,62],[23,-54,62]],degirmen:[[-12,-28,60],[12,-46,60]]};
+const ISIK={firin:[[-2,-18,110]],sut:[[14,-32,70]],recel:[[-30,-32,64],[26,-32,64],[-3,-16,60]],dokuma:[[-2,-34,74],[-38,-30,50]],sabun:[[-30,-30,58],[30,-30,58],[0,-32,50]],tatlici:[[-34,-20,64],[30,-20,64]],serbetci:[[-2,-54,130]],kuruyemis:[[-27,-54,62],[23,-54,62]],degirmen:[[-12,-28,60],[12,-46,60]]};
 const BACA=[['firin',36,-116],['sabun',-2,-104],['recel',-2,-122],['tatlici',-2,-128]];
 for(const k of['firin','sut','recel','dokuma','sabun','tatlici','serbetci','kuruyemis'])IC['b_'+k]=()=>{G.scale(.4,.4);G.translate(k==='sut'?8:2,56);AVLU=0;try{BL[k]()}finally{AVLU=1}};
 IC.b_ambar=()=>{G.scale(.28,.28);G.translate(0,92);BL.ambar()};

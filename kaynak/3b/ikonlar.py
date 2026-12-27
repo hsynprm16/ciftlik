@@ -392,12 +392,14 @@ def _():
 def _():
     kutu((-2.0,-2.0,-.9),(2.0,2.0,-.1),mat('#7d481f',.95,.12,1.5,kab=.4),.1);kutu((-2.05,-2.05,-.2),(2.05,2.05,.2),mat('#6fae42',.9,.12,1.5,kab=.3),.15)
     for x,y,s in((-.9,.7,1),(.9,.9,1.15),(.5,-.9,.9),(-1.1,-.9,.8)):silindir((x,y,0),(x,y,.8),.16,mat(KOYU));[silindir((x,y,.5+i*.75*s),(x,y,1.75*s+i*.75*s),(.95-i*.22)*s,yes('#3a8f55','#48a565'),.04) for i in range(3)]
+    kaydir(0,Matrix.Rotation(pi/4,4,'Z'))
 @ik('tarla',-1.0)
 def _():
     from tarla import bugday
     kutu((-2.05,-2.05,-.7),(2.05,2.05,-.05),mat('#8a5226',.95,.12,1.5,kab=.4),.1)
     for x in(-1.3,0,1.3):
         for y in(-1.3,0,1.3):n0=len(S.objects);bugday(1);kaydir(n0,Matrix.Translation((x,y,0))@Matrix.Scale(.72,4))
+    kaydir(0,Matrix.Rotation(pi/4,4,'Z'))
 @ik('sapka',-1.2)
 def _():s=mat('#eec46a',.85,.1,3,kab=.4);torna([(2.9,.35),(2.95,.5),(2.2,.55),(1.5,.6),(1.45,1.6),(1.1,2.3),(.5,2.5),(.02,2.5)],s,n=56);torna([(1.55,.6),(1.55,1.15),(1.4,1.2)],KIR('#d8344a'));[halka((0,0,.52),r,.05,mat('#cf9f45')) for r in(1.9,2.3,2.7)]
 @ik('mektup',0)

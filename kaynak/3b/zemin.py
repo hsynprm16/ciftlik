@@ -184,16 +184,16 @@ def _kur():
                 a,b,h=a0+random.uniform(-.9,.9),b0+random.uniform(-.7,.7),random.uniform(2.4,3.7);cubuk(P(a,b,0),P(a+.1,b,h),.07,mat('#5c9a3c'));cubuk(P(a+.1,b,h-.1),P(a+.12,b,h+.75),.2,mat('#7a4a26',.9))
                 boru([P(a,b,0),P(a+random.uniform(-.5,.5),b,h*.6),P(a+random.uniform(-1.4,1.4),b,h*.75)],.07,mat('#6aab44'))
     for no,g in((0,.62),(1,.48)):
-        @sert(f'pf{no}',212,112,106,56)
+        @sert(f'pf{no}',160,116,80,58)
         def _(no=no,g=g):
-            ZEMIN[0]=0;random.seed(5);A=30;m=halkaMat(A,A,[(g-.17,'#6aa53d' if no==0 else '#7db04a'),(g-.09,'#8f9a4c'),(g-.02,'#b98b50'),(.8,'#c79c62')],3.2,.5,16);kutuP(P(0,0,-.1),(7.07,7.07,.1),m,.02,pi/4);o=Ot(YS)
-            ic_=lambda a,b:abs(a)+abs(b)<9.6
+            ZEMIN[0]=0;random.seed(5);A=30;m=halkaMat(A,A,[(g-.17,'#6aa53d' if no==0 else '#7db04a'),(g-.09,'#8f9a4c'),(g-.02,'#b98b50'),(.8,'#c79c62')],3.2,.5,16);kutuP(P(0,0,-.1),(7.1,9.5,.1),m,.02);o=Ot(YS)
+            ic_=lambda a,b:abs(a)<6.9 and abs(b)<9.2
             for i in range(330):
                 a,b=random.uniform(-10,10),random.uniform(-10,10)
-                if ic_(a,b) and abs(a)+abs(b)>random.uniform(3,9):tutam(o,P(a,b,0),4,.5,.055,.25)
+                if ic_(a,b) and max(abs(a)/7,abs(b)/9.4)>random.uniform(.3,.95):tutam(o,P(a,b,0),4,.5,.055,.25)
             o.bitir()
             for i in range(46):
-                a,b=random.uniform(-7,7),random.uniform(-6,6)
+                a,b=random.uniform(-6,6),random.uniform(-8,8)
                 if ic_(a,b):q=random.uniform(0,3);cubuk(P(a,b,.06),P(a+cos(q)*.7,b+sin(q)*.7,.1),.045,mat(random.choice(['#e8c65a','#d9b04a'])))
 def levh(p,h,b0,b1):
     n=len(p);v=[P(a,b,c) for b in(b0,b1) for a,c in p];me=bpy.data.meshes.new('l');me.from_pydata(v,[],[tuple(range(n)),tuple(range(2*n-1,n-1,-1))]+[(i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n)]);me.update();import bmesh;b=bmesh.new();b.from_mesh(me);bmesh.ops.recalc_face_normals(b,faces=b.faces);b.to_mesh(me);b.free();return koy(me,Matrix(),mat(h,.7,.05),.05)

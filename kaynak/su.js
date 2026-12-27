@@ -4,9 +4,15 @@ const kovaN=(s=S)=>Math.ceil(suCap(s)/10),depoF=(s=S)=>SU_F[s.sd]||0;let suCek=n
 function suYok(){if(suCek)return toast('Kuyudan su çekiliyor, biraz bekle.');bad('Depoda su kalmadı. Kuyuya dokunup su çek.');goK('kuyu',-40)}
 /* n tarlalık su varsa düşer, kaç tarlaya yettiğini söyler */
 const suHarca=n=>{const k=Math.min(n,S.su);S.su-=k;return k};
-function kuyuCek(){if(suCek){suCek=null;return toast('Kovayı bıraktın.')}if(S.su>=suCap())return toast(`Depo dolu: ${S.su} su var.`);suCek={t:0};snd('kapi')}
+function kuyuCek(){if(suCek){suCek=null;suHep=false;return toast('Kovayı bıraktın.')}if(S.su>=suCap())return toast(`Depo dolu: ${S.su} su var.`);suCek={t:0};snd('kapi')}
+/* bütün tarlaları tek düğmeyle sular: depodaki su yetmezse kuyudan çekilen her kova sıradaki tarlalara gider */
+let suHep=false;const kuruT=()=>{const L=[];for(let i=0;i<S.land;i++){const p=S.plots[i];if(p&&!p.w&&!ripe(p))L.push(i)}return L};
+function hepsiniSula(){const K=kuruT();if(!K.length){suHep=false;return 0}const n=suHarca(K.length);K.slice(0,n).forEach(islat);if(n)snd('su');suHep=n<K.length;return n}
+function sulaBas(){if(!kuruT().length)return;const n=hepsiniSula(),k=kuruT().length;if(k&&!suCek)suCek={t:0};toast(k?`${n?n+' tarla sulandı. ':''}Kuyudan su çekiliyor, kalan ${k} tarla sırayla sulanacak.`:`${n} tarla sulandı! Depoda ${S.su} su kaldı.`);dirty()}
+let _slb='';function sulaDugme(){const n=evde()&&!duz&&!placing&&!foto&&$('seeds').hidden?kuruT().length:0,a=n+(suHep?'h':'');if(a===_slb)return;_slb=a;const b=$('sulab');b.hidden=!n;if(n)b.innerHTML=ic('su',34)+`<b>${suHep?'Sulanıyor':'Hepsini sula'}</b><s>${n}</s>`}
+setInterval(()=>{if(S)sulaDugme()},250);$('sulab').onclick=sulaBas;
 /* bir kova 1 saniyede çıkar, on kovada depo dolar */
-function suAdim(dt){if(!suCek)return;if(S.su>=suCap()){suCek=null;return}suCek.t+=dt;if(suCek.t<1)return;suCek.t=0;const n=Math.min(kovaN(),suCap()-S.su),[x,y]=pos('depo');S.su+=n;snd('su');fly('su',n,x-8,y-96);const[a,b]=pos('kuyu');drops(a,b+22);if(S.su>=suCap()){suCek=null;snd('ok');if(!sheet)toast(`Depo doldu: ${S.su} su.`)}dirty()}
+function suAdim(dt){if(!suCek)return;if(S.su>=suCap()&&!suHep){suCek=null;return}suCek.t+=dt;if(suCek.t<1)return;suCek.t=0;const n=Math.min(kovaN(),suCap()-S.su),[x,y]=pos('depo');S.su+=n;snd('su');fly('su',n,x-8,y-96);const[a,b]=pos('kuyu');drops(a,b+22);if(suHep){hepsiniSula();if(!suHep)toast('Bütün tarlalar sulandı!')}if(S.su>=suCap()&&!suHep){suCek=null;snd('ok');if(!sheet)toast(`Depo doldu: ${S.su} su.`)}dirty()}
 function depoBuyut(){const f=depoF();if(!f||!pay(f))return;S.sd++;snd('lv');const[x,y]=pos('depo');for(let i=0;i<6;i++)puff(x-30+i*12,y-20,'#9fdcf0');toast(`Depon artık ${suCap()} su alıyor!`);dirty()}
 const depoGor=(n=S.sd)=>[0,0,1,1,2,2][Math.min(5,n)];
 /* çizimler: resimler inmezse sade biçimleri görünür */

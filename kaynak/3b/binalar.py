@@ -30,6 +30,7 @@ def ev():
     for x,y,r in((-13.2,-1.0,.95),(-12.1,-1.3,.7),(-1.1,-1.15,.85),(1.2,1.2,.8),(1.2,8.6,.95)):
         cali((x,y,r*.45),(r,r,r*.85),46)
         for i in range(4):cicek((x+random.uniform(-.5,.5)*r+.1,y-random.uniform(.2,.6)*r,r*random.uniform(.8,1.15)),.17,random.choice(['#fff','#ffd0dc','#ff8fa8']))
+    onden(0,'y',(-L/2,W/2,0))
 @model('ambar',270,270,125,226,kar=1)
 def ambar():
     L,W=10.5,11.0;H=5.0;pr=[(0,H),(1.9,8.9),(W/2,11.5),(W-1.9,8.9),(W,H)];temelTas(L,W,.65);R=['#d8402f','#cf3a2b','#e04a37']
@@ -84,6 +85,7 @@ def ambar():
     for y in(1.0,10.2):
         cali((1.1,y,.4),(.85,.85,.75),44)
         for i in range(4):cicek((1.3+random.uniform(-.3,.4),y+random.uniform(-.5,.5),random.uniform(.8,1.1)),.17,random.choice(['#fff','#ffe07a']))
+    onden(0,'x',(-L/2,W/2,0))
 @model('firin',240,230,120,172,ek=(0,27),kar=1)
 def firin():
     f=Vector((1,-1,0)).normalized();s=Vector((1,1,0)).normalized();O=Vector((0,0,0));z=Vector((0,0,1))
@@ -117,11 +119,12 @@ def firin():
     c=f*3.35+z*(zb+4.35);M2=(f*.72+z*.7).normalized();Rq=M2.to_track_quat('Z','Y').to_euler();kure(c,(1.05,1.05,.25),mat('#fff3dc',.6,.04),Rq);p=c+M2*.25
     for i in range(4):kure(p+s*(-.45+i*.3)-z*.02,(.3,.42,.3),mat('#dc9440',.55,.1),Rq,2)
     # baca
+    nb=len(S.objects)
     b=s*3.1-f*2.3
     for i in range(9):
         for q in range(4):
             a=q*pi/2+(i%2)*.0;d=Vector((cos(a),sin(a),0))*.52;c=b+d+z*(4.2+i*.72);v=Vector((.3,.62,.33));kutu(c-v,c+v,mat(random.choice(['#b9553c','#a94a34','#c9664a']),.75,.1,kab=.3),.09,Euler((0,0,a)))
-    kutu(b+Vector((-1.15,-1.15,10.6)),b+Vector((1.15,1.15,11.1)),mat('#8a3a2a',.75,.1),.14)
+    kutu(b+Vector((-1.15,-1.15,10.6)),b+Vector((1.15,1.15,11.1)),mat('#8a3a2a',.75,.1),.14);onden(nb,'y',b)
     # odunlar ve ekmekler
     for sat,n in((0,4),(1,3),(2,2)):
         for i in range(n):
@@ -148,6 +151,7 @@ def kumes():
     c=Vector((1.4,W/2,.42));kutu(c-Vector((1.55,.6,.07)),c+Vector((1.55,.6,.07)),mat('#b87a45',.8,.12),.04,Euler((0,.27,0)))
     for i in range(5):kutu((.2+i*.6,W/2-.6,.83-i*.17),(.32+i*.6,W/2+.6,.93-i*.17),mat('#8a5a34'),.03)
     pencere(-L/2,1.5,1.3,1.0,'y',kepenk=False,cicekli=False)
+    onden(0,'x',(-L/2,W/2,0))
 @bina('degirmen',250)
 def degirmen():
     yer();D=['#f3e6cc','#e8d8ba','#fbf1dc','#dccba9'];zb=0
@@ -224,7 +228,7 @@ def sut():
     for y,z,r in((.9,1.7,.45),(6.6,2.8,.5),(5.9,5.2,.4)):kure((.12,y,z),(.06,r*1.1,r*.85),k)
     capraz(2.0,5.4,.75,3.75,mat('#3a94bf',.5,.07),mat('#1f6385',.5,.05));pencere(-5.6,1.6,1.3,1.4,'y',kepenk=False,cicekli=False);pencere(-2.5,1.6,1.3,1.4,'y',kepenk=False,cicekli=False)
     p=nisan((.12,W/2,5.7),.95,(1,0,0));kure(p+Z*-.12,(.12,.3,.42),mat('#ffffff',.3,.02));kure(p+Z*.42,(.1,.17,.18),mat('#2f86b0',.4,.02))
-    kaydir(n0,(L/2+1.1,-W/2-.2,0))
+    kaydir(n0,(L/2,-W/2,0));onden(n0,'x');kaydir(n0,P(1.5,0,0))
     c=P(-6.0,-1.6,0);torna([(2.0,0),(2.0,9.6)],mat('#eceff0',.45,.04,parla=.5),c)
     for i in range(7):halka(c+Z*(.4+i*1.5),2.02,.09,mat('#b9c4c8',.4,.03,parla=.6))
     torna([(2.1,9.5)]+[(2.1*cos(i*pi/22),9.6+2.0*sin(i*pi/22)) for i in range(11)]+[(.02,11.6)],mat('#3a94bf',.4,.06,parla=.6),c);kure(c+Z*11.7,.26,mat('#cfd8dc',.4))
@@ -292,13 +296,13 @@ def dokuma():
     for a,k in((-1,'#e4475c'),(1,'#1f9a90')):
         t=c+YAN*a*2.9+Z*2.4;cubuk(c-YAN*a*2.4-Z*1.6,t,.16,mat('#e2b77e',.5,.08));kure(t,.5,mat(k,.4,.05,parla=.6))
     boru([c+Vector((2.0,-1.4,-.8)),c+Vector((3.4,-1.0,-1.9)),Vector((.5,W/2-1,H+1)),Vector((.9,W/2-.6,H-.4)),Vector((.5,W/2-.2,2.6)),Vector((1.4,W/2-.4,.7)),Vector((2.0,W/2+1,.3))],.15,y)
-    kaydir(n0,(L/2,-W/2,0))
+    kaydir(n0,(L/2,-W/2,0));onden(n0,'x');kaydir(n0,P(-1.6,0,0))
     # çamaşır ipi
-    a,e=P(-8.2,1.2,0),P(-3.6,5.8,0);t=mat('#8a5a34',.8,.1)
+    a,e=P(3.4,4.6,0),P(7.6,4.6,0);t=mat('#8a5a34',.8,.1)
     for p in(a,e):cubuk(p,p+Z*3,.17,t)
     boru([a+Z*2.8,(a+e)/2+Z*2.5,e+Z*2.8],.05,mat('#efe6d4'))
-    for i,k in enumerate(['#e4475c','#ffc32e','#1f9a90']):
-        p=a+(e-a)*(.2+i*.3)+Z*1.75;h=Vector((.75,.06,.8));kutu(p-h,p+h,mat(k,.85,.08,kab=.2),.05,Euler((0,0,math.atan2((e-a).y,(e-a).x))));h=Vector((.75,.075,.09));kutu(p-h,p+h,mat('#fff6e6',.85),.02,Euler((0,0,math.atan2((e-a).y,(e-a).x))))
+    for i,k in enumerate(['#e4475c','#ffc32e']):
+        p=a+(e-a)*(.28+i*.44)+Z*1.75;h=Vector((.75,.06,.8));kutu(p-h,p+h,mat(k,.85,.08,kab=.2),.05,Euler((0,0,math.atan2((e-a).y,(e-a).x))));h=Vector((.75,.075,.09));kutu(p-h,p+h,mat('#fff6e6',.85),.02,Euler((0,0,math.atan2((e-a).y,(e-a).x))))
 def kubbe(c,r,k,n=8):
     torna([(r*1.08,0),(r*1.08,.35),(r,.4)]+[(r*cos(i*pi/24),.4+r*1.02*sin(i*pi/24)) for i in range(1,12)]+[(.02,.4+r*1.02)],mat(k,.35,.08,.6,parla=.6),c)
     halka(Vector(c)+Z*.2,r*1.08,.12,mat('#ffe39a',.4,.04))
@@ -317,7 +321,7 @@ def sabun():
     kem(-4.5,1.15,2.7,'y',b,t);kure((-3.95,-.42,2.0),.14,mat('#ffc83d',.25,0,parla=.9))
     for u in(1.6,4.4,7.2):kem(u,.75,2.1,'x',b,g)
     kubbe((-L/2,W/2,H+.35),3.1,'#5fcfb6',12);kubbe((-L+1.6,1.8,H+.35),1.5,'#5fcfb6');kubbe((-1.6,W-1.8,H+.35),1.5,'#5fcfb6');kubbe((-1.5,1.5,H+.35),1.15,'#7addc6',6)
-    kaydir(n0,(L/2,-W/2,0))
+    kaydir(n0,(L/2,-W/2,0));onden(n0,'y')
     for x,y in((-5.0,4.0),(-3.6,5.0),(-6.4,3.0)):
         for i in range(16):
             a=i*2.4;r=.25+.05*i;p=P(x+cos(a)*r*.5,y+sin(a)*r*.5,0);q=P(x+cos(a)*r*1.2,y+sin(a)*r*1.2,random.uniform(1.5,2.2));cubuk(p,q,.05,mat('#6f9a5a'))

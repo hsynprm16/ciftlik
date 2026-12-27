@@ -60,9 +60,9 @@ def kalpcali():
     for i in range(11):t=i*2.4;q=.45*math.sqrt(i+.5);gulcuk(c+YAN*cos(t)*q*.95+Z*(sin(t)*q*.8+.3)+ON*.95,.25,random.choice(['#e4475c','#ff8fa8']))
 @sus('piknik')
 def piknik():
-    n=6;h=2.4
+    n=6;g,h=3.1,4.2
     for i in range(n):
-        for j in range(n):x=-h+i*2*h/n;y=-h+j*2*h/n;kutu((x,y,0),(x+2*h/n,y+2*h/n,.1),mat('#e4475c' if(i+j)%2 else '#fff7f2',.85,.05),.03)
+        for j in range(n):kutuP(P(-g+(i+.5)*g/3,-h+(j+.5)*h/3,.05),(g/6,h/6,.05),mat('#e4475c' if(i+j)%2 else '#fff7f2',.85,.05),.03)
     c=P(-1.0,-.6,0);torna([(.8,.1),(.95,.9),(1.0,1.0)],mat('#b87a45',.85,.15,4,kab=.6),c,24)
     for z in(.3,.55,.8):halka(c+Z*z,.86+z*.12,.07,mat('#d39a5f'))
     halka(c+Z*1.0,.9,.09,mat(AHS),yonM()@Matrix.Rotation(pi/2,3,'X'),n=20,s=pi);kure(c+P(.2,.1,1.0),(.5,.42,.35),mat('#d98f3f',.6,.1));kure(c+P(-.35,.1,1.05),.3,KIR('#d6183a'))
@@ -178,15 +178,15 @@ def yilagac():camsus()
 @diger('yilbasi',110,160,55,142,1.12)
 def yilbasi():camsus()
 def yol(tas):
-    ZEMIN[0]=0;h=3.0
+    ZEMIN[0]=0;g,h=2.44,4.88
     if tas:
-        kutu((-h,-h,-.25),(h,h,-.06),mat('#8d989c',.9),.05)
+        kutuP(P(0,0,-.16),(g,h,.1),mat('#8d989c',.9),.05)
         for i in range(4):
-            for j in range(4):x=-h+i*h/2;y=-h+j*h/2;kutu((x+.06,y+.06,-.2),(x+h/2-.06,y+h/2-.06,random.uniform(.0,.05)),mat(random.choice(['#a3adb1','#929da2','#b2babd']),.85,.1,kab=.25),.12)
+            for j in range(4):t=random.uniform(.08,.11);kutuP(P(-g+(i+.5)*g/2,-h+(j+.5)*h/2,t-.18),(g/4-.05,h/4-.09,t),mat(random.choice(['#a3adb1','#929da2','#b2babd']),.85,.1,kab=.25),.09)
     else:
-        kutu((-h,-h,-.25),(h,h,0),mat('#bf9259',.95,.12,.9,kab=.3),.12)
-        for i in range(12):kure((random.uniform(-2.5,2.5),random.uniform(-2.5,2.5),0),(random.uniform(.15,.35),.2,.05),mat(random.choice(['#a5773f','#d3a970']),.9),alt=2)
-model('dtoprakyol',92,52,46,26)(lambda:yol(0));model('dtasyol',92,52,46,26)(lambda:yol(1))
+        kutuP(P(0,0,-.12),(g,h,.12),mat('#bf9259',.95,.12,.9,kab=.3),.05)
+        for i in range(12):kureP(P(random.uniform(-2,2),random.uniform(-4,4),0),(random.uniform(.15,.35),.2,.05),mat(random.choice(['#a5773f','#d3a970']),.9),alt=2)
+model('dtoprakyol',80,70,40,36)(lambda:yol(0));model('dtasyol',80,70,40,36)(lambda:yol(1))
 @sus('saksi',1)
 def saksi():
     torna([(.95,0),(1.35,1.7),(1.55,1.75),(1.55,2.15),(1.3,2.15),(1.25,1.9)],mat('#c9683f',.75,.1,kab=.15));cali((0,0,2.4),(1.35,1.35,1.0),44)

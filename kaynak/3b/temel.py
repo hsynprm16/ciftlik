@@ -158,15 +158,18 @@ def torna(L,m,c=(0,0,0),n=48,M=None,yivli=0):
     for p in me.polygons:p.use_smooth=True
     o=koy(me,Matrix(),m);e=o.modifiers.new('e','EDGE_SPLIT');e.split_angle=radians(42);return o
 yivliN=[10]
+def onden(n0,yuz,c=(0,0,0)):
+    """n0'dan sonra eklenenleri c'nin çevresinde döndürür: 'y' ya da 'x' duvarı tam karşıdan görünür"""
+    c=Vector(c);kaydir(n0,Matrix.Translation(c)@Matrix.Rotation(pi/4 if yuz=='y' else -pi/4,4,'Z')@Matrix.Translation(-c))
 def kaydir(n0,v):
     """n0'dan sonra eklenen her şeyi taşır"""
     bpy.context.view_layer.update();M=v if isinstance(v,Matrix) else Matrix.Translation(v)
     for o in list(S.objects)[n0:]:o.matrix_world=M@o.matrix_world
 def yer(r=9.0):
-    """binanın altındaki toprak yuvarlak"""
-    e=KAR[1];KAR[1]=0;kure((0,0,-.06),(r+.3,r+.3,.16),mat('#b5874e',.95,.1,.7,kab=.4),alt=4);kure((0,0,-.03),(r,r,.2),mat('#caa068',.95,.12,.7,kab=.4),alt=4)
-    for i in range(18):
-        a=i*2*pi/18+random.uniform(-.1,.1);p=Vector((cos(a)*(r+.1),sin(a)*(r+.1),0))
+    """binanın altındaki kare toprak"""
+    e=KAR[1];KAR[1]=0;kutuP(P(0,0,-.08),(8.3,9.5,.13),mat('#b5874e',.95,.1,.7,kab=.4),.1);kutuP(P(0,0,-.05),(8.05,9.05,.15),mat('#caa068',.95,.12,.7,kab=.4),.1)
+    for i in range(22):
+        t=random.uniform(-1,1);p=[P(t*8.2,-9.4,0),P(8.2,t*9.4,0),P(t*8.2,9.4,0),P(-8.2,t*9.4,0)][i%4]
         for q in range(4):cubuk(p+Vector((random.uniform(-.2,.2),random.uniform(-.2,.2),0)),p+Vector((random.uniform(-.5,.5),random.uniform(-.5,.5),random.uniform(.7,1.2))),.09,mat(random.choice(['#4f9e3a','#6cbb48'])))
     for i in range(16):
         a=random.uniform(0,6.28);q=random.uniform(5,r-.6);tas((cos(a)*q,sin(a)*q,.16),(random.uniform(.12,.25),random.uniform(.12,.2),.1),mat(random.choice(['#d2ab76','#9c7443']),.9))

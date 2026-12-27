@@ -1,12 +1,11 @@
 /* ---------- Kayıt ---------- */
 const KEY='ciftlik1',NP=60,NP1=20;let S,okSave=true,_sv;
 const landC=n=>Math.round((30*(n-5)**1.35)/10)*10,capC=()=>Math.round(100*(Math.max(0,S.cap-80)/30+1)**1.3/10)*10,slotC=b=>[300,600,1000,1600][S.bl[b].s-3]||0,tzC=()=>[250,500,900,1500][S.tz.length-4]||0;
-const pc0=i=>{const b=i>=NP1,j=b?i-NP1:i,x=j%4,y=j/4|0;return b?[FX2+(x-y)*TW,FY2+(x+y+1)*TH]:[FX+(x-y)*TW,FY+(x+y+1)*TH]};
-const FX=721,FY=760,FX2=511,FY2=1310,TW=42,TH=22,W=3200,H=2240;
+const W=3200,H=2240;
 const now=()=>Date.now();
 const fresh=()=>({v:1,u:4,ts:0,name:"Ahsen'in Çiftliği",coin:5000,inci:3,xp:0,lv:1,store:{bugday:3},cap:80,land:6,
- plots:Array.from({length:NP},(_,i)=>i<3?{c:'bugday',s:0,e:1,w:1}:null),an:{},bl:{mutfak:{s:3,q:[]},firin:{s:3,q:[]}},orders:[],tz:[null,null,null,null],te:null,ol:{n:6},ca:'',pet:{},env:{},yer:{},ar:{},kr:KR0(),gar:{},gub:1,mk:{d:'',s:{}},bo:{x:0,a:0},notes:[],dz:1,sd:0,su:SU_K[0],kz:[700,700],gun:{d:'',g:[],b:0},st:{},ac:{},
- decor:[{k:'lale',x:548,y:752,i:'ilk0'},{k:'lale',x:868,y:768,i:'ilk1'},{k:'kalpcali',x:880,y:930,i:'ilk2'},{k:'bank',x:500,y:940,i:'ilk3'}],gd:{},gi:'e0',gp:0,nord:0,gift:{d:'',n:0},hd:[],kim:{1:{},2:{}},hf:null,sev:{},yeni:0,...koyBos(),...ksBos(),set:{snd:1,amb:1,night:1,kar:1,yol:1,el:1,muz:1}});
+ plots:Array.from({length:NP},(_,i)=>i<3?{c:'bugday',s:0,e:1,w:1}:null),an:{},bl:{mutfak:{s:3,q:[]},firin:{s:3,q:[]}},orders:[],tz:[null,null,null,null],te:null,ol:{n:6},ca:'',pet:{},env:{},yer:{},ar:{},kr:KR0(),gar:{},gub:1,mk:{d:'',s:{}},bo:{x:0,a:0},notes:[],dz:1,kg:1,sd:0,su:SU_K[0],kz:[700,700],gun:{d:'',g:[],b:0},st:{},ac:{},
+ decor:[{k:'lale',x:456,y:750,i:'ilk0'},{k:'lale',x:888,y:750,i:'ilk1'},{k:'kalpcali',x:900,y:894,i:'ilk2'},{k:'bank',x:456,y:846,i:'ilk3'}],gd:{},gi:'e0',gp:0,nord:0,gift:{d:'',n:0},hd:[],kim:{1:{},2:{}},hf:null,sev:{},yeni:0,...koyBos(),...ksBos(),set:{snd:1,amb:1,night:1,kar:1,yol:1,el:1,muz:1}});
 const num=(v,d=0,m=1e15)=>Number.isFinite(+v)?Math.min(m,Math.max(0,+v)):d,arr=a=>Array.isArray(a)?a:[],obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};
 /* Kayıt temizliği ve eski sürümden geçiş: hiçbir ürün, hayvan, altın kaybolmaz */
 function clean(o){const f=fresh();if(!o||typeof o!=='object'||o.v!==1)return f;const old=!(o.u>=2),old3=!(o.u>=3);
@@ -37,17 +36,10 @@ function clean(o){const f=fresh();if(!o||typeof o!=='object'||o.v!==1)return f;c
  {const h=o.hf,w=want(h?.w);if(gunNo(h?.d)&&HAFTA[h.h]&&Object.keys(w).length){f.hf={d:h.d,h:h.h,w,p:{1:{},2:{}},o:h.o?1:0};for(const b of[1,2])for(const k in w){const n=num(h.p?.[b]?.[k])|0;if(n)f.hf.p[b][k]=n}}}
  Object.assign(f,koyTemiz(o),ksTemiz(o));
  for(const b in f.bl)kimlikVer(f.bl[b].q,c=>c.r+':'+c.s);kimlikVer(f.decor,d=>d.k+':'+d.x+':'+d.y);
- if(old3)yerles(f);suYer(f);if(f.lv>=YENI_LV)yeniYer(f);if(f.gi==='son'&&!f.gp||!f.gi)f.gi=sonraki(f);return f}
-/* Sonradan eklenen bina ve ağaçların hazır yeri doluysa ya da arazisi kapalıysa en yakın boş yeri seçer. Aynı kayıt her telefonda aynı yeri verir. */
-function yeniYer(f,ilk){let d=0;for(const k of YENI_YER){if(f.yer[k]&&!ilk)continue;const[x0,y0]=f.yer[k]||P0(k),L=nesne(f);if(bos(k,x0,y0,k,f,0,L))continue;let m=1e9,b=null;for(let x=260;x<3040;x+=26)for(let y=460;y<2130;y+=16){const q=Math.hypot(x-x0,y-y0);if(q<m&&bos(k,x,y,k,f,0,L)){m=q;b=[x,y]}}if(b){f.yer[k]=b;d=1}}return d}
-/* kuyu ile depo: hazır yeri doluysa tarlaların önünü kapatmayan en yakın boş kareye, yan yana konur */
-function suYer(f){for(const k of['kuyu','depo']){if(f.yer[k])continue;const L=nesne(f).filter(o=>o.k!==k&&(k==='depo'||o.k!=='depo'));if(bos(k,...P0(k),null,f,0,L))continue;const[x0,y0]=k==='depo'&&f.yer.kuyu?[f.yer.kuyu[0]+84,f.yer.kuyu[1]]:P0(k),oy=iz(k)[2],T=[];for(let i=f.land;i<NP;i++){const[x,y]=pc0(i);T.push({k:'t:'+i,x,y,i:iz('t')})}
- for(const D of[[...L,...T],L]){let m=1e9,b=null;for(let x=FX-10*TW;x<3040;x+=TW)for(let y=FY-14*TH;y<2130;y+=TH){let q=Math.hypot(x-x0,y-y0);if(q>=m||!bos(k,x,y-oy,null,f,0,D))continue;for(const o of D){const d=y-o.y;if(o.k[0]==='t'&&o.k[1]===':'&&d>0&&d<100&&Math.abs(o.x-x)<62)q+=60}if(q<m){m=q;b=[x,y-oy]}}if(b){f.yer[k]=b;break}}}}
+ if(!(o.kg>=1))kareyeTasi(f);suYer(f);if(f.lv>=YENI_LV)yeniYer(f);if(f.gi==='son'&&!f.gp||!f.gi)f.gi=sonraki(f);return f}
 /* eski kayıttaki kimliksiz öğeler her telefonda aynı kimliği alır */
 function kimlikVer(L,ad){const v=new Set();L.forEach((q,n)=>{let i=q.i?String(q.i).slice(0,60):ad(q)+':'+n;while(v.has(i))i+='+';v.add(i);q.i=i})}
 const want=w=>Object.fromEntries(Object.entries(obj(w)).filter(([k])=>IT[k]).map(([k,v])=>[k,Math.max(1,num(v)|0)]));
-/* Yeni binaların altında kalan süsleri en yakın boş yere taşı, yer yoksa depoya koy */
-function yerles(f){const D0=f.decor;f.decor=[];for(const d of D0){let b=null;const L0=nesne(f);if(bos('d',d.x,d.y,null,f,d.k,L0))b=d;else{let m=1e9;for(let x=260;x<1840;x+=22)for(let y=450;y<1550;y+=18){const q=Math.hypot(x-d.x,y-d.y);if(q<m&&q<460&&bos('d',x,y,null,f,d.k,L0)){m=q;b={k:d.k,x,y,i:d.i}}}}if(b)f.decor.push(b);else f.env[d.k]=(f.env[d.k]||0)+1}}
 function sonraki(f){const g=GO.find(g=>!f.gd[g[0]]&&g[5]<=f.lv)||GO.find(g=>!f.gd[g[0]]&&g[5]<=f.lv+1);return g?g[0]:'son'}
 let _yt=0;let bekleT=0;const uretBekle=()=>now()<bekleT; // ortak kayıt gelmeden rastgele sipariş ve iş üretme
 function flush(){diskeYaz();if(typeof ORT!=='undefined')ORT?.degisti()}
@@ -103,10 +95,11 @@ function newBoat(){const A=avs().sort((a,b)=>val(a)-val(b)),K=[];while(K.length<
 function plant(i,k){const c=CR[k];if(S.coin<c.c)return bad('Bu tohum için altının yetmiyor. Buğday bedava!');S.coin-=c.c;const t=now();S.plots[i]={c:k,s:t,e:t+c.t,w:0};snd('ek');ev('ek:'+k);const[x,y]=pc(i);puff(x,y,'#8a5126');dirty();return true}
 function harvest(i){const p=S.plots[i];if(!put(p.c,2))return false;S.plots[i]=null;const[x,y]=pc(i);fly(p.c,2,x,y-16);arc(p.c,x,y-16);snd('pop');ev('hasat');xp(CR[p.c].x);if(S.lv>=4&&Math.random()<.1){S.ol.n++;fly('yem',1,x,y-40)}if(Math.random()<.012){S.inci++;fly('inci',1,x,y-40);toast('Toprağın altından bir inci çıktı!')}parcaBul(.015,x,y);dirty();return true}
 const drops=(x,y)=>{for(let k=0;k<9;k++)PT.push({x:x+rnd(-20,20),y:y-46+rnd(-8,8),vx:0,vy:rnd(60,110),l:.55,m:.55,c:'#5fc4ec',r:2.4})};
-function water(i){const p=S.plots[i],[x,y]=pc(i);kzGit(x+34,y+12);if(p.w)return openS('ekin',i);if(!suHarca(1))return suYok();p.w=1;p.e-=(p.e-now())*(kazanc('cesme')?.35:.25);drops(x,y);snd('su');ev('sula');const n=kapSula(i);toast((n?`${n+1} tarla birden sulandı!`:`Sulandı! ${CR[p.c].n} ${fmt(p.e-now())} sonra hazır.`)+` Depoda ${S.su} su kaldı.`);dirty()}
+const islat=i=>{const p=S.plots[i],[x,y]=pc(i);p.w=1;p.e-=(p.e-now())*(kazanc('cesme')?.35:.25);drops(x,y);ev('sula')};
+function water(i){const p=S.plots[i],[x,y]=pc(i);kzGit(x+34,y+12);if(p.w)return openS('ekin',i);if(!suHarca(1))return suYok();islat(i);snd('su');const n=kapSula(i);toast((n?`${n+1} tarla birden sulandı!`:`Sulandı! ${CR[p.c].n} ${fmt(p.e-now())} sonra hazır.`)+` Depoda ${S.su} su kaldı.`);dirty()}
 /* sulama kabı ve orak: dokunulan tarlanın en yakınındakiler de işlenir */
 const yakinTarla=(i,n,f)=>{if(!n)return[];const[x,y]=pc(i);return S.plots.map((p,j)=>[p,j]).filter(([p,j])=>j<S.land&&j!==i&&p&&f(p)).map(([,j])=>{const[a,b]=pc(j);return[Math.hypot(a-x,(b-y)*2),j]}).sort((a,b)=>a[0]-b[0]).slice(0,n).map(q=>q[1])};
-function kapSula(i){const L=yakinTarla(i,Math.min(S.su,ALN.sulama[aletSev('sulama')]),p=>!p.w&&!ripe(p));suHarca(L.length);for(const j of L){const p=S.plots[j],[x,y]=pc(j);p.w=1;p.e-=(p.e-now())*(kazanc('cesme')?.35:.25);drops(x,y);ev('sula')}if(L.length)snd('coz');return L.length}
+function kapSula(i){const L=yakinTarla(i,Math.min(S.su,ALN.sulama[aletSev('sulama')]),p=>!p.w&&!ripe(p));suHarca(L.length);L.forEach(islat);if(L.length)snd('coz');return L.length}
 function orakBic(i,ok){for(const j of yakinTarla(i,ALN.orak[aletSev('orak')],ripe)){if(!harvest(j))return;ok?.add(j)}}
 const incC=(ms,b)=>Math.max(1,Math.ceil(ms/b));
 function buyLand(){if(S.land>=NP)return;const s=satilik();if(!s)return bad('Çiftlikte boş yer kalmadı. Yeni bir arazi aç ya da eşyaları taşı.');if(!pay(landC(S.land)))return;const i=S.land,[a,b]=pc0(i);if(s[0]!==a||s[1]!==b)S.yer['t:'+i]=s;else delete S.yer['t:'+i];S.land++;degisti();puff(s[0],s[1],'#74b445');snd('ok');ev('tarla');toast('Yeni tarlan hazır!');dirty()}
@@ -139,7 +132,7 @@ const letter=k=>`<div class="mek">${notT(k)}<b>Hüseyin</b></div>`;
 function gift(){if(S.gift.d===today())return openS('mail');const y=new Date();y.setDate(y.getDate()-1);S.gift.n=S.gift.d===`${y.getFullYear()}-${y.getMonth()+1}-${y.getDate()}`?S.gift.n%7+1:1;S.gift.d=today();const k=nextNote();S.notes.push([today(),k]);const c=25+S.gift.n*15+S.lv*5,i=S.gift.n===7?3:S.gift.n>=3?1:0;S.coin+=c;S.inci+=i;snd('lv');flush();modal('mektup','Sana bir not var',letter(k),`<li>${ic('para',50)}<b>${nf(c)} altın</b></li>${i?`<li>${ic('inci',50)}<b>${i} inci</b></li>`:''}`,'Kalbime koydum');dirty()}
 function love(k){const p=RT.pet[k],ad=k==='kedi'?'Pamuk':PET[k].s;for(const d of[[0,-26],[8,-20],[-8,-22]])heart(p.x+d[0],p.y+d[1]);hayvan(k);p.wait=2.5;p.b=.35;ev('sev');if(now()-(S.sev[k]||0)>10*DK){S.sev[k]=now();const c=5+S.lv;S.coin+=c;fly('para',c,p.x,p.y-34);toast(`${ad} çok sevindi ve ${c} altın buldu!`)}else toast({kedi:'Pamuk sevildiğine bayıldı.',kopek:'Karabaş kuyruk sallıyor!',tavsan:'Ponçik zıplıyor!',kuzu:'Pamukçuk sana sokuldu.',tospik:'Tospik ağır ağır gülümsedi.'}[k]);dirty()}
 /* misafirler */
-let GU=[],guT=12;const DURF=[[128,62],[48,74],[-24,56]],dur=i=>{const[x,y]=pos('ev');return[x+DURF[i][0],y+DURF[i][1]]},gyol=()=>{const[x,y]=pos('ev');return[[x+338,1188],[x+338,y+36]]};
+let GU=[],guT=12;const DURF=[[128,62],[48,74],[-24,56]],dur=i=>{const[x,y]=pos('ev');return[x+DURF[i][0],y+DURF[i][1]]},gyol=()=>{const[x,y]=pos('ev');return[[x+371,1188],[x+371,y+59]]};
 function newGuest(){const yer=DURF.map((_,i)=>i).filter(i=>!GU.some(g=>g.i===i));if(!yer.length||S.lv<3)return;const L1=avs().filter(have),A=L1.length&&Math.random()<.75?L1:avs(),k=pick(A);if(!k)return;const m=have(k),n=RC[k]?1:rint(1,Math.max(1,Math.min(4,m||3))),used=GU.map(g=>g.f);let f;do f=Math.random()*8|0;while(used.includes(f));
  GU.push({f,k,n,c:Math.max(3,Math.round(n*val(k)*rnd(1.15,1.7))),i:pick(yer),x:pos('ev')[0]+96,y:1210,yol:gyol(),go:1,fx:1,b:0,sab:150})}
 function sellGuest(g){if(have(g.k)<g.n)return bad(`Ambarda ${g.n} ${kc(IT[g.k][0])} yok.`);take(g.k,g.n);g.c=artis(g.c);earn(g.c);xp(3+Math.round(g.c/25));dostArt(S,g.f,1);ev('misafir');snd('para');fly('para',g.c,g.x,g.y-60);heart(g.x,g.y-60);leave(g);toast(`${FO[g.f][0]}: Eline sağlık!`);dirty()}

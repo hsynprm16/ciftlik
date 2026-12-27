@@ -1,7 +1,7 @@
 # Tarla: toprak, çit, ekinler
 from temel import *
-KON=[(0,-12),(-13,-6),(13,-6),(-26,0),(0,0),(26,0),(-13,6),(13,6),(0,12)]
-IRI=[(0,-9),(-19,0),(19,0),(0,9)]
+KON=[(x,y) for y in(-15,0,15) for x in(-15,0,15)] # kare tarlada üç sıra, üçer kök
+IRI=[(x,y) for y in(-11,11) for x in(-11,11)]
 Y1,Y2,Y3='#4f9e3a','#6cbb48','#3a8434'
 def yes(*k):return mat(random.choice(k or(Y1,Y2,Y3)),.6,.12,.8)
 def yap(p,q,en,m,kal=.05):
@@ -160,7 +160,7 @@ def kusburnu(r):
         else:cic(p,'#ffb3c6',.18)
 EKIN=dict(bugday=bugday,havuc=havuc,domates=domates,misir=misir,cilek=cilek,aycicegi=aycicegi,kabak=kabak,lavanta=lavanta,patates=patates,pancar=pancar,biber=biber,pamuk=pamuk,karpuz=karpuz,gul=gul,sogan=sogan,uzum=uzum,cay=cay,ahududu=ahududu,safran=safran,enginar=enginar,susam=susam,kusburnu=kusburnu)
 def dik(f,r):
-    L=[(-13,-6),(13,6)] if f is karpuz else IRI if f is kabak else KON
+    L=[(-9,-10),(9,10)] if f is karpuz else IRI if f is kabak else KON
     for x,y in L:
         n0=len(S.objects);f(r);bpy.context.view_layer.update();o=1 if r else .8;M=Matrix.Translation(P(x/10,y/5,0))@Matrix.Rotation(random.uniform(-.25,.25) if f is not uzum else 0,4,'Z')@Matrix.Scale(o,4)
         kaydir(n0,M)
@@ -175,21 +175,21 @@ def filizler():
         c=P(x/10,y/5,0);sap(c,c+Z*.7,.06,yes('#6cbb48'));a=random.uniform(-.6,.6)
         for q in(-1,1):v=(YAN*cos(a)+ON*sin(a))*q;yap(c+Z*.62,c+Z*1.0+v*.78,.24,yes('#8bd85c','#6cc04a'),.07)
 def toprak(k1,k2):
-    ZEMIN[0]=0;h=2.83;kutu((-h,-h,-.68),(h,h,-.05),mat(k2,.95,.12,1.2,kab=.4),.1)
-    for i in range(5):y=-h+(i+.5)*2*h/5;kure((0,y,-.1),(h*.985,.46,.32),mat(k1,.95,.14,1.4,kab=.6),alt=4)
-    for i in range(16):kure((random.uniform(-2.5,2.5),random.uniform(-2.5,2.5),.08),random.uniform(.07,.14),mat(random.choice([k1,k2,'#c9a27a']),.9,.1),alt=1)
-model('soildry',92,60,46,26)(lambda:toprak('#a5662f','#7d481f'));model('soilwet',92,60,46,26)(lambda:toprak('#70401f','#542d14'))
-@model('soilsale',92,72,46,38)
+    ZEMIN[0]=0;g,h=2.27,4.3;kutuP(P(0,0,-.2),(g,h,.17),mat(k2,.95,.12,1.2,kab=.4),.1)
+    for i in range(5):kutuP(P(0,-h+(i+.5)*2*h/5,-.12),(g*.95,.72,.24),mat(k1,.95,.14,1.4,kab=.6),.2)
+    for i in range(16):kure(P(random.uniform(-2.1,2.1),random.uniform(-4.2,4.2),.08),random.uniform(.07,.14),mat(random.choice([k1,k2,'#c9a27a']),.9,.1),alt=1)
+model('soildry',80,80,40,36)(lambda:toprak('#a5662f','#7d481f'));model('soilwet',80,80,40,36)(lambda:toprak('#70401f','#542d14'))
+@model('soilsale',80,90,40,48)
 def satilik():
-    ZEMIN[0]=0;h=2.83;kutu((-h,-h,-.3),(h,h,0),mat('#6fae42',.95,.12,1.2,kab=.3),.12)
-    for i in range(12):c=Vector((random.uniform(-2.4,2.4),random.uniform(-2.4,2.4),0));[sap(c,c+don(.25,random.uniform(.4,.75)),.05,yes()) for _ in range(4)]
+    ZEMIN[0]=0;kutuP(P(0,0,-.15),(2.27,4.3,.15),mat('#6fae42',.95,.12,1.2,kab=.3),.12)
+    for i in range(12):c=P(random.uniform(-2.1,2.1),random.uniform(-4.2,4.2),0);[sap(c,c+don(.25,random.uniform(.4,.75)),.05,yes()) for _ in range(4)]
     sap((0,0,0),(0,0,2.2),.17,mat('#8a5a34',.8,.1));kutuP((0,0,2.75),(1.85,.16,.72),mat('#d0935a',.65,.12,kab=.2),.12);b=mat('#fff9ee',.5);kutuP(P(0,.2,2.75),(.62,.06,.14),b,.05);kutuP(P(0,.2,2.75),(.14,.06,.5),b,.05)
 def cit(on,k):
-    m=[mat(c,.7,.1,1.2,kab=.15) for c in(['#b97f45','#a96f38','#c98f55'] if k=='ahsap' else['#e6dfd0','#dad2c1','#ece5d8'])];y=-10 if not on else 10
-    for q in(-1,1):
-        a,b=P(q*10,0,0),P(0,y,0)
-        for i in range(6 if q<0 else 5):
-            p=a+(b-a)*i/5;silindir(p,p+Z*2.35,.27,random.choice(m),.25);kure(p+Z*2.35,(.27,.27,.16),m[0])
+    """ağılın çiti: on=0 arka ve yanlar, on=1 ön sıra"""
+    m=[mat(c,.7,.1,1.2,kab=.15) for c in(['#b97f45','#a96f38','#c98f55'] if k=='ahsap' else['#e6dfd0','#dad2c1','#ece5d8'])];g,h=6.95,9.3
+    for a,b,n in([(P(-g,h,0),P(g,h,0),7)] if on else[(P(-g,-h,0),P(g,-h,0),7),(P(-g,-h,0),P(-g,h,0),5),(P(g,-h,0),P(g,h,0),5)]):
+        for i in range(n+1):
+            p=a+(b-a)*i/n;silindir(p,p+Z*2.35,.27,random.choice(m),.25);kure(p+Z*2.35,(.27,.27,.16),m[0])
         for z in(.85,1.65):silindir(a+Z*z,b+Z*z,.15,random.choice(m))
 for _k in('ahsap','beyaz'):
-    model('fb'+_k,216,100,106,76,kar=1)(lambda k=_k:cit(0,k));model('ff'+_k,216,100,106,46,kar=1)(lambda k=_k:cit(1,k))
+    model('fb'+_k,160,130,80,80,kar=1)(lambda k=_k:cit(0,k));model('ff'+_k,160,100,80,20,kar=1)(lambda k=_k:cit(1,k))

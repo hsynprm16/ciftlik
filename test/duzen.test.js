@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),yukle=require('./yukle');
-const O=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy','kasaba','mantik','dunya','duzen'],['fresh','clean','nesne','bos','tertiple','kafes','yakinKare','yerHali','GR','BI','AR','DE','CR','RC','FISH','birlestir','pc0','izgara','YENI_LV']);
+const O=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy','kasaba','mantik','dunya','su','duzen'],['fresh','clean','nesne','bos','tertiple','kafes','yakinKare','yerHali','GR','BI','AR','DE','CR','RC','FISH','birlestir','pc0','izgara','YENI_LV']);
 const kop=o=>JSON.parse(JSON.stringify(o));
 let s=5;const r=()=>(s=s*16807%2147483647)/2147483647;
 function ciftlik(lv,land,ar,karisik,sus){const f=kop(O.fresh());Object.assign(f,{lv,land,dz:0});for(const k of ar)f.ar[k]=1;for(const g in O.GR)if(O.GR[g].lv<=lv)f.an[g]=[{e:0},{e:0},{e:0}];for(const b in O.BI)if(O.BI[b].lv<=lv)f.bl[b]??={s:3,q:[]};

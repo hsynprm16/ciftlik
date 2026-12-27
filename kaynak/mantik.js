@@ -4,7 +4,7 @@ const landC=n=>Math.round((30*(n-5)**1.35)/10)*10,capC=()=>Math.round(100*(Math.
 const W=3200,H=2240;
 const now=()=>Date.now();
 const fresh=()=>({v:1,u:4,ts:0,name:"Ahsen'in Çiftliği",coin:5000,inci:3,xp:0,lv:1,store:{bugday:3},cap:80,land:6,
- plots:Array.from({length:NP},(_,i)=>i<3?{c:'bugday',s:0,e:1,w:1}:null),an:{},bl:{mutfak:{s:3,q:[]},firin:{s:3,q:[]}},orders:[],tz:[null,null,null,null],te:null,ol:{n:6},ca:'',pet:{},env:{},yer:{},ar:{},kr:KR0(),gar:{},gub:1,mk:{d:'',s:{}},bo:{x:0,a:0},notes:[],dz:1,kg:1,sd:0,su:SU_K[0],kz:[700,700],gun:{d:'',g:[],b:0},st:{},ac:{},
+ plots:Array.from({length:NP},(_,i)=>i<3?{c:'bugday',s:0,e:1,w:1}:null),an:{},bl:{mutfak:{s:3,q:[]},firin:{s:3,q:[]}},orders:[],tz:[null,null,null,null],te:null,ol:{n:6},ca:'',pet:{},env:{},yer:{},ar:{},kr:KR0(),gar:{},gub:1,mk:{d:'',s:{}},bo:{x:0,a:0},notes:[],dz:1,kg:1,so:1,sd:0,su:SU_K[0],kz:[700,700],gun:{d:'',g:[],b:0},st:{},ac:{},
  decor:[{k:'lale',x:456,y:750,i:'ilk0'},{k:'lale',x:888,y:750,i:'ilk1'},{k:'kalpcali',x:900,y:894,i:'ilk2'},{k:'bank',x:456,y:846,i:'ilk3'}],gd:{},gi:'e0',gp:0,nord:0,gift:{d:'',n:0},hd:[],kim:{1:{},2:{}},hf:null,sev:{},yeni:0,...koyBos(),...ksBos(),set:{snd:1,amb:1,night:1,kar:1,yol:1,el:1,muz:1}});
 const num=(v,d=0,m=1e15)=>Number.isFinite(+v)?Math.min(m,Math.max(0,+v)):d,arr=a=>Array.isArray(a)?a:[],obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};
 /* Kayıt temizliği ve eski sürümden geçiş: hiçbir ürün, hayvan, altın kaybolmaz */
@@ -36,7 +36,7 @@ function clean(o){const f=fresh();if(!o||typeof o!=='object'||o.v!==1)return f;c
  {const h=o.hf,w=want(h?.w);if(gunNo(h?.d)&&HAFTA[h.h]&&Object.keys(w).length){f.hf={d:h.d,h:h.h,w,p:{1:{},2:{}},o:h.o?1:0};for(const b of[1,2])for(const k in w){const n=num(h.p?.[b]?.[k])|0;if(n)f.hf.p[b][k]=n}}}
  Object.assign(f,koyTemiz(o),ksTemiz(o));
  for(const b in f.bl)kimlikVer(f.bl[b].q,c=>c.r+':'+c.s);kimlikVer(f.decor,d=>d.k+':'+d.x+':'+d.y);
- if(!(o.kg>=1))kareyeTasi(f);suYer(f);if(f.lv>=YENI_LV)yeniYer(f);if(f.gi==='son'&&!f.gp||!f.gi)f.gi=sonraki(f);return f}
+ f.so=o.so?1:0;eskiHatira(f);if(!(o.kg>=1))kareyeTasi(f);suYer(f);if(f.lv>=YENI_LV)yeniYer(f);if(f.gi==='son'&&!f.gp||!f.gi)f.gi=sonraki(f);return f}
 /* eski kayıttaki kimliksiz öğeler her telefonda aynı kimliği alır */
 function kimlikVer(L,ad){const v=new Set();L.forEach((q,n)=>{let i=q.i?String(q.i).slice(0,60):ad(q)+':'+n;while(v.has(i))i+='+';v.add(i);q.i=i})}
 const want=w=>Object.fromEntries(Object.entries(obj(w)).filter(([k])=>IT[k]).map(([k,v])=>[k,Math.max(1,num(v)|0)]));
@@ -78,7 +78,9 @@ const goal=()=>GO.find(g=>g[0]===S.gi)||['son','10 sipariş teslim et','siparis'
 function ev(k,n=1){const b=k.split(':')[0];if(AC.some(a=>a[0]===b)&&b!=='tezgah'&&b!=='kazan')say(b,n);if(KIMS.includes(b)){const m=S.kim[typeof BEN==='undefined'?1:BEN];m[b]=(m[b]||0)+n}for(const q of S.gun.g)if(q.k===b)q.p=Math.min(q.n,q.p+n);const g=goal();if(g[2]===k||g[2]===b)S.gp=Math.min(g[3],S.gp+n)}
 /* satın alma görevleri: zaten sahipse tamam say */
 function gsync(){const g=goal(),[a,k]=g[2].split(':');if(a==='al'&&(S.an[k]?.length||S.pet[k])||a==='arsa'&&Object.keys(S.ar).length||a==='giysi'&&Object.keys(S.gar).length||a==='kur'&&S.bl[k]||a==='insa'&&S.ks.b[k]||a==='cark'&&S.ca===today())S.gp=g[3]}
-const ups=[];function xp(n){if(S.bo.x>now())n=Math.round(n*1.5);if(kazanc('okul'))n=Math.floor(n*1.05+Math.random());S.xp+=n;while(S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;if(S.lv>=YENI_LV&&yeniYer(S,S.lv===YENI_LV))degisti();const c=seviyeAltin(S.lv),i=S.lv%5?1:3;S.coin+=c;S.inci+=i;ups.push([S.lv,c,i])}if(ups.length)setTimeout(levelUp,350)}
+/* seviye ödülü: altın, inci, hediye ve dolu bir su deposu */
+function seviyeVer(l){const h=seviyeHediye(l);S.coin+=seviyeAltin(l);S.inci+=seviyeInci(l);S.gub+=h.gub;S.ol.n+=h.yem;if(h.sus)S.env[h.sus]=(S.env[h.sus]||0)+1;if(h.mola)for(const k of['x','a'])S.bo[k]=Math.max(now(),S.bo[k])+h.mola*DK;S.su=suCap();ups.push(l)}
+const ups=[];function xp(n){if(S.bo.x>now())n=Math.round(n*1.5);if(kazanc('okul'))n=Math.floor(n*1.05+Math.random());S.xp+=n;while(S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;if(S.lv>=YENI_LV&&yeniYer(S,S.lv===YENI_LV))degisti();seviyeVer(S.lv)}if(ups.length)setTimeout(levelUp,350)}
 const ripe=p=>p&&now()>=p.e;
 function avail(k){if(k==='yem')return false;if(CR[k])return S.lv>=CR[k].lv;const r=RC[k];if(r)return S.lv>=r.lv&&dostTarif(k)&&!!S.bl[r.b]&&Object.keys(r.in).every(avail);if(FISH[k])return S.lv>=FISH[k]&&(S.st.balik||0)>0;return Object.keys(GR).some(g=>GR[g].out===k&&S.an[g]?.length)}
 const avs=()=>Object.keys(IT).filter(avail);
@@ -129,7 +131,7 @@ const today=()=>{const d=new Date();return`${d.getFullYear()}-${d.getMonth()+1}-
 const notT=k=>typeof k==='number'?NOT[k]:Object.hasOwn(OZEL,k)?OZEL[k]:'';
 function nextNote(){const d=new Date(),k=`${d.getMonth()+1}-${d.getDate()}`;if(OZEL[k])return k;return S.notes.filter(q=>typeof q[1]==='number').length%NOT.length}
 const letter=k=>`<div class="mek">${notT(k)}<b>Hüseyin</b></div>`;
-function gift(){if(S.gift.d===today())return openS('mail');const y=new Date();y.setDate(y.getDate()-1);S.gift.n=S.gift.d===`${y.getFullYear()}-${y.getMonth()+1}-${y.getDate()}`?S.gift.n%7+1:1;S.gift.d=today();const k=nextNote();S.notes.push([today(),k]);const c=25+S.gift.n*15+S.lv*5,i=S.gift.n===7?3:S.gift.n>=3?1:0;S.coin+=c;S.inci+=i;snd('lv');flush();modal('mektup','Sana bir not var',letter(k),`<li>${ic('para',50)}<b>${nf(c)} altın</b></li>${i?`<li>${ic('inci',50)}<b>${i} inci</b></li>`:''}`,'Kalbime koydum');dirty()}
+function gift(){if(S.gift.d===today())return openS('mail');const y=new Date();y.setDate(y.getDate()-1);S.gift.n=S.gift.d===`${y.getFullYear()}-${y.getMonth()+1}-${y.getDate()}`?S.gift.n%7+1:1;S.gift.d=today();const k=nextNote();S.notes.push([today(),k]);const c=25+S.gift.n*15+S.lv*5+S.lv*S.lv,i=S.gift.n===7?3:S.gift.n>=3?1:0;S.coin+=c;S.inci+=i;snd('lv');flush();modal('mektup','Sana bir not var',letter(k),`<li>${ic('para',50)}<b>${nf(c)} altın</b></li>${i?`<li>${ic('inci',50)}<b>${i} inci</b></li>`:''}`,'Kalbime koydum');dirty()}
 function love(k){const p=RT.pet[k],ad=k==='kedi'?'Pamuk':PET[k].s;for(const d of[[0,-26],[8,-20],[-8,-22]])heart(p.x+d[0],p.y+d[1]);hayvan(k);p.wait=2.5;p.b=.35;ev('sev');if(now()-(S.sev[k]||0)>10*DK){S.sev[k]=now();const c=5+S.lv;S.coin+=c;fly('para',c,p.x,p.y-34);toast(`${ad} çok sevindi ve ${c} altın buldu!`)}else toast({kedi:'Pamuk sevildiğine bayıldı.',kopek:'Karabaş kuyruk sallıyor!',tavsan:'Ponçik zıplıyor!',kuzu:'Pamukçuk sana sokuldu.',tospik:'Tospik ağır ağır gülümsedi.'}[k]);dirty()}
 /* misafirler */
 let GU=[],guT=12;const DURF=[[128,62],[48,74],[-24,56]],dur=i=>{const[x,y]=pos('ev');return[x+DURF[i][0],y+DURF[i][1]]},gyol=()=>{const[x,y]=pos('ev');return[[x+371,1188],[x+371,y+59]]};
@@ -157,7 +159,7 @@ const GUNP={ek:['tarlaya tohum ek','tarla',1,l=>8+(l>>1)],hasat:['tarla hasat et
 /* iki telefonun günü gece yarısı ya da saat farkıyla ayrılırsa günün işleri gidip gelmesin */
 const gunNo=d=>{const[y,a,g]=String(d).split('-').map(Number);return g?Date.UTC(y,a-1,g)/864e5:0};
 function gunluk(){const fark=gunNo(today())-gunNo(S.gun.d);if(fark===0||fark===-1||uretBekle())return;const K=Object.keys(GUNP).filter(k=>S.lv>=GUNP[k][2]).sort(()=>Math.random()-.5).slice(0,3);S.gun={d:today(),g:K.map(k=>({k,n:GUNP[k][3](S.lv),p:0,o:0})),b:0};save()}
-const gunO=()=>80+S.lv*30;
+const gunO=()=>80+S.lv*30+S.lv*S.lv*3;
 function gunAl(i){const q=S.gun.g[i];if(!q||q.o||q.p<q.n)return;q.o=1;S.coin+=gunO();xp(8+S.lv);snd('para');toast(`${nf(gunO())} altın kazandın!`);dirty()}
 function gunBonus(){if(S.gun.b||S.gun.g.length<3||S.gun.g.some(q=>!q.o))return;S.gun.b=1;S.inci+=3;S.gub+=2;snd('lv');modal('hazine','Bugünün işleri bitti!','Harikasın, dinlenmeyi hak ettin.',`<li>${ic('inci',56)}3 inci</li><li>${ic('gubre',56)}2 gübre</li>`);dirty()}
 /* ---------- Haftalık ortak hedef ---------- */
@@ -170,4 +172,4 @@ function haftaUret(d,lv,urunler){const no=Math.round((gunNo(d)-4)/7);let s=no*79
  return{d,h:(no%HAFTA.length+HAFTA.length)%HAFTA.length,w,p:{1:{},2:{}},o:0}}
 let hz=null,hzT=45;
 function hazineKoy(){hzT=60;if(duz||placing||sheet||acik())return;const L=nesne();for(let i=0;i<40;i++){const x=Math.round(cx+rnd(-150,150)),y=Math.round(cy+rnd(-120,180));if([[0,0],[-46,0],[46,0],[0,-30],[0,30]].every(([a,b])=>bos('d',x+a,y+b,null,S,'bank',L))&&!petAt(x,y)&&Math.hypot(x-kz.x,y-kz.y)>50){hz={x,y};puff(x,y-10,'#ffd65e');return}}hzT=12}
-function hazineAc(){const{x,y}=hz;hz=null;hzT=rnd(420,840);const l=S.lv,q=Math.random();let i,n,t;if(q<.5){n=40+l*18+rint(0,40);S.coin+=n;i='para';t=`${nf(n)} altın`}else if(q<.68){n=q<.62?1:2;S.inci+=n;i='inci';t=`${n} inci`}else if(q<.8){n=2;S.gub+=2;i='gubre';t='2 gübre'}else if(q<.9&&l>=4){n=4;S.ol.n+=4;i='yem';t='4 olta yemi'}else{const K=avs().filter(k=>val(k)<200),k=pick(K);n=Math.min(3,Math.max(1,S.cap-total()));S.store[k]=have(k)+n;i=k;t=`${n} ${kc(IT[k][0])}`}for(let j=0;j<4;j++)puff(x,y-16,['#ffd65e','#fff','#ff9fb6','#8fdcec'][j]);fly(i,n,x,y-40);snd('ok');toast(`Sürpriz sandıktan ${t} çıktı!`);dirty()}
+function hazineAc(){const{x,y}=hz;hz=null;hzT=rnd(420,840);const l=S.lv,q=Math.random();let i,n,t;if(q<.5){n=Math.round(40+l*18+l*l*1.5)+rint(0,40);S.coin+=n;i='para';t=`${nf(n)} altın`}else if(q<.68){n=q<.62?1:2;S.inci+=n;i='inci';t=`${n} inci`}else if(q<.8){n=2;S.gub+=2;i='gubre';t='2 gübre'}else if(q<.9&&l>=4){n=4;S.ol.n+=4;i='yem';t='4 olta yemi'}else{const K=avs().filter(k=>val(k)<200),k=pick(K);n=Math.min(3,Math.max(1,S.cap-total()));S.store[k]=have(k)+n;i=k;t=`${n} ${kc(IT[k][0])}`}for(let j=0;j<4;j++)puff(x,y-16,['#ffd65e','#fff','#ff9fb6','#8fdcec'][j]);fly(i,n,x,y-40);snd('ok');toast(`Sürpriz sandıktan ${t} çıktı!`);dirty()}

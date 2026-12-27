@@ -10,11 +10,17 @@ class Sahne:
 S=Sahne();_m={};_ms={}
 def srgb(h):
     h=h.lstrip('#');h=h if len(h)==6 else ''.join(x*2 for x in h);c=[int(h[i:i+2],16)/255 for i in(0,2,4)];return[(x/12.92 if x<=.04045 else((x+.055)/1.055)**2.4) for x in c]+[1]
+def canli(h,k=1.16):
+    """rengi canlandırır: doygunluk artar, griler ve ten renkleri neredeyse aynı kalır"""
+    import colorsys
+    h=h.lstrip('#');h=h if len(h)==6 else ''.join(x*2 for x in h);H,L_,D_=colorsys.rgb_to_hls(*[int(h[i:i+2],16)/255 for i in(0,2,4)]);D_=min(1,D_*(1+(k-1)*min(1,D_*2.2)))
+    return'#%02x%02x%02x'%tuple(round(x*255) for x in colorsys.hls_to_rgb(H,L_,D_))
 def mat(h,puruz=.62,oyna=.10,olcek=1.2,isik=0,kab=.0,parla=.25):
     k=(h,puruz,oyna,olcek,isik,kab,parla,KAR[0] and KAR[1])
     if k in _m:return _m[k]
-    m=bpy.data.materials.new(h);m.use_nodes=True;n=m.node_tree.nodes;l=m.node_tree.links;b=n['Principled BSDF'];c=srgb(h)
+    m=bpy.data.materials.new(h);m.use_nodes=True;n=m.node_tree.nodes;l=m.node_tree.links;b=n['Principled BSDF'];c=srgb(canli(h))
     b.inputs['Roughness'].default_value=puruz;b.inputs['Specular IOR Level'].default_value=parla
+    if .2<puruz<.8 and not isik and not kab:b.inputs['Coat Weight'].default_value=.18;b.inputs['Coat Roughness'].default_value=.28 # ince cila: oyuncak gibi ışıldar
     if oyna:
         t=n.new('ShaderNodeTexCoord');z=n.new('ShaderNodeTexNoise');z.inputs['Scale'].default_value=olcek;z.inputs['Detail'].default_value=4;oi=n.new('ShaderNodeObjectInfo')
         ge=n.new('ShaderNodeNewGeometry');l.new(ge.outputs['Position'],z.inputs['Vector'])
@@ -211,11 +217,13 @@ def kur(ad0,CIK,ORN):
         except Exception as e:print('cihaz',t,e)
     S.view_settings.view_transform='Standard';S.view_settings.look='None';S.view_settings.exposure=0;S.render.film_transparent=True
     S.render.resolution_x=w*KAT;S.render.resolution_y=h*KAT;S.render.image_settings.file_format='PNG';S.render.image_settings.color_mode='RGBA'
-    W=bpy.data.worlds.new('w');S.world=W;W.use_nodes=True;bg=W.node_tree.nodes['Background'];bg.inputs[0].default_value=(.72,.84,1,1);bg.inputs[1].default_value=.72
-    g=bpy.data.lights.new('g','SUN');g.energy=3.3;g.angle=radians(9);g.color=(1,.93,.80);o=bpy.data.objects.new('g',g);S.collection.objects.link(o);d=Vector((-.5,-1.15,2.5));o.rotation_euler=d.to_track_quat('Z','Y').to_euler()
+    W=bpy.data.worlds.new('w');S.world=W;W.use_nodes=True;bg=W.node_tree.nodes['Background'];bg.inputs[0].default_value=(.62,.80,1,1);bg.inputs[1].default_value=.62
+    g=bpy.data.lights.new('g','SUN');g.energy=3.6;g.angle=radians(6);g.color=(1,.90,.72);o=bpy.data.objects.new('g',g);S.collection.objects.link(o);d=Vector((-.5,-1.15,2.5));o.rotation_euler=d.to_track_quat('Z','Y').to_euler()
+    # arkadan vuran ikinci ışık kenarları parlatır, gölge düşürmez
+    g=bpy.data.lights.new('g2','SUN');g.energy=.8;g.specular_factor=.15;g.angle=radians(25);g.color=(.80,.90,1);g.use_shadow=False;o=bpy.data.objects.new('g2',g);S.collection.objects.link(o);o.rotation_euler=Vector((-1.6,.9,1.5)).to_track_quat('Z','Y').to_euler()
     k=bpy.data.cameras.new('k');k.type='ORTHO';k.ortho_scale=max(w,h)/10/ol;k.clip_end=500;o=bpy.data.objects.new('k',k);S.collection.objects.link(o);e=Euler((radians(60),0,radians(45)));o.rotation_euler=e;M=e.to_matrix();o.location=M@Vector(((w/2-ox)/10/ol,(oy-h/2)/10/ol,100));S.camera=o
     S.render.filepath=f'{CIK}/{ad0}.png';bpy.ops.render.render(write_still=True);golge(S.render.filepath)
 def golge(p):
     # yalnız gölge olan pikseller: silik kenarı at, koyuluğu azalt
     import numpy as np
-    i=bpy.data.images.load(p);i.alpha_mode='STRAIGHT';a=np.empty(len(i.pixels),dtype=np.float32);i.pixels.foreach_get(a);a=a.reshape(-1,4);g=(a[:,:3].max(1)<.12)&(a[:,3]<.93);a[g,3]=np.clip((a[g,3]-.07)/.93,0,1)*.62;a[g,:3]=(.10,.19,.06);i.pixels.foreach_set(a.ravel());i.filepath_raw=p;i.file_format='PNG';i.save()
+    i=bpy.data.images.load(p);i.alpha_mode='STRAIGHT';a=np.empty(len(i.pixels),dtype=np.float32);i.pixels.foreach_get(a);a=a.reshape(-1,4);g=(a[:,:3].max(1)<.12)&(a[:,3]<.93);a[g,3]=np.clip((a[g,3]-.07)/.93,0,1)*.62;a[g,:3]=(.07,.16,.12);i.pixels.foreach_set(a.ravel());i.filepath_raw=p;i.file_format='PNG';i.save()

@@ -10,7 +10,7 @@ for(const[g,x,y]of[['elma',288,940],['seftali',288,1012],['kiraz',288,1084],['na
 const pc0=i=>i<NP1?[648+i%4*TK,736+(i/4|0)*TK]:[288+(i-NP1)%10*TK,1360+((i-NP1)/10|0)*TK];
 /* ayak izi: yarı en, yarı boy, çapaya göre ortası */
 const OLC={ev:[6,3,-13,-41],ambar:[6,3,2,-38],posta:[1,1,0,-2],pano:[3,1,0,-4],tezgah:[4,2,0,-6],cark:[2,1,0,-4],tabela:[4,1,0,-2],kuyu:[3,2,0,-4],depo:[3,2,0,-4],b:[7,4,0,-27],p:[6,4,0,0],u:[2,1,0,-2],t:[2,2,0,0]};
-const DW={cit:20,piknik:30,kameriye:38,cesme:31,kuyu:21,gulkemer:25,salincak:28,hamak:34,bank:24,lale:20,ortanca:19,balya:27,araba:38,traktor:38,balon:18},duzY=k=>k==='toprakyol'||k==='tasyol';
+const DW={cit:20,piknik:30,kameriye:38,cesme:31,kuyu:21,gulkemer:25,salincak:28,hamak:34,bank:24,lale:20,ortanca:19,balya:27,araba:38,traktor:38,balon:18,s_horoz:24,s_taht:24,s_kugu:44,s_agacev:32,s_donme:38,s_gokkusagi:54,s_inek:30,s_saat:25},duzY=k=>k==='toprakyol'||k==='tasyol';
 const iz=(k,dk)=>{let o;if(k==='d'){const n=duzY(dk)?2:Math.max(1,Math.ceil(2*(DW[dk]||16)/KR-.35));o=[n,duzY(dk)?2:Math.ceil(n/2),0,duzY(dk)?0:-2]}else o=OLC[k]||OLC[k[0]];return[o[0]*KR/2,o[1]*KR/2,o[2],o[3]]};
 const _p0={};function P0(k){if(_p0[k])return _p0[k];const t=k.startsWith('t:')?+k.slice(2):-1,m=t>=0&&t<NP?pc0(t):YER0[k];if(!m)return null;const[,,ox,oy]=iz(k);return _p0[k]=[m[0]-ox,m[1]-oy]}
 let tut=null,duz=false;const pos=(k,s=S)=>tut&&tut.k===k&&s===S?[tut.x,tut.y]:s.yer[k]||P0(k),pc=i=>pos('t:'+i);

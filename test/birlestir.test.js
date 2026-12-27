@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),yukle=require('./yukle');
-const O=yukle(['art','art2','art3','data','notlar','birlestir','koy','kasaba','mantik','yer','dunya'],['birlestir','ortakParca','toplamPuan','need','fresh','clean','PET','BI','GR','landC']);
+const O=yukle(['art','art2','art3','data','notlar','birlestir','koy','kasaba','mantik','yer','dunya'],['birlestir','ortakParca','toplamPuan','need','fresh','clean','sevOdul','seviyeAltin','PET','BI','GR','landC']);
 const kop=o=>JSON.parse(JSON.stringify(o)),T0=1e12;
 const uc=(d={})=>{const t=Object.assign(kop(O.fresh()),{coin:1000,inci:5,yeni:0},d);return[kop(t),kop(t),kop(t)]};
 const bir=(t,y,u)=>kop(O.birlestir(t,y,u,T0));
@@ -10,8 +10,17 @@ test('bakiye sıfırın altına inmez',()=>{const[t,y,u]=uc({coin:100});y.coin=0
 test('ambar farkları toplanır, biten ürün silinir',()=>{const[t,y,u]=uc({store:{bugday:3,havuc:2}});y.store.bugday=5;delete y.store.havuc;u.store.bugday=4;assert.deepEqual(bir(t,y,u).store,{bugday:6})});
 test('farklı tarlalar korunur',()=>{const[t,y,u]=uc();y.plots[3]=ek('bugday');u.plots[4]=ek('havuc');const m=bir(t,y,u);assert.equal(m.plots[3].c,'bugday');assert.equal(m.plots[4].c,'havuc')});
 test('aynı tarlada ilk ulaşan geçerli',()=>{const[t,y,u]=uc();y.plots[3]=ek('bugday');u.plots[3]=ek('havuc');assert.equal(bir(t,y,u).plots[3].c,'havuc')});
-test('seviye ödülü bir kez',()=>{const[t,y,u]=uc({lv:1,xp:0}),n=O.need(1);for(const s of[y,u]){s.lv=2;s.xp=0;s.coin+=40;s.inci+=1}const m=bir(t,y,u);assert.equal(m.lv,2);assert.equal(m.xp,n);assert.equal(m.coin,1040);assert.equal(m.inci,6)});
-test('yalnız birleşince atlanan seviyenin ödülü verilir',()=>{const n=O.need(1),[t,y,u]=uc({lv:1,xp:0});y.xp=n-1;u.xp=n-1;const m=bir(t,y,u);assert.equal(m.lv,2);assert.equal(m.xp,n-2);assert.equal(m.coin,1040);assert.equal(m.inci,6)});
+test('seviye ödülü bir kez',()=>{const[t,y,u]=uc({lv:1,xp:0}),n=O.need(1);for(const s of[y,u]){s.lv=2;s.xp=0;const o=O.sevOdul(1,2);s.coin+=o.altin;s.inci+=o.inci;s.gub+=o.gub}const m=bir(t,y,u);assert.equal(m.lv,2);assert.equal(m.xp,n);assert.equal(m.coin,1000+O.seviyeAltin(2));assert.equal(m.inci,7);assert.equal(m.gub,t.gub+2)});
+test('yalnız birleşince atlanan seviyenin ödülü verilir',()=>{const n=O.need(1),[t,y,u]=uc({lv:1,xp:0});y.xp=n-1;u.xp=n-1;const m=bir(t,y,u);assert.equal(m.lv,2);assert.equal(m.xp,n-2);assert.equal(m.coin,1000+O.seviyeAltin(2));assert.equal(m.inci,7)});
+/* xp() içindeki gibi: seviyeyi atlar, ödülü alır */
+const atla=(s,l)=>{const o=O.sevOdul(s.lv,l);s.lv=l;s.xp=0;s.coin+=o.altin;s.inci+=o.inci;s.gub+=o.gub;s.ol.n+=o.yem;for(const k in o.sus)s.env[k]=(s.env[k]||0)+o.sus[k]};
+test('ikisi de 5. seviyeye geçerse hatıra bir tane kalır',()=>{const[t,y,u]=uc({lv:4});atla(y,5);atla(u,5);const m=bir(t,y,u);assert.equal(m.env.s_horoz,1);assert.equal(m.so,1);assert.equal(m.coin,1000+O.seviyeAltin(5));assert.equal(m.inci,10)});
+test('biri hatırayı koyduysa öbürünün ikinci hatırası silinir',()=>{const[t,y,u]=uc({lv:4});atla(y,5);atla(u,5);delete y.env.s_horoz;y.decor.push({k:'s_horoz',x:700,y:900,i:'a1'});const m=bir(t,y,u);assert.equal(m.decor.filter(d=>d.k==='s_horoz').length+(m.env.s_horoz||0),1);
+ delete u.env.s_horoz;u.decor.push({k:'s_horoz',x:900,y:900,i:'b1'});const n=bir(t,y,u);assert.equal(n.decor.filter(d=>d.k==='s_horoz').length+(n.env.s_horoz||0),1)});
+test('hatıra seviyesi yalnız birleşince atlanırsa da gelir',()=>{const n=O.need(4),[t,y,u]=uc({lv:4,xp:0});y.xp=n-1;u.xp=n-1;const m=bir(t,y,u);assert.equal(m.lv,5);assert.equal(m.env.s_horoz,1)});
+test('eski kayda geçtiği seviyelerin hatıraları bir kez verilir',()=>{const f=kop(O.fresh());f.lv=26;delete f.so;const c=kop(O.clean(kop(f)));for(const k of['s_horoz','s_taht','s_kugu','s_agacev','s_donme'])assert.equal(c.env[k],1,k);assert.ok(!c.env.s_gokkusagi);assert.deepEqual(kop(O.clean(kop(c))).env,c.env);
+ // güncellenmiş telefon, eski sürümün yazdığı ortak kayıtla birleşir
+ const m=bir(f,c,f);assert.deepEqual(m.env,c.env);assert.equal(m.so,1);assert.deepEqual(bir(f,c,m).env,c.env);assert.deepEqual(bir(m,m,c).env,c.env)});
 test('iki yeni hayvan da kalır',()=>{const[t,y,u]=uc({an:{tavuk:[{e:1}]}});y.an.tavuk.push({e:2});u.an.tavuk.push({e:3});assert.deepEqual(bir(t,y,u).an.tavuk.map(a=>a.e),[1,3,2])});
 test('sığmayan hayvanın parası iade edilir',()=>{const c=O.GR.tavuk.c,[t,y,u]=uc({an:{tavuk:[{e:1},{e:1},{e:1}]}});for(const s of[y,u]){s.an.tavuk.push({e:2});s.coin-=c*4}const m=bir(t,y,u);assert.equal(m.an.tavuk.length,4);assert.equal(m.coin,1000-c*4)});
 test('aynı evcil hayvanda para iade',()=>{const[t,y,u]=uc();for(const s of[y,u]){s.pet.kopek=1;s.coin-=O.PET.kopek.c}const m=bir(t,y,u);assert.equal(m.pet.kopek,1);assert.equal(m.coin,1000-O.PET.kopek.c)});

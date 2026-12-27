@@ -46,14 +46,14 @@ class Ot:
     def bitir(s,puruz=.7):
         for v,f,r in zip(s.v,s.f,s.r):
             if v:me=bpy.data.meshes.new('o');me.from_pydata(v,[],f);me.update();[setattr(q,'use_smooth',True) for q in me.polygons];koy(me,Matrix(),mat(r,puruz,.12,.5,parla=.1))
-YS=['#5f9e36','#6fb040','#528f30','#83c04c'];YK=['#6f9668','#86aa7c','#5f8660','#a9c4a4']
+YS=['#58a034','#69b63f','#48902f','#86c94c'];YK=['#8dbb78','#a9cf95','#79a968','#c6dfb8']
 def tutam(o,p,n=6,h=.9,g=.07,ac=.3):
     for i in range(n):q=random.uniform(0,6.28);o.yaprak(p+Vector((cos(q),sin(q),0))*random.uniform(0,ac),h*random.uniform(.6,1.1),g,(cos(q)*random.uniform(.1,.6),sin(q)*random.uniform(.1,.6)),random.randrange(len(o.r)))
 @doku('zcim',512,512,1)
 def _(A,B):
-    K=KAR[0];KAR[1]=0;duzlem(-3,A+3,-3,B+3,halkaMat(A,B,[(.3,'#6f9a68'),(.5,'#80aa76'),(.7,'#94b98a')] if K else [(.3,'#5b9a35'),(.5,'#68a83c'),(.7,'#78b546')],2.2,.25,14));o=Ot(YK if K else YS)
-    for i in range(5200):a,b=random.uniform(0,A),random.uniform(0,B);yinele(a,b,A,B,lambda a,b:tutam(o,P(a,b,0),2,random.uniform(.3,.55),.05,.2),1.2)
-    for i in range(150):a,b=random.uniform(0,A),random.uniform(0,B);yinele(a,b,A,B,lambda a,b:tutam(o,P(a,b,0),7,.75,.06,.3),1.6)
+    K=KAR[0];KAR[1]=0;duzlem(-3,A+3,-3,B+3,halkaMat(A,B,[(.3,'#9db3cc'),(.5,'#b0c3d8'),(.7,'#c3d1e1')] if K else [(.3,'#4c9432'),(.5,'#5ea73a'),(.7,'#76ba45')],2.2,.25,14));o=Ot(YK if K else YS)
+    for i in range(1500 if K else 5200):a,b=random.uniform(0,A),random.uniform(0,B);yinele(a,b,A,B,lambda a,b:tutam(o,P(a,b,0),2,random.uniform(.3,.55),.05,.2),1.2)
+    for i in range(70 if K else 150):a,b=random.uniform(0,A),random.uniform(0,B);yinele(a,b,A,B,lambda a,b:tutam(o,P(a,b,0),7,.75,.06,.3),1.6)
     o.bitir()
 def cakil(A,B,n,renk,r0,r1):
     for i in range(n):
@@ -98,7 +98,7 @@ def _(A,B):
     o.bitir()
 @doku('zdeniz',640,180)
 def _(A,B):
-    m=halkaMat(A,B,[(.0,'#2b86ad'),(.3,'#2f97b8'),(.62,'#45b0c4'),(.86,'#74ccc9'),(1,'#a5e0d2')],5,.5,26,.22,.12);m.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value=.6;duzlem(-2,A+2,-2,B+2,m)
+    m=halkaMat(A,B,[(.0,'#1a7fb4'),(.3,'#1f97c4'),(.62,'#36b6d0'),(.86,'#6fd8d2'),(1,'#aeeadb')],5,.3,14,.22,.12);m.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value=.6;duzlem(-2,A+2,-2,B+2,m)
     for i in range(64):
         b=random.uniform(.4,B*.86);a=random.uniform(0,A);q=.35+.9*b/B
         def f(a,b):
@@ -143,7 +143,7 @@ def _kur():
             for j in range(1+i%2*2):r=random.uniform(.34,.6);tas(P(j*.8-.6*(i%2),random.uniform(-.3,.3),r*.3),(r*1.25,r,r*.72),mat(['#b9b4a8','#a8aeb0','#cbbfa6'][(i+j)%3],.9,.12,kab=.3))
         @sert(f'zkar{i}',120,60,60,36)
         def _(i=i):
-            random.seed(i+20);m=mat('#eaf3fb',.8,.02,parla=.3)
+            random.seed(i+20);m=mat('#cddceb',.8,.02,parla=.3)
             for j in range(6):a=random.uniform(-3.2,3.2);r=random.uniform(1.3,2.3)*(1-abs(a)*.12);kureP(P(a,random.uniform(-.9,.9),-.06),(r*1.35,r*1.15,.42+r*.09),m,alt=4)
         @sert(f'zyelken{i}',60,72,30,62)
         def _(i=i):
@@ -166,8 +166,8 @@ def _kur():
     def _():
         k0=KAR[1];KAR[1]=0;random.seed(8);E_=lambda r,z,h,m:kureP(P(0,0,z),(r,r*.9,h),m,alt=5)
         E_(18.8,-.05,.14,mat('#5f9e36',.9,.1,.5));E_(18.0,0,.16,mat('#b9935a',.95,.1,.7,kab=.4))
-        w=halkaMat(40,40,[(0,'#58bcd0'),(1,'#58bcd0')],5,.35,30,.12);n=w.node_tree.nodes;l=w.node_tree.links;g=n.new('ShaderNodeNewGeometry');s=n.new('ShaderNodeVectorMath');s.operation='LENGTH';l.new(g.outputs['Position'],s.inputs[0]);q=n.new('ShaderNodeMath');q.operation='DIVIDE';l.new(s.outputs['Value'],q.inputs[0]);q.inputs[1].default_value=17;r=n.new('ShaderNodeValToRGB');l.new(q.outputs[0],r.inputs[0]);e=r.color_ramp.elements;e.new(.5);e.new(.8)
-        for x,(p,c) in zip(e,((0,'#1f7fa8'),(.5,'#2f97b8'),(.8,'#52b7c9'),(1,'#8fd8d6'))):x.position=p;x.color=srgb(c)
+        w=halkaMat(40,40,[(0,'#58bcd0'),(1,'#58bcd0')],5,.16,12,.16);n=w.node_tree.nodes;l=w.node_tree.links;g=n.new('ShaderNodeNewGeometry');s=n.new('ShaderNodeVectorMath');s.operation='LENGTH';l.new(g.outputs['Position'],s.inputs[0]);q=n.new('ShaderNodeMath');q.operation='DIVIDE';l.new(s.outputs['Value'],q.inputs[0]);q.inputs[1].default_value=17;r=n.new('ShaderNodeValToRGB');l.new(q.outputs[0],r.inputs[0]);e=r.color_ramp.elements;e.new(.5);e.new(.8)
+        for x,(p,c) in zip(e,((0,'#1576a8'),(.5,'#1f98c4'),(.8,'#45bfd2'),(1,'#92e2da'))):x.position=p;x.color=srgb(c)
         l.new(r.outputs[0],n['Principled BSDF'].inputs['Base Color']);n['Principled BSDF'].inputs['Specular IOR Level'].default_value=.6;E_(16.9,.06,.16,w);KAR[1]=k0
         for i in range(62):a=i*2*pi/62+random.uniform(-.02,.02);r=random.uniform(.55,.95);tas(P(cos(a)*17.4,sin(a)*15.7,.25),(r*1.15,r,r*.7),mat(random.choice(['#b9c0bf','#a3adb0','#cdc4b0','#8f9a9c']),.85,.12,kab=.3))
         for i in range(24):a=i*2*pi/24+random.uniform(-.1,.1);tas(P(cos(a)*18.5,sin(a)*16.6,.1),(random.uniform(.2,.45),random.uniform(.2,.4),.22),mat('#c9bfae',.9))

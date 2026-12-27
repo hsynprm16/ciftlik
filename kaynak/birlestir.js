@@ -16,16 +16,23 @@ const enMap=(y={},u={})=>{const m={};for(const k of _an(u,y))m[k]=Math.max(+u[k]
 /* kimlikli liste: silinen geri gelmez, iki tarafın ekledikleri kalır */
 function kimlikListe(t=[],y=[],u=[]){const T=new Map(t.map(q=>[q.i,q])),Y=new Map(y.map(q=>[q.i,q])),U=new Set(u.map(q=>q.i));
  return[...u.filter(q=>Y.has(q.i)||!T.has(q.i)).map(q=>Y.has(q.i)?tekSec(T.get(q.i),Y.get(q.i),q):q),...y.filter(q=>!U.has(q.i)&&!T.has(q.i))]}
-/* seviye atlayınca gelen altın: ilk 10 seviyede eskisi gibi, sonra siparişlerin büyümesine ayak uydurur */
-const seviyeAltin=l=>l*20+(l>10?(l-10)**2*8:0);
-const sevOdul=(a,b)=>{let c=0,i=0;for(let l=a+1;l<=b;l++){c+=seviyeAltin(l);i+=l%5?1:3}return[c,i]};
+/* seviye atlayınca gelenler: altın, o seviyedeki günlük üretimin yüzde 5-15'i kadardır */
+const seviyeAltin=l=>40*l+14*l*l,seviyeInci=l=>l%10?l%5?2:5:10;
+/* altın ve incinin yanındaki hediye; seviyeye bağlıdır ki iki telefonda da aynı çıksın.
+   Her beşinci seviyede özel hatıra; ötekilerde sırayla gübre, olta yemi, süs ve mola */
+const HED_SUS=l=>{const L=Object.keys(DE).filter(k=>!DE[k][3]&&DE[k][2]<=l&&!['toprakyol','tasyol','cit'].includes(k)).sort((a,b)=>DE[b][1]-DE[a][1]||(a<b?-1:1));return L[(l*7>>1)%Math.min(4,L.length)]};
+function seviyeHediye(l){const h={gub:2,yem:0,sus:'',mola:0};if(SEV_HATIRA[l])h.sus=SEV_HATIRA[l];else if(l%5===1)h.gub=6;else if(l%5===2&&l>=4)h.yem=10;else if(l%5===4)h.mola=30;else h.sus=HED_SUS(l);return h}
+/* a seviyesinden b'ye çıkarken gelen her şeyin toplamı */
+function sevOdul(a,b){const o={altin:0,inci:0,gub:0,yem:0,sus:{}};for(let l=a+1;l<=b;l++){const h=seviyeHediye(l);o.altin+=seviyeAltin(l);o.inci+=seviyeInci(l);o.gub+=h.gub;o.yem+=h.yem;if(h.sus)o.sus[h.sus]=(o.sus[h.sus]||0)+1}return o}
+/* ödüller yenilenmeden önce geçilmiş seviyelerin hatıraları bir kez verilir */
+function eskiHatira(s){if(s.so)return;s.so=1;s.env={...s.env};for(const l in SEV_HATIRA)if(l<=s.lv){const k=SEV_HATIRA[l];s.env[k]=(s.env[k]||0)+1}}
 /* iki tarafın da ödediği basamakların tutarı */
 const ortakBasamak=(t,y,u,f)=>{let c=0;for(let i=t;i<Math.min(y,u);i++)c+=f(i);return c};
 /* haftalık hedef: iki oyuncunun katkısı istenene ulaştı mı */
 const HAFTA_INCI=5,haftaTamam=h=>!!h&&Object.entries(h.w).every(([k,n])=>(h.p[1][k]||0)+(h.p[2][k]||0)>=n);
 function haftaBirlestir(t,y,u){if(!y||!u)return y||u||null;if(y.d!==u.d)return gunNo(y.d)>gunNo(u.d)?y:u;
  if(!ayniMi([y.h,y.w],[u.h,u.w]))return u;const a=t&&t.d===u.d&&ayniMi(t.w,u.w)?t.p:{};return{...u,p:{1:farkMap(a[1],y.p[1],u.p[1]),2:farkMap(a[2],y.p[2],u.p[2])},o:y.o||u.o?1:0}}
-function birlestir(T,Y,U,simdi){[T,Y,U]=JSON.parse(JSON.stringify([T,Y,U]));const M={...U};let altin=0,inci=0;
+function birlestir(T,Y,U,simdi){[T,Y,U]=JSON.parse(JSON.stringify([T,Y,U]));[T,Y,U].forEach(eskiHatira);const M={...U};let altin=0,inci=0;
  for(const k of['name','v','u','mk','gift','ca','gi','yeni'])M[k]=tekSec(T[k],Y[k],U[k]);
  for(const k of['gub','cap','nord'])M[k]=farkTop(T[k],Y[k],U[k]);
  M.store=farkMap(T.store,Y.store,U.store);M.env=farkMap(T.env,Y.env,U.env);M.st=farkMap(T.st,Y.st,U.st,1);M.ol={n:farkTop(T.ol?.n,Y.ol?.n,U.ol?.n)};
@@ -60,7 +67,9 @@ function birlestir(T,Y,U,simdi){[T,Y,U]=JSON.parse(JSON.stringify([T,Y,U]));cons
  {const v=new Set([...T.notes,...U.notes].map(q=>q[0]));M.notes=[...U.notes,...Y.notes.filter(q=>!v.has(q[0]))]}
  // puan ve seviye: farklar toplanır, atlanan her seviyenin ödülü tam bir kez verilir
  {let p=farkTop(toplamPuan(T.lv,T.xp),toplamPuan(Y.lv,Y.xp),toplamPuan(U.lv,U.xp)),l=1;while(p>=need(l)){p-=need(l);l++}M.lv=l;M.xp=p;
-  const a=sevOdul(T.lv,l),b=sevOdul(T.lv,Y.lv),c=sevOdul(T.lv,U.lv);altin+=a[0]-b[0]-c[0];inci+=a[1]-b[1]-c[1]}
+  const a=sevOdul(T.lv,l),b=sevOdul(T.lv,Y.lv),c=sevOdul(T.lv,U.lv),f=k=>a[k]-b[k]-c[k];altin+=f('altin');inci+=f('inci');M.gub=Math.max(0,M.gub+f('gub'));M.ol.n=Math.max(0,M.ol.n+f('yem'));
+  // aynı süs iki kez geldiyse biri depodan, orada yoksa yeni konanlardan geri alınır
+  for(const k of _an(a.sus,b.sus,c.sus)){let n=(a.sus[k]||0)-(b.sus[k]||0)-(c.sus[k]||0);if(n>0)M.env[k]=(M.env[k]||0)+n;for(;n<0;n++){if(M.env[k]>0){if(!--M.env[k])delete M.env[k]}else{const i=M.decor.findLastIndex(d=>d.k===k&&!T.decor.some(q=>q.i===d.i));if(i>=0)M.decor.splice(i,1)}}}}
  M.coin=Math.max(0,U.coin+Y.coin-T.coin+altin);M.inci=Math.max(0,U.inci+Y.inci-T.inci+inci);
  koyBirlestir(T,Y,U,M,simdi);ksBirlestir(T,Y,U,M);
  M.ts=Math.max(Y.ts||0,U.ts||0);for(const k of['kr','kz','set'])M[k]=Y[k];return M}

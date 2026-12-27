@@ -34,7 +34,7 @@ def dunya(k,kar):
 def simge(k):return k,webp(ac(k).resize((64*IK,64*IK),Image.LANCZOS),80),[64,64,32,32]
 def golgeMi(i):
     *R,a=i.split();m=a.point(lambda v:255*(v<175))
-    for k,h in zip(R,(26,48,15)):m=ImageChops.multiply(m,k.point(lambda v,h=h:255*(abs(v-h)<9)))
+    for k,h in zip(R,(18,41,31)):m=ImageChops.multiply(m,k.point(lambda v,h=h:255*(abs(v-h)<9)))
     return m
 def kucuk(ad,k,kar=''):
     """haritadaki resimden menü simgesi: gölgesini at, kutuya sığdır"""

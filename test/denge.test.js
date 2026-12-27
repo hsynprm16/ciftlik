@@ -1,6 +1,6 @@
 // Fiyat, seviye ve görev dengesi: yeni içerik eklenince de geçmeli
 const test=require('node:test'),assert=require('node:assert/strict'),yukle=require('./yukle.js');
-const O=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy','kasaba','mantik','yer','dunya'],['CR','IT','GR','BI','RC','FISH','PET','DE','AR','GO','AC','GUNP','KAFE','YENI','YARDIM','IC','PL','DC','BL','ISIK','need','clean','fresh','nesne','bos','KSB','sonraki','sevOdul','birlestir','seviyeAltin','P0','today']);
+const O=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy','kasaba','mantik','yer','dunya'],['CR','IT','GR','BI','RC','FISH','PET','DE','AR','GO','AC','GUNP','KAFE','YENI','YARDIM','IC','PL','DC','BL','ISIK','need','clean','fresh','nesne','bos','KSB','sonraki','sevOdul','birlestir','seviyeAltin','seviyeHediye','SEV_HATIRA','P0','today']);
 const d=k=>O.IT[k][1],kop=o=>JSON.parse(JSON.stringify(o)),malz=r=>Object.entries(O.RC[r].in).reduce((a,[k,n])=>a+n*d(k),0);
 const hayvan=k=>Object.keys(O.GR).find(g=>O.GR[g].out===k);
 // bir ürünün elde edilebildiği ilk seviye
@@ -18,7 +18,10 @@ test('görevler kendi seviyesinde yapılabilir, kimlikleri tekildir',()=>{assert
 test('iş kasabası gelir getirir ama çiftliğin önüne geçmez',()=>{const B=require('./benzetim');for(const l of[10,14,18,22,26,30,36,40]){const o=B.kasaba(l,12).oran;assert.ok(o>.01&&o<.3,l+'. seviye %'+Math.round(o*100))}});
 test('her seviye aralığında görev var',()=>{for(let l=1;l<=35;l+=2)assert.ok(O.GO.some(g=>g[5]>=l&&g[5]<=l+3),l+'. seviye')});
 test('eski görev kimlikleri duruyor',()=>{const v=new Set(O.GO.map(g=>g[0]));for(let i=0;i<=20;i++)assert.ok(v.has('e'+i));for(let i=1;i<=15;i++)assert.ok(v.has('y'+i));for(let i=1;i<=13;i++)assert.ok(v.has('z'+i))});
-test('seviye ödülü seviyeyle büyür ve birleştirmede de aynıdır',()=>{for(let l=2;l<40;l++){assert.ok(O.seviyeAltin(l)>O.seviyeAltin(l-1));assert.equal(O.sevOdul(l-1,l)[0],O.seviyeAltin(l))}assert.equal(O.seviyeAltin(5),100);assert.ok(O.seviyeAltin(25)>=2000)});
+test('seviye ödülü seviyeyle büyür ve birleştirmede de aynıdır',()=>{for(let l=2;l<40;l++){assert.ok(O.seviyeAltin(l)>O.seviyeAltin(l-1));assert.equal(O.sevOdul(l-1,l).altin,O.seviyeAltin(l))}const p=O.sevOdul(3,12);let c=0;for(let l=4;l<=12;l++)c+=O.seviyeAltin(l);assert.equal(p.altin,c)});
+test('seviye altını hissedilir ama günlük üretimi geçmez',()=>{const B=require('./benzetim');for(const l of[10,15,20,25,30,35,40]){const g=B.satir(l).uretim,o=O.seviyeAltin(l)/g;assert.ok(o>=.04&&o<=.2,`${l}. seviye %${(o*100).toFixed(1)}`)}});
+test('her seviyede altın ve incinin yanında hediye var, her beşincide özel hatıra',()=>{for(let l=2;l<=60;l++){const h=O.seviyeHediye(l);assert.ok(h.gub>=2,l);if(h.sus){assert.ok(O.DE[h.sus],l+' '+h.sus);if(!O.SEV_HATIRA[l])assert.ok(!O.DE[h.sus][3]&&O.DE[h.sus][2]<=l,l+' '+h.sus)}else assert.ok(h.gub>2||h.yem||h.mola,l);assert.deepEqual(kop(O.seviyeHediye(l)),kop(h))}
+ const H=Object.values(O.SEV_HATIRA);assert.equal(new Set(H).size,8);for(const k of H)assert.ok(O.DE[k][3],k);for(let l=5;l<=40;l+=5)assert.equal(O.seviyeHediye(l).sus,O.SEV_HATIRA[l])});
 // ---- eski kayıtlar ----
 const zengin=lv=>{const o=kop(O.fresh());Object.assign(o,{lv,xp:50,coin:12345,inci:44,gi:'son',yeni:0,ar:{guney:1,dogu:1},land:30,gd:Object.fromEntries(O.GO.filter(g=>/^[eyz]/.test(g[0])).map(g=>[g[0],1]))});for(const b in O.BI)if(b!=='kuruyemis')o.bl[b]={s:4,q:[]};for(const g in O.GR)if(!['findik','incir'].includes(g))o.an[g]=[{e:5},{e:9}];o.store={bugday:9,safran:3,kunefe:2};return o};
 test('eski kayıttan hiçbir şey eksilmez',()=>{const o=zengin(26),c=kop(O.clean(kop(o)));for(const k of['coin','inci','xp','lv','land','cap','store','an','ar','bl','gar','pet','nord','gd'])assert.deepEqual(c[k],kop(o)[k],k);assert.deepEqual(c.decor,o.decor)});

@@ -10,5 +10,10 @@ try:
         a.evaluate("y=>{__t.closeS();__t.sahneye(y)}",y);olana(lambda:a.evaluate("()=>__t.sahne")==y and ses()['ad']==y and ses()['cal'],y+' müziği çalar',20);kapat(a);bekle(.6)
     for i in range(6):kapat(a);bekle(.3)
     a.evaluate("()=>__t.oyunAc('hasat')");olana(lambda:ses()['ad']=='senlik' and ses()['cal'],'şenlik müziği çalar',10);a.evaluate("()=>{__t.oyunKapa();__t.S.set.muz=0}");olana(lambda:ses()['ad']=='' and not ses()['cal'],'ayardan kapatılınca susar')
+    # iPhone'un sessiz düğmesi: tarayıcının ses oturumu taklit edilir
+    x=b.new_context(viewport={'width':390,'height':844});x.route('**/fonts.g*/**',lambda r:r.abort());x.add_init_script("Object.defineProperty(navigator,'audioSession',{value:{type:'auto'}})")
+    c=x.new_page();c.on('pageerror',lambda q:hatalar.append(str(q)));c.goto(U+'/?db=yok');c.wait_for_function('window.__t&&__t.S');kapat(c);tip=lambda:c.evaluate('()=>navigator.audioSession.type');bas=lambda k:(c.evaluate("()=>__t.openS('set')"),c.locator(f'[data-a=ayar][data-v={k}]').click())
+    c.evaluate("()=>__t.snd('pop')");tamam(tip()=='playback','sessizdeyken de ses çıkar');bas('sessiz');tamam(tip()=='ambient' and c.evaluate('()=>__t.S.set.sessiz')==0,'ayardan kapatılır');CIK and c.screenshot(path=CIK/'ayar.png');bas('sessiz');bas('snd');tamam(tip()=='playback','yalnız müzik açıkken de sürer');bas('muz');tamam(tip()=='ambient','oyun sessizken başka uygulamanın müziğine karışmaz')
+    a.evaluate("()=>__t.openS('set')");tamam(a.locator('[data-v=sessiz]').count()==0,'desteklemeyen telefonda ayar görünmez')
     tamam(not hatalar,'konsolda hata yok '+str(hatalar[:3]));print(len(gecen),'geçti');b.close()
 finally:sun.kill()

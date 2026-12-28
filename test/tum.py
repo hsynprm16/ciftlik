@@ -1,6 +1,6 @@
 # Oyundaki bütün pencere, düğme, ürün, bina ve görevleri çalıştırır: python test/tum.py [klasör]
 from ortam import *
-KUR="""()=>{const S=__t.S,D=__t.DATA();Object.assign(S,{lv:40,coin:9e6,inci:9e4,cap:9000,yeni:0,gub:50});S.ol.n=99;for(const k in D.IT)S.store[k]=40;for(const k in D.AR)S.ar[k]=1;for(const b in D.BI)S.bl[b]??={s:3,q:[]};for(const g in D.GR)S.an[g]=[{e:0}];for(const y in __t.KOY)__t.KOY[y].m.forEach((m,a)=>{if(y!=='okul'||a<2)for(const k in m)S.kt[y+':'+a+':'+k]=m[k]});for(let i=0;i<8;i++)S.do[i]=200;S.sn.n=0;for(const b in __t.ks.KSB)S.ks.b[b]=1;S.ks.pn.o={0:1,1:2,2:3,3:1};S.ks.rs.p=230;for(const c of[...Object.keys(__t.ks.CEVHER),...Object.keys(__t.ks.TAKI)])S.ks.cv[c]=900;__t.flush()}"""
+KUR="""()=>{const S=__t.S,D=__t.DATA();Object.assign(S,{lv:45,coin:9e6,inci:9e4,cap:9000,yeni:0,gub:50});S.ol.n=99;for(const k in D.IT)S.store[k]=40;for(const k in D.AR)S.ar[k]=1;for(const b in D.BI)S.bl[b]??={s:3,q:[]};for(const g in D.GR)S.an[g]=[{e:0}];for(const y in __t.KOY)__t.KOY[y].m.forEach((m,a)=>{if(y!=='okul'||a<2)for(const k in m)S.kt[y+':'+a+':'+k]=m[k]});for(let i=0;i<8;i++)S.do[i]=200;S.sn.n=0;for(const b in __t.ks.KSB)S.ks.b[b]=1;S.ks.pn.o={0:1,1:2,2:3,3:1};S.ks.rs.p=230;for(const c of[...Object.keys(__t.ks.CEVHER),...Object.keys(__t.ks.TAKI)])S.ks.cv[c]=900;__t.flush()}"""
 try:
   with sync_playwright() as p:
     b=p.webkit.launch();s=ac(b,'/?db=yok');kapat(s);s.evaluate(KUR);s.reload();s.wait_for_function('window.__t&&__t.S');kapat(s);bekle(.5);D=s.evaluate("()=>{const D=__t.DATA();return Object.fromEntries(Object.entries(D).map(([k,v])=>[k,Array.isArray(v)?v:Object.keys(v)]))}")
@@ -26,9 +26,9 @@ try:
     kot=s.evaluate("""()=>{const kot=[],D=__t.DATA(),S=__t.S;__t.closeS();for(const g of D.GO){S.gi=g[0];S.gp=0;try{__t.hedef()}catch(e){kot.push(g[0]+' el '+e.message)}for(let i=0;i<9&&__t.acik();i++)__t.kapa()}return kot}""");tamam(not kot,'yol gösteren el bütün görevlerde çalışır '+str(kot[:4]))
     kot=s.evaluate("""()=>{const kot=[],S=__t.S,D=__t.DATA();for(const g of D.GO){S.gi=g[0];S.gd={};S.gp=g[3];const c=S.coin;__t.closeS();for(let i=0;i<9&&__t.acik();i++)__t.kapa();__t.goalTikla();if(S.coin<c+g[4]||!S.gd[g[0]])kot.push(g[0])}return kot}""");tamam(not kot,'bütün görevlerin ödülü alınır '+str(kot[:4]))
     kapat(s);s.evaluate("()=>{__t.closeS();__t.S.lv=1;__t.S.xp=0;__t.S.gd={};__t.S.gi='e0'}")
-    for l in range(2,37):
+    for l in range(2,47):
       s.evaluate("l=>{const S=__t.S;S.lv=l-1;S.xp=0;for(const q of S.gun.g)q.o=1;S.st.hasat=1e9;S.ac.hasat=0}",l)
-    s.evaluate("()=>{__t.S.lv=40}");s.evaluate("()=>__t.carsi()");bekle(1.4)
+    s.evaluate("()=>{__t.S.lv=45}");s.evaluate("()=>__t.carsi()");bekle(1.4)
     if CIK:s.set_viewport_size({'width':760,'height':1000});s.evaluate("()=>{__t.bak(530,760);__t.zum(1.05)}");bekle(.5);s.screenshot(path=CIK/'carsi.png')
     s.evaluate("()=>__t.sahneye('ciftlik')");bekle(1);tamam(not hatalar,'konsolda hata yok '+str(hatalar[:3]));b.close();print(len(gecen),'geçti')
 finally:sun.kill()

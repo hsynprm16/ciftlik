@@ -18,6 +18,9 @@ async function resIndir(say,yol=RESIM_D,boy=RESIM_B){let c=null;try{c=await cach
  if(r.body?.getReader){const o=r.body.getReader();for(;;){const{done,value}=await o.read();if(done)break;if(n+value.length>boy)throw Error('resim boyu');b.set(value,n);n+=value.length;say(n/boy)}}else{const d=new Uint8Array(await r.arrayBuffer());n=d.length;if(n===boy)b.set(d)}
  if(n!==boy)throw Error('resim boyu');
  try{for(const k of await c.keys())if(![RESIM_D,KOY_D].some(y=>k.url.endsWith(y)))await c.delete(k);await c.put(yol,new Response(b.slice()))}catch{}return b}
+/* internetsiz oyun: sayfayı ve yazı tipini kökteki sw.js saklar. Köyün resimleri de oyun açıldıktan sonra sessizce iner ki köye internetsiz gidilebilsin. */
+function cevrimdisi(){if(!navigator.serviceWorker||!(/\.github\.io$/.test(location.hostname)||window.CIFTLIK_SW))return;navigator.serviceWorker.register('sw.js').catch(()=>{});
+ if(typeof KOY_D!=='undefined'&&!navigator.connection?.saveData)setTimeout(()=>{if(RB&&!RB2&&navigator.onLine)resIndir(()=>{},KOY_D,KOY_B).catch(()=>{})},window.CIFTLIK_SW?1500:2e4)}
 /* açılış: resimleri bekler; 12 saniye hiç ilerlemezse oyun eski çizimlerle açılır, resimler gelince değişir */
 function resBekle(kis,basla){const y=$('yuk'),u=$('yukc');let son=performance.now(),oldu=0;const git=()=>{if(oldu)return;oldu=1;clearInterval(z);basla();y?.classList.add('git');setTimeout(()=>y?.remove(),450)};
  const z=setInterval(()=>{if(performance.now()-son>12e3)git()},500);

@@ -61,11 +61,11 @@ function cvSatF(s,k,n){n=Math.min(n,cvElde(s,k));if(!cvBilgi(k)||!(n>0))return 0
 
 /* ---- çalışanlar: bugünün ücreti, ustalık (çalışılan gün) ve toplanmayı bekleyen sepet ---- */
 const GUNMS=24*SA,USTA_AD=['Çırak','Kalfa','Usta'],USTA_GUN=[0,2,7],SEPET_SA=[8,12,16];
-const CALISAN={ciftci:{n:'Çiftçi Osman',f:8,u:l=>200+l*25,oz:'Sen yokken de tarlaları sular, her saat sepete ekin koyar.'},bakici:{n:'Bakıcı Gül',f:9,u:l=>200+l*25,oz:'Her saat sepete süt, yumurta gibi hayvan ürünü koyar.'},asci:{n:'Aşçı Emre',f:10,u:l=>150+l*20,oz:'Yemeklerin pişme süresini kısaltır.'},madenci:{n:'Madenci Kadir',f:11,u:l=>250+l*30,oz:'Her saat sepete cevher koyar. Maden açık olmalı.'},garson:{n:'Garson Melis',f:12,u:l=>150+l*20,oz:'Restoranın bahşişini artırır.'}};
-const SEPETLI=['ciftci','bakici','madenci'],clVar=(k,s,t)=>!!s.ks.cl[k]&&s.ks.cl[k].b>t,clGun=(k,s,t)=>{const c=s.ks.cl[k];return c?Math.max(0,c.g-Math.max(0,c.b-t)/GUNMS):0};
+const CALISAN={bakici:{n:'Bakıcı Gül',f:9,u:l=>200+l*25,oz:'Her saat sepete süt, yumurta gibi hayvan ürünü koyar.'},asci:{n:'Aşçı Emre',f:10,u:l=>150+l*20,oz:'Yemeklerin pişme süresini kısaltır.'},madenci:{n:'Madenci Kadir',f:11,u:l=>250+l*30,oz:'Her saat sepete cevher koyar. Maden açık olmalı.'},garson:{n:'Garson Melis',f:12,u:l=>150+l*20,oz:'Restoranın bahşişini artırır.'}};
+const SEPETLI=['bakici','madenci'],clVar=(k,s,t)=>!!s.ks.cl[k]&&s.ks.cl[k].b>t,clGun=(k,s,t)=>{const c=s.ks.cl[k];return c?Math.max(0,c.g-Math.max(0,c.b-t)/GUNMS):0};
 const clUsta=(k,s,t)=>{const g=clGun(k,s,t);return g>=USTA_GUN[2]?2:g>=USTA_GUN[1]?1:0},clEtki=(k,s,t)=>clVar(k,s,t)?({asci:[.1,.15,.2],garson:[.08,.14,.2]})[k][clUsta(k,s,t)]:0;
 const clUcret=(k,gun,s)=>Math.round(CALISAN[k].u(s.lv)*gun*(gun>=7?.85:gun>=3?.95:1)/10)*10,clOlur=(k,s)=>k==='madenci'?ksVar('maden',s):k==='garson'?ksVar('restoran',s):true;
-function clHavuz(k,s){const v=CALISAN[k].u(s.lv)/9,A=k==='madenci'?Object.keys(CEVHER).filter(c=>CEVHER[c][2]<=s.ks.md.k).map(c=>[c,CEVHER[c][1]]):k==='ciftci'?Object.keys(CR).filter(c=>CR[c].lv<=s.lv).map(c=>[c,degeri(c)]):Object.keys(GR).filter(g=>GR[g].lv<=s.lv&&!GR[g].at).map(g=>[GR[g].out,degeri(GR[g].out)]);const B=A.filter(q=>q[1]<=v*1.6&&q[1]>=v/4);return B.length?B:[A.sort((a,b)=>Math.abs(a[1]-v)-Math.abs(b[1]-v))[0]]}
+function clHavuz(k,s){const v=CALISAN[k].u(s.lv)/9,A=k==='madenci'?Object.keys(CEVHER).filter(c=>CEVHER[c][2]<=s.ks.md.k).map(c=>[c,CEVHER[c][1]]):Object.keys(GR).filter(g=>GR[g].lv<=s.lv&&!GR[g].at).map(g=>[GR[g].out,degeri(GR[g].out)]);const B=A.filter(q=>q[1]<=v*1.6&&q[1]>=v/4);return B.length?B:[A.sort((a,b)=>Math.abs(a[1]-v)-Math.abs(b[1]-v))[0]]}
 /* sepette biriken tam saat; en: ustalığın izin verdiği en çok saat */
 function sepetSaat(k,s,t){const c=s.ks.cl[k];if(!c||!SEPETLI.includes(k))return{n:0,en:0};const son=Math.min(t,c.b),en=SEPET_SA[clUsta(k,s,son)];return{n:Math.max(0,Math.min(en,Math.floor((son-c.t)/SA))),en}}
 /* az: yalnız ilk şu kadar saatin ürünü */
@@ -73,9 +73,8 @@ function sepet(k,s,t,az=99){const c=s.ks.cl[k];if(!c||!SEPETLI.includes(k))retur
 /* Ambara sığan saatlerin ürünü alınır, kalanı sepette bekler. Başlamış saat silinmez; sepet dolup taştıysa fazlası gider. */
 function sepetF(s,k,t){const say=o=>Object.values(o).reduce((a,b)=>a+b,0),c=s.ks.cl[k],{n:sa,en}=sepetSaat(k,s,t);if(!sa)return null;let h=sa,o=sepet(k,s,t);if(k!=='madenci'){const bos=s.cap-say(s.store);while(h>0&&say(o)>bos)o=sepet(k,s,t,--h);if(!h)return{dolu:say(sepet(k,s,t))};for(const i in o)s.store[i]=elde(s,i)+o[i]}else for(const i in o)cvVer(s,i,o[i]);
  c.t=sa>=en?Math.min(t,c.b)-(sa-h)*SA:c.t+h*SA;return{o,n:say(o),kalan:sa-h}}
-/* Çiftçi her tarlayı ekildikten birkaç dakika sonra sular; oyun kapalıyken geçen süre de sayılır. Ne zaman suladığı kayıttan hesaplanır, iki telefon aynı sonucu bulur. Sulanan tarlaların sırasını döndürür. */
-const CSU_DK=[8,5,3];
-function ciftciSula(s,t,k){const c=s.ks.cl.ciftci,L=[];if(!c)return L;for(let i=0;i<s.land;i++){const p=s.plots[i];if(!p||p.w||t>=p.e)continue;const u=clUsta('ciftci',s,Math.min(t,c.b)),ne=Math.max(c.t,p.s+(.15+.85*(i*37%100)/100)*CSU_DK[u]*6e4);if(ne>t||ne>=c.b||ne>=p.e)continue;p.w=1;p.e=ne+(p.e-ne)*(1-k);L.push(i)}return L}
+/* Çiftçi 2026-12'de oyundan kalktı: toplanmamış sepetiyle kalan günlerinin ücreti bir kez geri verilir. Kayıt temizlenince çiftçi silindiğinden ikinci kez verilmez. */
+const clIade=o=>{const c=o.ks?.cl?.ciftci,g=c?(num(c.b)-num(c.t))/GUNMS:0;return g>0?Math.round(Math.min(14,g)*(200+Math.max(1,num(o.lv,1,99))*25)/10)*10:0};
 function iseF(s,k,gun,t){if(!CALISAN[k]||![1,3,7].includes(gun)||!ksVar('buro',s)||!clOlur(k,s))return false;const u=clUcret(k,gun,s),c=s.ks.cl[k];if(s.coin<u||c&&c.b-t>14*GUNMS)return false;s.coin-=u;s.ks.cl[k]=c&&c.b>t?{...c,b:c.b+gun*GUNMS,g:c.g+gun}:{b:t+gun*GUNMS,g:(c?.g||0)+gun,t};return true}
 
 /* ---- pansiyon: altı oda, beş saatte bir yeni misafir ---- */

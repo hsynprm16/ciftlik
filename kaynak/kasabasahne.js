@@ -73,9 +73,7 @@ function cizPans(ms){const t=ms/1e3,q=still.matches?0:1,T=now(),n=nightF(),N=[],
  label('Köye çık',300,1150,14,'#fff','#d8344a');ksSerit(dolu?`${ac} oda, ${dolu} misafir seni bekliyor`:`${ac} oda, bütün misafirler mutlu`,null)}
 function tapPans(x,y){if(kzMi(x,y))return openS('dolap','esarp');if(esMi(x,y))return openS('es');if(y>1112&&Math.abs(x-300)<90)return sahneye('koy');for(let i=0;i<PNO;i++)if(Math.abs(x-PX(i))<138&&y<PY(i)+50&&y>PY(i)-154){TAPT['oda'+i]=performance.now();snd('kapi');return openS('koda',i)}if(y>940)kzGit(x,Math.max(965,Math.min(1200,y)))}
 
-/* ---- çiftlikte çalışanlar: çiftçi tarlada, bakıcı ağılların çevresinde gezer ---- */
-const CLG={ciftci:{x:640,y:860,wait:1,fx:1},bakici:{x:1300,y:1100,wait:2,fx:1}};let clSu=0;
-function clAdim(dt){const T=now();if(clVar('ciftci',S,T)){walk(CLG.ciftci,dt,46,()=>{const[x,y]=pc(Math.random()*S.land|0);return[x+30,y+14]});}
- clSu-=dt;if(clSu<0&&!paint&&!duz&&!mesgulMu()){clSu=1;const L=ciftciSula(S,T,kazanc('cesme')?.35:.25);if(L.length){for(const i of L.slice(0,8))drops(...pc(i));const[x,y]=pc(L[L.length-1]);Object.assign(CLG.ciftci,{tx:x+30,ty:y+14,wait:0});if(L.length>3)toast(`Çiftçi Osman ${L.length} tarla suladı.`);save()}}
- if(clVar('bakici',S,T))walk(CLG.bakici,dt,42,()=>{const L=Object.keys(GR).filter(g=>GR[g].pen&&S.an[g]?.length);if(!L.length)return[pos('ev')[0]+90,pos('ev')[1]+70];const[x,y]=pos('p:'+pick(L));return[x+rnd(-90,90),y+62]})}
+/* ---- çiftlikte çalışan: bakıcı ağılların çevresinde gezer ---- */
+const CLG={bakici:{x:1300,y:1100,wait:2,fx:1}};
+function clAdim(dt){const T=now();if(clVar('bakici',S,T))walk(CLG.bakici,dt,42,()=>{const L=Object.keys(GR).filter(g=>GR[g].pen&&S.an[g]?.length);if(!L.length)return[pos('ev')[0]+90,pos('ev')[1]+70];const[x,y]=pos('p:'+pick(L));return[x+rnd(-90,90),y+62]})}
 function clCiz(add,t){const T=now();for(const k in CLG)if(clVar(k,S,T)){const n=CLG[k];add(n.y,()=>D(kisiSp(CALISAN[k].f,n.go&&!still.matches?(t*6|0)%2:0),n.x,n.y,{fx:n.fx}),n.x,n.y)}}

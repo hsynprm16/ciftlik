@@ -4,7 +4,7 @@ const KR=24,GX=240,GY=448,TK=2*KR;
 const BK=b=>b==='mutfak'?'ev':'b:'+b,D0=['ev','ambar','posta','pano','tezgah','cark','tabela','kuyu','depo','restoran'];
 /* hazır yerler: ayak izinin ortası */
 const YER0={ev:[600,484],ambar:[816,484],posta:[708,556],pano:[660,1156],tezgah:[1080,1144],cark:[1200,1156],tabela:[792,1156],kuyu:[564,760],depo:[564,856],restoran:[384,1084],
- 'b:firin':[1116,616],'b:sut':[1308,616],'b:recel':[1500,616],'b:tatlici':[1692,616],'b:degirmen':[1116,832],'b:dokuma':[1308,832],'b:sabun':[1500,832],'b:serbetci':[1692,832],'b:kuruyemis':[1116,1744],'b:gubrelik':[1692,1048],
+ 'b:firin':[1116,616],'b:sut':[1308,616],'b:recel':[1500,616],'b:tatlici':[1692,616],'b:degirmen':[1116,832],'b:dokuma':[1308,832],'b:sabun':[1500,832],'b:serbetci':[1692,832],'b:kuruyemis':[1116,1744],'b:kahveci':[1308,1744],'b:gubrelik':[1692,1048],
  'p:tavuk':[504,664],'p:inek':[888,664],'p:koyun':[888,1072],'p:keci':[1104,976],'p:tiftik':[1296,976],'p:manda':[1488,976]};
 /* meyve bahçesi gölün sağında: üç sütun, dört sıra; ilk sütunun sağından toprak yol iner. Her ağacın kendi yeri var, son iki yer boş. */
 const BAHCE=[1324,1396,1468,1540].flatMap(y=>[1224,1464,1680].map(x=>[x,y])),AGSIRA=['elma','zeytin','seftali','kiraz','limon','nar','ceviz','findik','incir','ari'];
@@ -20,7 +20,7 @@ const iz=(k,dk)=>{let o;if(k==='d'){const n=duzY(dk)?2:Math.max(1,Math.ceil(2*(D
 const _p0={};function P0(k){if(_p0[k])return _p0[k];const t=k.startsWith('t:')?+k.slice(2):-1,m=t>=0&&t<NP?pc0(t):YER0[k];if(!m)return null;const[,,ox,oy]=iz(k);return _p0[k]=[m[0]-ox,m[1]-oy]}
 let tut=null,duz=false;const pos=(k,s=S)=>tut&&tut.k===k&&s===S?[tut.x,tut.y]:s.yer[k]||P0(k),pc=i=>pos('t:'+i);
 /* yeni bina ve ağaçlar: seviyesi yaklaşana kadar haritada yoktur */
-const YENI_YER=['b:kuruyemis',...['findik','incir'].flatMap(g=>[0,1,2].map(i=>`u:${g}:${i}`))],gizli=(k,s=S)=>s.lv<YENI_LV&&YENI_YER.includes(k)&&!s.bl[k.slice(2)]&&!s.an[k.split(':')[1]]?.length;
+const YENI_YER=['b:kahveci','b:kuruyemis',...['findik','incir'].flatMap(g=>[0,1,2].map(i=>`u:${g}:${i}`))],gizli=(k,s=S)=>s.lv<yeniLv(k)&&YENI_YER.includes(k)&&!s.bl[k.slice(2)]&&!s.an[k.split(':')[1]]?.length;
 /* s kaydındaki bütün nesneler */
 function nesne(s=S){const L=[];for(const k of[...D0,...Object.keys(BI).filter(b=>b!=='mutfak').map(b=>'b:'+b)])L.push({k});for(const g in GR){if(GR[g].pen)L.push({k:'p:'+g});else for(let i=0;i<Math.max(3,s.an?.[g]?.length||0);i++)L.push({k:`u:${g}:${i}`})}for(let i=L.length;i--;)if(gizli(L[i].k,s))L.splice(i,1);for(let i=0;i<s.land;i++)L.push({k:'t:'+i});for(const o of L){[o.x,o.y]=pos(o.k,s);o.i=iz(o.k)}for(const d of s.decor)L.push({k:'d',d,x:d.x,y:d.y,i:iz('d',d.k)});return L}
 const BOLGE=[235,440,1625,1120];
@@ -124,7 +124,7 @@ function kareyeTasi(f){const E=f.yer,sus=f.decor,L=[],K=nesne({...f,yer:{},decor
  const D=nesne(f);for(const d of[...sus].sort((a,b)=>duzY(b.k)-duzY(a.k))){const b=enBos('d',d.k,d.x,d.y,f,D);if(b){[d.x,d.y]=b;D.push({...yap('d',...b,d.k),d})}else{d.sil=1;f.env[d.k]=(f.env[d.k]||0)+1}}
  f.decor=sus.filter(d=>!d.sil);f.dz=1}
 /* Sonradan eklenen bina, ağaç, kuyu ve deponun hazır yeri doluysa ya da arazisi kapalıysa en yakın boş kareyi seçer. Aynı kayıt her telefonda aynı yeri verir. */
-function yeniYer(f,ilk){let d=0;for(const k of YENI_YER){if(f.yer[k]&&!ilk)continue;const p=f.yer[k]||P0(k),L=nesne(f).filter(o=>o.k!==k);if(bos(k,...p,null,f,0,L))continue;const b=enBos(k,0,...p,f,L);if(b){f.yer[k]=b;d=1}}return d}
+function yeniYer(f,ilk){let d=0;for(const k of YENI_YER){if(gizli(k,f)||f.yer[k]&&yeniLv(k)!==ilk)continue;const p=f.yer[k]||P0(k),L=nesne(f).filter(o=>o.k!==k);if(bos(k,...p,null,f,0,L))continue;const b=enBos(k,0,...p,f,L);if(b){f.yer[k]=b;d=1}}return d}
 /* 4. ve 5. ağaçlar: kendi yeri boşsa orası, değilse en yakın boş kare. İki telefon aynı anda alınca üst üste gelenler de burada ayrılır; aynı kayıt her telefonda aynı sonucu verir. */
 const ekAdlar=f=>Object.keys(GR).filter(g=>GR[g].at).flatMap(g=>Array.from({length:Math.max(0,(f.an[g]?.length||0)-3)},(_,i)=>`u:${g}:${i+3}`));
 function ekAgacYer(f,k,D){const L=D||nesne(f).filter(o=>o.k!==k),p=f.yer[k]||P0(k);return bos(k,...p,null,f,0,L)?p:enBos(k,0,...p,f,L)}

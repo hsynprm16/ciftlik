@@ -158,9 +158,38 @@ def kusburnu(r):
         p=f()
         if r:kure(p,(.19,.19,.27),mat('#e0341f',.25,.08,parla=.8),alt=2);kure(p-Z*.28,(.08,.08,.08),mat('#6a3a20'),alt=1)
         else:cic(p,'#ffb3c6',.18)
-EKIN=dict(bugday=bugday,havuc=havuc,domates=domates,misir=misir,cilek=cilek,aycicegi=aycicegi,kabak=kabak,lavanta=lavanta,patates=patates,pancar=pancar,biber=biber,pamuk=pamuk,karpuz=karpuz,gul=gul,sogan=sogan,uzum=uzum,cay=cay,ahududu=ahududu,safran=safran,enginar=enginar,susam=susam,kusburnu=kusburnu)
+def patlican(r):
+    sap((0,0,0),(0,0,2),.12,yes('#6f8f4a'));f=obek(.85,2.5,28,('#5a9a4c','#74b25e','#457f3e'),.36)
+    for i in range(8):
+        a=-.8+(i-3.5)*.42;p=Vector((cos(a)*1.02,sin(a)*1.02,1.25+.75*(i%2))) if r else f()
+        if r:torna([(.02,-1.05),(.27,-.95),(.4,-.6),(.32,-.1),(.2,.2),(.03,.26)],mat('#5b2a86',.18,.07,parla=1),p,16);torna([(.02,.32),(.2,.2),(.24,.02),(.17,.14)],yes('#5f9a48'),p,12);sap(p+Z*.25,p+Z*.5,.05,yes())
+        else:cic(p,'#b48be0',.17)
+def kavun(r):
+    govdeli(r,'#e9c651',1.1,.9,0,0,1)
+    if r:
+        M=Euler((0,0,.5)).to_matrix();m=mat('#fbeebb',.7,.05)
+        for i in range(10):
+            a=i*pi/5;boru([Vector((0,0,.83))+M@Vector((sin(q)*1.275,cos(q)*cos(a)*1.025,cos(q)*sin(a)*.91)) for q in[-pi/2+pi*(j+.5)/9.5 for j in range(9)]],.035,m)
+        for q in(-.9,-.45,0,.45,.9):boru([Vector((0,0,.83))+M@Vector((sin(q)*1.275,cos(q)*cos(a)*1.025,cos(q)*sin(a)*.91)) for a in[i*2*pi/16 for i in range(18)]],.035,m)
+def cekirdek(r):
+    sap((0,0,0),(0,0,2.4),.12,mat('#8a5a34',.8,.1));f=obek(.98,2.9,40,('#2f7d42','#46964f','#256537'),.4)
+    for i in range(13):
+        p=f();p.z=max(.8,p.z)
+        for q in range(4 if r else 3):
+            c=p+don(.17,random.uniform(-.12,.14))
+            if r:kure(c,(.19,.19,.21),mat(random.choice(['#d3202c','#e8392f','#b8161f']),.22,.06,parla=.9),alt=2)
+            else:cic(c,'#fffdf4',.13)
+def salep(r):
+    for i in range(7):d=don(.8);yap(d*.1,d*random.uniform(.9,1.3)+Z*random.uniform(.35,.9),.2,yes('#5aa348','#79bd58'),.06)
+    for i in range(3):
+        b=don(random.uniform(.1,.4));t=b*1.3+Z*random.uniform(2.3,2.9);sap(b,t,.075,yes('#7fb65e'))
+        for j in range(16):
+            a=j*2.4;h=j/16;p=b+(t-b)*(.42+.6*h);v=Vector((cos(a),sin(a),.25));g=.32*(1.05-h*.7)
+            if r:kure(p+v*g,(.17,.17,.1),mat(random.choice(['#d85fb4','#ec86cb','#bf4aa0']),.5,.08),v.to_track_quat('Z','Y').to_euler(),2);kure(p+v*(g+.09)-Z*.08,(.08,.08,.06),mat('#fff0fa',.6),alt=1)
+            else:kure(p+v*g*.7,(.1,.1,.14),yes('#a9d47c','#c9a0cf'),alt=1)
+EKIN=dict(bugday=bugday,havuc=havuc,domates=domates,misir=misir,cilek=cilek,aycicegi=aycicegi,kabak=kabak,lavanta=lavanta,patates=patates,pancar=pancar,biber=biber,pamuk=pamuk,karpuz=karpuz,gul=gul,sogan=sogan,uzum=uzum,cay=cay,ahududu=ahududu,safran=safran,enginar=enginar,susam=susam,kusburnu=kusburnu,patlican=patlican,kavun=kavun,cekirdek=cekirdek,salep=salep)
 def dik(f,r):
-    L=[(-9,-10),(9,10)] if f is karpuz else IRI if f is kabak else KON
+    L=[(-9,-10),(9,10)] if f in(karpuz,kavun) else IRI if f is kabak else KON
     for x,y in L:
         n0=len(S.objects);f(r);bpy.context.view_layer.update();o=1 if r else .8;M=Matrix.Translation(P(x/10,y/5,0))@Matrix.Rotation(random.uniform(-.25,.25) if f is not uzum else 0,4,'Z')@Matrix.Scale(o,4)
         kaydir(n0,M)

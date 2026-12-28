@@ -3,7 +3,7 @@
    Kayıt s.ks.rs: st hazır porsiyonlar (menü ya da yemek adı: sayı), mn satın alınan menüler, g geliştirme kademeleri,
    ka kasada biriken altın, kn kasadaki tabak sayısı, oa/on ekibin bugüne dek kazandığı altın ve tabak, z son hesap anı, zs son uğrama anı,
    p yıldız puanı, u son ünlünün günü, v/y dekor. Ekip z ile zs+çalışma süresi arasında çalışır; ne sattığı rsHesap ile bulunur, kayda ancak oyuncu bir şey yapınca yazılır. */
-const RSB=['firin','mutfak','tatlici','serbetci','kuruyemis'],yemekMi=k=>k==='dondurma'||RSB.includes(RC[k]?.b)&&k!=='yem';
+const RSB=['firin','mutfak','tatlici','serbetci','kuruyemis','kahveci'],yemekMi=k=>/^(dondurma|kavundondurma|maras)$/.test(k)||RSB.includes(RC[k]?.b)&&k!=='yem';
 /* sofralar: tek dokunuşla çiftlik malzemesinden 10 porsiyon. Ad, seviye, fiyat, malzeme */
 const MENU={
 mn_serpme:['Serpme kahvaltı',14,0,{yumurta:6,peynir:2,bal:2,domates:6}],

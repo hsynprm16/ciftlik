@@ -20,10 +20,10 @@
 - Eski restoranın yıldızı, masaları ve dekoru korunur. `ks.rs.v2` geçişin yapıldığını gösterir.
 
 ## Ortak çiftlik
-`ORTAK_SURUM` 10. Servis, stok ve para farkları toplanır. Aynı sofra, geliştirme ya da dekor iki kez ödenirse biri geri verilir. Ekibin aynı saatleri iki telefonda sayılırsa çoğu alınır, fazlası düşülür.
+`ORTAK_SURUM` 11 (fiyatlar iki telefonda aynı olsun diye fiyat değişince artırıldı). Servis, stok ve para farkları toplanır. Aynı sofra, geliştirme ya da dekor iki kez ödenirse biri geri verilir. Ekibin aynı saatleri iki telefonda sayılırsa çoğu alınır, fazlası düşülür.
 
 ## Denge
-Kasaba ve restoranın payı günlük üretimin yüzde 1-40 aralığında kalmalı (`denge.test.js`).
+Sofralar malzemesinin yüzde 80 ile 128 üstüne satılır, pahalı sofra daha kârlıdır; atölye yemeği yüzde 35 kâr bırakır (`rsKat`). Kasaba ve restoranın payı günlük üretimin yüzde 1-70 aralığında kalmalı (`denge.test.js`).
 
 ## Yapılmayanlar
 Eksik malzemeyi altınla tamamlama yok: çiftlikte üretmek anlamını korusun.

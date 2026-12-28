@@ -18,7 +18,9 @@ mn_kup:['Dondurma kupası',21,26000,{ahududu:4,dondurma:4,cilek:6}],
 mn_saray:['Saray sofrası',25,40000,{safran:2,ceviz:6,uzum:4}],
 mn_gurme:['Şefin tabağı',28,60000,{enginar:6,susam:6,limon:6}],
 mn_ziyafet:['Düğün ziyafeti',32,90000,{kusburnu:4,findik:8,incir:6}]};
-const MN_AD=10,RS_EN=8,RS_KAT=1.15,rsAd=k=>MENU[k]?MENU[k][0]:IT[k][0],rsDeg=k=>MENU[k]?Object.entries(MENU[k][3]).reduce((a,[m,n])=>a+degeri(m)*n,0)*1.2/MN_AD:degeri(k);
+const MN_AD=10,RS_EN=8,rsAd=k=>MENU[k]?MENU[k][0]:IT[k][0],rsDeg=k=>MENU[k]?Object.entries(MENU[k][3]).reduce((a,[m,n])=>a+degeri(m)*n,0)*1.2/MN_AD:degeri(k);
+/* satış katı: sofralar malzemesinin yüzde 80 üstünden başlar, listede ilerledikçe yüzde 128'e çıkar (kullanıcı güzel kâr istedi); atölye yemeği yüzde 35 kâr bırakır. Bahşiş buna eklenir */
+const MN_S=Object.keys(MENU),rsKat=k=>MENU[k]?1.5+.4*MN_S.indexOf(k)/(MN_S.length-1):1.35,rsHam=k=>rsDeg(k)/(MENU[k]?1.2:1);
 /* geliştirmeler: v her kademedeki değer, c bir sonraki kademenin fiyatı */
 const RSG={
 masa:{n:'Masa ve sandalye',v:[4,5,6,7,8,9,10,11,12,13,14,15,16],c:[1500,2000,2700,3700,5000,6700,9100,12300,16600,22400,30200,40800],oz:v=>`${v} masa. Çok masa, çok misafir demek.`,so:v=>`${v} masa`},
@@ -35,7 +37,7 @@ const RSD={masa:_rd('Masalar','Köy sofrası','Mumlu masa','Pembe pastane',[0,35
 const rdNe=(y,s=S)=>s.ks.rs.y[y]||(y==='masa'?'a':''),rdSay=s=>Object.keys(RSD).filter(y=>s.ks.rs.y[y]).length;
 const RSY=[0,150,600,2000,5000],RD_PUAN=140,UNLU_PUAN=40;
 const rsPuan=(s=S)=>s.ks.rs.p+RD_PUAN*rdSay(s),rsYildiz=(s=S)=>{const p=rsPuan(s);let n=0;while(n<5&&p>=RSY[n])n++;return n};
-const bahsis=(s,t)=>.02*rsYildiz(s)+.02*rdSay(s)+rsVal('konfor',s)+aletKat('semaver',s)+clEtki('garson',s,t),rsFiyat=(s,k,t)=>Math.round(rsDeg(k)*RS_KAT*(1+bahsis(s,t)));
+const bahsis=(s,t)=>.02*rsYildiz(s)+.02*rdSay(s)+rsVal('konfor',s)+aletKat('semaver',s)+clEtki('garson',s,t),rsFiyat=(s,k,t)=>Math.round(rsDeg(k)*rsKat(k)*(1+bahsis(s,t)));
 const rsStok=(s=S)=>Object.values(s.ks.rs.st).reduce((a,b)=>a+b,0),rsBos=(s,k)=>{const r=s.ks.rs;return r.st[k]||Object.keys(r.st).length<RS_EN?Math.max(0,rsVal('dolap',s)-(r.st[k]||0)):0};
 const rsMnAcik=(s,k)=>!!MENU[k]&&s.lv>=MENU[k][1]&&(!MENU[k][2]||!!s.ks.rs.mn[k]);
 

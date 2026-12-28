@@ -4,7 +4,7 @@ const landC=n=>Math.round((30*(n-5)**1.35)/10)*10,/* ambar 2000 üründen başla
 const W=3200,H=2240;
 const now=()=>Date.now();
 const fresh=()=>({v:1,u:4,ts:0,name:"Ahsen'in Çiftliği",coin:5000,inci:3,xp:0,lv:1,store:{bugday:3},cap:80,land:6,
- plots:Array.from({length:NP},(_,i)=>i<3?{c:'bugday',s:0,e:1,w:1}:null),an:{},bl:{mutfak:{s:3,q:[]},firin:{s:3,q:[]}},orders:[],tz:[null,null,null,null],te:null,ol:{n:6},ca:'',pet:{},env:{},yer:{},ar:{},kr:KR0(),gar:{},gub:1,tg:0,yp:{},mk:{d:'',s:{}},bo:{x:0,a:0},notes:[],dz:1,kg:1,ag:2,so:1,sd:0,su:SU_K[0],kz:[700,700],gun:{d:'',g:[],b:0},st:{},ac:{},
+ plots:Array.from({length:NP},(_,i)=>i<3?{c:'bugday',s:0,e:1,w:1}:null),an:{},bl:{mutfak:{s:3,q:[]},firin:{s:3,q:[]}},orders:[],tz:[null,null,null,null],te:null,ol:{n:6},ca:'',pet:{},env:{},yer:{},ar:{},kr:KR0(),gar:{},gub:1,tg:0,yp:{},us:{},mk:{d:'',s:{}},bo:{x:0,a:0},notes:[],dz:1,kg:1,ag:2,so:1,sd:0,su:SU_K[0],kz:[700,700],gun:{d:'',g:[],b:0},st:{},ac:{},
  decor:[{k:'lale',x:456,y:750,i:'ilk0'},{k:'lale',x:888,y:750,i:'ilk1'},{k:'kalpcali',x:900,y:894,i:'ilk2'},{k:'bank',x:456,y:846,i:'ilk3'}],gd:{},gi:'e0',gp:0,nord:0,gift:{d:'',n:0},hd:[],kim:{1:{},2:{}},hf:null,sev:{},yeni:0,...koyBos(),...ksBos(),set:{snd:1,amb:1,night:1,kar:1,yol:1,el:1,muz:1,sessiz:1}});
 const num=(v,d=0,m=1e15)=>Number.isFinite(+v)?Math.min(m,Math.max(0,+v)):d,arr=a=>Array.isArray(a)?a:[],obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};
 /* Kayıt temizliği ve eski sürümden geçiş: hiçbir ürün, hayvan, altın kaybolmaz */
@@ -34,7 +34,7 @@ function clean(o){const f=fresh();if(!o||typeof o!=='object'||o.v!==1)return f;c
  {const H=arr(o.hd).filter(q=>Object.hasOwn(HEDIYE,q?.k)&&(q.b===1||q.b===2)).map(q=>({i:q.i,k:q.k,b:q.b,m:String(q.m||'').slice(0,140),t:num(q.t),a:num(q.a)}));kimlikVer(H,q=>q.k+':'+q.t);const eski=new Set(H.filter(q=>q.a).sort((a,b)=>b.t-a.t||(a.i<b.i?1:-1)).slice(200));f.hd=H.filter(q=>!eski.has(q))}
  for(const b of[1,2])for(const k of KIMS){const n=num(o.kim?.[b]?.[k]);if(n)f.kim[b][k]=n}
  {const h=o.hf,w=want(h?.w);if(gunNo(h?.d)&&HAFTA[h.h]&&Object.keys(w).length){f.hf={d:h.d,h:h.h,w,p:{1:{},2:{}},o:h.o?1:0};for(const b of[1,2])for(const k in w){const n=num(h.p?.[b]?.[k])|0;if(n)f.hf.p[b][k]=n}}}
- Object.assign(f,koyTemiz(o),ksTemiz(o));f.coin+=rsIade(o);if(o.yp&&typeof o.yp==='object')for(const k of GK){const n=num(o.yp[k])|0;if(n)f.yp[k]=n}else gecmis(f);
+ Object.assign(f,koyTemiz(o),ksTemiz(o));f.coin+=rsIade(o);if(o.yp&&typeof o.yp==='object')for(const k of GK){const n=num(o.yp[k])|0;if(n)f.yp[k]=n}else gecmis(f);if(o.us&&typeof o.us==='object')for(const k in RC){const n=num(o.us[k])|0;if(n)f.us[k]=n}else gecmisUs(f);
  for(const b in f.bl)kimlikVer(f.bl[b].q,c=>c.r+':'+c.s);kimlikVer(f.decor,d=>d.k+':'+d.x+':'+d.y);
  f.so=o.so?1:0;eskiHatira(f);if(!(o.kg>=1))kareyeTasi(f);if(!(o.ag>=1))bahceTasi(f);suYer(f);if(f.lv>=YENI_LV)yeniYer(f);if(!(o.ag>=2))bahceDuz(f);f.ag=2;ekAgaclar(f);if(f.gi==='son'&&!f.gp||!f.gi)f.gi=sonraki(f);return f}
 /* eski kayıttaki kimliksiz öğeler her telefonda aynı kimliği alır */
@@ -45,6 +45,9 @@ const STG=new Set(AC.map(a=>a[0]).filter(k=>k!=='tezgah'&&k!=='kazan')),GK=[...n
 /* S.yp'den önceki kayıt: ne yapıldığı kayıttaki izlerden okunur. İzi hiç tutulmamış tek seferlik işler, oyuncu o seviyeyi geçtiyse yapılmış sayılır. */
 function gecmis(f){const say=o=>Object.keys(o||{}).length,al=f.ks.al,iz={tekne:Math.floor((f.st.sandik||0)/9),kat:f.ks.md.k-1,alet:Object.keys(ALET).reduce((a,k)=>a+(+al[k]||0),0),taki:Object.keys(TAKI).reduce((a,k)=>a+(+f.ks.cv[k]||0),0),parca:say(f.mz),esya:Object.values(f.ko.v).reduce((a,v)=>a+(v&&typeof v==='object'?say(v):1),0),ise:say(f.ks.cl),tarla:f.land-6,giysi:say(f.gar)},kesin=['tekne','kat','alet','taki','parca','esya'];
  for(const g of GO){const q=g[2];if(!GK.includes(q))continue;const b=q.split(':')[0];let n=Math.max(iz[q]||0,f.gd[g[0]]||!kesin.includes(q)&&f.lv>g[5]&&(b!=='pisir'||f.bl[RC[q.slice(6)].b])?g[3]:0,f.gi===g[0]?f.gp|0:0);if(b==='pisir'&&(f.store[q.slice(6)]||0)>0)n=Math.max(n,f.store[q.slice(6)]);if(n>(f.yp[q]||0))f.yp[q]=n}}
+/* S.us'tan önceki kayıt: bugüne dek yapılan toplam ürün, açık tariflere paylaştırılır (çabuk biten ve eski tarif çok pay alır). Tahmin olduğundan 3. yıldızı vermez. */
+function gecmisUs(f){const R=Object.keys(RC).filter(r=>r!=='yem'&&RC[r].d===undefined&&f.bl[RC[r].b]&&RC[r].lv<=f.lv),pay=r=>(f.lv-RC[r].lv+1)/(10+RC[r].t/DK),W=R.reduce((a,r)=>a+pay(r),0),n=num(f.st.pisir);
+ for(const r in RC){if(r==='yem')continue;const v=Math.min(uEsik(r)[2]-1,Math.max(R.includes(r)?Math.floor(n*pay(r)/W):0,f.yp['pisir:'+r]||0,f.store[r]||0));if(v>0)f.us[r]=v}}
 function sonraki(f){const g=GO.find(g=>!f.gd[g[0]]&&g[5]<=f.lv)||GO.find(g=>!f.gd[g[0]]&&g[5]<=f.lv+1);return g?g[0]:'son'}
 let _yt=0;let bekleT=0;const uretBekle=()=>now()<bekleT; // ortak kayıt gelmeden rastgele sipariş ve iş üretme
 function flush(){diskeYaz();if(typeof ORT!=='undefined')ORT?.degisti()}
@@ -95,16 +98,16 @@ const ups=[];function xp(n){if(S.bo.x>now())n=Math.round(n*1.5);if(kazanc('okul'
 const ripe=p=>p&&now()>=p.e;
 function avail(k){if(k==='yem')return false;if(CR[k])return S.lv>=CR[k].lv;const r=RC[k];if(r)return S.lv>=r.lv&&dostTarif(k)&&!!S.bl[r.b]&&Object.keys(r.in).every(avail);if(FISH[k])return S.lv>=FISH[k]&&(S.st.balik||0)>0;return Object.keys(GR).some(g=>GR[g].out===k&&S.an[g]?.length)}
 const avs=()=>Object.keys(IT).filter(avail);
-function newOrder(){const A=avs(),n=Math.min(A.length,1+(Math.random()*Math.min(3,1+S.lv/3)|0)),w={};let v=0;
- for(let i=0;i<n;i++){const B=A.filter(k=>!w[k]).sort((a,b)=>val(a)-val(b)),k=Math.random()<.45?B[Math.max(0,B.length-1-(Math.random()*7|0))]:pick(B),q=RC[k]?1+(Math.random()*(S.lv>6?2:1.3)|0):CR[k]?2+(Math.random()*(3+S.lv/3)|0):rint(1,3);w[k]=q;v+=q*val(k)}
- const used=S.orders.map(o=>o.f);let f;do f=Math.random()*8|0;while(used.includes(f));return{f,w,c:Math.round(v*1.5+6),x:Math.round(v/9)+3}}
+function newOrder(){const A=avs(),n=Math.min(A.length,1+(Math.random()*Math.min(3,1+S.lv/3)|0)),w={};let v=0,vy=0;
+ for(let i=0;i<n;i++){const B=A.filter(k=>!w[k]).sort((a,b)=>val(a)-val(b)),k=Math.random()<.45?B[Math.max(0,B.length-1-(Math.random()*7|0))]:pick(B),q=RC[k]?1+(Math.random()*(S.lv>6?2:1.3)|0):CR[k]?2+(Math.random()*(3+S.lv/3)|0):rint(1,3);w[k]=q;v+=q*val(k);vy+=q*sFiy(k)}
+ const used=S.orders.map(o=>o.f);let f;do f=Math.random()*8|0;while(used.includes(f));return{f,w,c:Math.round(vy*1.5+6),x:Math.round(v/9)+3}}
 const nOrd=()=>S.lv>=8?5:S.lv>=4?4:3;
 function refill(){let ch=0;if(uretBekle())return ch;while(S.orders.length<nOrd()){S.orders.push(S.orders.length||S.nord>3?newOrder():{f:0,w:{bugday:4},c:36,x:8});ch=1}S.orders=S.orders.map(o=>o.at&&now()>=o.at?(ch=1,newOrder()):o);
  if(S.lv>=5){const t=S.te;if(!t||t.at&&now()>=t.at){newBoat();ch=1}else if(t.cr&&now()>=t.end){S.te={at:now()+20*DK};ch=1}}return ch}
 const can=w=>Object.entries(w).every(([k,n])=>have(k)>=n);
 const crate=c=>have(c.k)>=c.n;
 function newBoat(){const A=avs().sort((a,b)=>val(a)-val(b)),K=[];while(K.length<Math.min(3,A.length)){const k=Math.random()<.5?A[Math.max(0,A.length-1-(Math.random()*9|0))]:pick(A);if(!K.includes(k))K.push(k)}
- const cr=[];for(const k of K){const n=RC[k]?rint(1,2):CR[k]?rint(4,6+(S.lv/3|0)):rint(2,4);for(let i=0;i<(S.lv>=9?3:2);i++)cr.push({k,n,d:0,c:Math.round(n*val(k)*1.6+8),x:Math.round(n*val(k)/8)+3})}S.te={cr,end:now()+14*SA};boatT=performance.now()}
+ const cr=[];for(const k of K){const n=RC[k]?rint(1,2):CR[k]?rint(4,6+(S.lv/3|0)):rint(2,4);for(let i=0;i<(S.lv>=9?3:2);i++)cr.push({k,n,d:0,c:Math.round(n*sFiy(k)*1.6+8),x:Math.round(n*val(k)/8)+3})}S.te={cr,end:now()+14*SA};boatT=performance.now()}
 function plant(i,k){const c=CR[k];if(S.coin<c.c)return bad('Bu tohum için altının yetmiyor. Buğday bedava!');S.coin-=c.c;const t=now();S.plots[i]={c:k,s:t,e:t+c.t,w:0};snd('ek');ev('ek:'+k);const[x,y]=pc(i);puff(x,y,'#8a5126');dirty();return true}
 /* gübreli tarla üçte iki fazla verir: 2 yerine 3, her üç tarladan birinde 4 ürün */
 const verim=p=>p.g?p.s%3?3:4:2;
@@ -129,20 +132,28 @@ function build(b){const d=BI[b];if(S.bl[b]||S.lv<d.lv||!pay(d.c))return;S.bl[b]=
 /* atölye ya da gübrelik işi, simgesi ve adı */
 const TRF=r=>RC[r]||GBT[r],isIk=r=>GBT[r]?'gubre':r;
 const doneQ=b=>S.bl[b]?S.bl[b].q.filter(c=>now()>=c.e):[],waitQ=b=>S.bl[b]?S.bl[b].q.filter(c=>now()<c.e):[];
+/* ustalık: toplanan her ürün sayılır, yeni yıldızlar tek pencerede kutlanır */
+let usYeni=[];const usEkle=r=>{const e=uYil(r);S.us[r]=(S.us[r]||0)+1;if(uYil(r)>e)usYeni.push(r)};
+const usNe=n=>n>2?'%20 daha çabuk, %20 daha pahalı':n>1?'%10 daha çabuk, %10 daha pahalı':'%10 daha çabuk';
+function usKutla(){if(!usYeni.length)return;const L=[...new Set(usYeni)];usYeni=[];snd('lv');modal('yildiz','Ustalık yıldızı!',L.length>1?'Bu ürünlerde ustalaştın.':'Bu üründe ustalaştın.',L.map(r=>`<li>${ic(r,56)}<span>${IT[r][0]}<br><b>${'★'.repeat(uYil(r))}</b> ${usNe(uYil(r))}</span></li>`).join(''))}
 /* bir binanın hazırları ambara: [toplanan, ambar doldu mu] */
-function binaTopla(b){const B=S.bl[b],[x,y]=pos(BK(b));let n=0,full=0;B.q=B.q.filter(c=>{if(now()<c.e)return true;if(GBT[c.r]){const q=GBT[c.r];S.gub+=q.g;xp(q.x);ev('pisir:gubre');fly('gubre',q.g,x-20+n*16,y-70-n*14);n++;return false}if(c.r==='yem'){S.ol.n+=4;xp(RC.yem.x);ev('pisir:yem');fly('yem',4,x-20+n*16,y-70-n*14);n++;return false}if(total()>=S.cap){full=1;return true}put(c.r,1);xp(RC[c.r].x);ev('pisir:'+c.r);fly(c.r,1,x-20+n*16,y-70-n*14);arc(c.r,x-10,y-60);n++;return false});return[n,full]}
-function collect(b){const[x,y]=pos(BK(b));kzGit(x+20,y+22);const[n,full]=binaTopla(b);if(n)snd('ok');if(full)bad(DOLU);dirty();return n}
+function binaTopla(b){const B=S.bl[b],[x,y]=pos(BK(b));let n=0,full=0;B.q=B.q.filter(c=>{if(now()<c.e)return true;if(GBT[c.r]){const q=GBT[c.r];S.gub+=q.g;xp(q.x);ev('pisir:gubre');fly('gubre',q.g,x-20+n*16,y-70-n*14);n++;return false}if(c.r==='yem'){S.ol.n+=4;xp(RC.yem.x);ev('pisir:yem');fly('yem',4,x-20+n*16,y-70-n*14);n++;return false}if(total()>=S.cap){full=1;return true}put(c.r,1);usEkle(c.r);xp(RC[c.r].x);ev('pisir:'+c.r);fly(c.r,1,x-20+n*16,y-70-n*14);arc(c.r,x-10,y-60);n++;return false});return[n,full]}
+function collect(b){const[x,y]=pos(BK(b));kzGit(x+20,y+22);const[n,full]=binaTopla(b);if(n)snd('ok');if(full)bad(DOLU);dirty();usKutla();return n}
 /* "Hepsini topla": açık binadan başlayıp hazır ürünü olan bütün binaları toplar */
-function hepsiTopla(b){const[x,y]=pos(BK(b));kzGit(x+20,y+22);let n=0,bn=0,full=0;for(const k of[b,...Object.keys(S.bl).filter(k=>k!==b)]){if(!doneQ(k).length)continue;const[m,f]=binaTopla(k);n+=m;bn+=m?1:0;full||=f}if(n)snd('ok');if(full)bad(DOLU);else if(bn>1)toast(`${bn} binadan ${n} ürün toplandı.`);dirty();return n}
+function hepsiTopla(b){const[x,y]=pos(BK(b));kzGit(x+20,y+22);let n=0,bn=0,full=0;for(const k of[b,...Object.keys(S.bl).filter(k=>k!==b)]){if(!doneQ(k).length)continue;const[m,f]=binaTopla(k);n+=m;bn+=m?1:0;full||=f}if(n)snd('ok');if(full)bad(DOLU);else if(bn>1)toast(`${bn} binadan ${n} ürün toplandı.`);dirty();usKutla();return n}
 /* yel değirmeni onarılınca un, şeker ve yağ daha çabuk olur */
 /* tencere ve aşçı yemeklerin süresini kısaltır */
-const sureR=r=>Math.round(TRF(r).t*(TRF(r).b==='degirmen'&&kazanc('degirmen')?2/3:1)*(yemekMi(r)?aletKat('tencere')*(1-clEtki('asci',S,now())):1));
-function produce(r){const o=TRF(r),b=o.b,B=S.bl[b];if(!B||S.lv<o.lv||!dostTarif(r))return;/* biten ürün toplanana kadar yerini tutar */if(B.q.length>=B.s)return bad(doneQ(b).length?'Yer kalmadı. Önce hazır olanları topla.':'Sıra dolu. Biraz bekle ya da yeni yer aç.');if(!can(o.in))return bad('Malzeme eksik.');if(o.tg>S.tg)return bad('Taze gübre eksik. Hayvanların ürününü topladıkça birikir.');if(o.tg)S.tg-=o.tg;for(const k in o.in)take(k,o.in[k]);const s=Math.max(now(),...B.q.map(c=>c.e));B.q.push({r,s,e:s+sureR(r),i:yeniKimlik()});snd('ek');dirty()}
+const sureR=r=>Math.round(TRF(r).t*(TRF(r).b==='degirmen'&&kazanc('degirmen')?2/3:1)*(yemekMi(r)?aletKat('tencere')*(1-clEtki('asci',S,now())):1)*US_H[uYil(r)]);
+function produce(r){const o=TRF(r),b=o.b,B=S.bl[b];if(!B||S.lv<o.lv||!dostTarif(r))return;/* biten ürün toplanana kadar yerini tutar */if(B.q.length>=B.s)return bad(doneQ(b).length?'Yer kalmadı. Önce hazır olanları topla.':'Sıra dolu. Biraz bekle ya da yeni yer aç.');if(!can(o.in))return bad('Malzeme eksik.');if(o.tg>S.tg)return bad('Taze gübre eksik. Hayvanların ürününü topladıkça birikir.');sirayaKoy(r);snd('ek');dirty()}
+function sirayaKoy(r){const o=TRF(r),B=S.bl[o.b];if(o.tg)S.tg-=o.tg;for(const k in o.in)take(k,o.in[k]);const s=Math.max(now(),...B.q.map(c=>c.e));B.q.push({r,s,e:s+sureR(r),i:yeniKimlik()})}
+/* "Doldur": boş yerleri malzeme yettiğince aynı işle doldurur */
+const doldurN=r=>{const o=TRF(r),B=S.bl[o.b];return!B||S.lv<o.lv||!dostTarif(r)?0:Math.max(0,Math.min(B.s-B.q.length,o.tg?Math.floor(S.tg/o.tg):99,...Object.entries(o.in).map(([k,n])=>Math.floor(have(k)/n))))};
+function doldurSira(r){const n=doldurN(r);if(!n)return produce(r);for(let i=0;i<n;i++)sirayaKoy(r);snd('ek');toast(`${n} ${kc(TRF(r).n||IT[r][0])} sıraya girdi.`);dirty()}
 function rush(b){const q=waitQ(b);if(!q.length)return;const c=q[0],d=c.e-now(),k=incC(d,10*DK);if(!payI(k))return;c.e=now();for(const z of q.slice(1)){z.s-=d;z.e-=d}snd('para');dirty()}
 function deliver(i){const o=S.orders[i];if(!o||o.at||!can(o.w))return;for(const k in o.w)take(k,o.w[k]);const kz=artis(Math.round(o.c*aletKat('terazi')));earn(kz);S.orders[i]={at:now()+20*SN};S.nord++;dostArt(S,o.f,2);xp(o.x);ev('siparis');snd('para');truck=performance.now();fly('para',kz,640,1180);toast(`${FO[o.f][0]} teşekkür etti: ${nf(kz)} altın`);dirty()}
 function fill(i){const t=S.te,c=t?.cr?.[i];if(!c||c.d||!crate(c))return;take(c.k,c.n);c.d=1;c.c=artis(c.c);earn(c.c);xp(c.x);ev('sandik');snd('para');fly('para',c.c,1085,180);if(t.cr.every(c=>c.d)){const b=Math.round(t.cr.reduce((a,c)=>a+c.c,0)*.25);earn(b);S.inci+=2;S.te={at:now()+25*DK};boatT=performance.now();ev('tekne');snd('duduk');closeS();go(1040,260);modal('tekne','Tekne doldu!','Kaptan çok memnun, limana doğru yola çıktı.',`<li>${ic('para',56)}${nf(b)} altın</li><li>${ic('inci',56)}2 inci</li>`)}dirty()}
 /* tezgâh: fiyat arttıkça müşteri daha geç gelir, satış oyun kapalıyken de sürer */
-const sellT=(k,n,c)=>{const r=c/(n*val(k));return(1.5+3*Math.random())*DK*(r<=1?r:r**4)};
+const sellT=(k,n,c)=>{const r=c/(n*sFiy(k));return(1.5+3*Math.random())*DK*(r<=1?r:r**4)};
 function putStall(i,k,n,c){if(S.tz[i]||have(k)<n||n<1)return;take(k,n);S.tz[i]={k,n,c,e:now()+sellT(k,n,c),f:Math.random()*8|0};snd('ok');ev('tezgah');toast(`${n} ${kc(IT[k][0])} tezgâhta. Müşteri bekleniyor.`);dirty()}
 function grab(i){const z=S.tz[i];if(!z||now()<z.e)return;S.tz[i]=null;earn(z.c);say('tezgah',1);xp(2+Math.round(z.c/40));snd('para');{const[x,y]=pos('tezgah');fly('para',z.c,x,y-60)}toast(`${FO[z.f][0]} aldı: ${nf(z.c)} altın`);dirty()}
 function unstall(i){const z=S.tz[i];if(!z||now()>=z.e)return;if(!put(z.k,z.n))return;S.tz[i]=null;snd('ek');dirty()}
@@ -155,7 +166,7 @@ function love(k){const p=RT.pet[k],ad=k==='kedi'?'Pamuk':PET[k].s;for(const d of
 /* misafirler */
 let GU=[],guT=12;const DURF=[[128,62],[48,74],[-24,56]],dur=i=>{const[x,y]=pos('ev');return[x+DURF[i][0],y+DURF[i][1]]},gyol=()=>{const[x,y]=pos('ev');return[[x+371,1188],[x+371,y+59]]};
 function newGuest(){const yer=DURF.map((_,i)=>i).filter(i=>!GU.some(g=>g.i===i));if(!yer.length||S.lv<3)return;const L1=avs().filter(have),A=L1.length&&Math.random()<.75?L1:avs(),k=pick(A);if(!k)return;const m=have(k),n=RC[k]?1:rint(1,Math.max(1,Math.min(4,m||3))),used=GU.map(g=>g.f);let f;do f=Math.random()*8|0;while(used.includes(f));
- GU.push({f,k,n,c:Math.max(3,Math.round(n*val(k)*rnd(1.15,1.7))),i:pick(yer),x:pos('ev')[0]+96,y:1210,yol:gyol(),go:1,fx:1,b:0,sab:150})}
+ GU.push({f,k,n,c:Math.max(3,Math.round(n*sFiy(k)*rnd(1.15,1.7))),i:pick(yer),x:pos('ev')[0]+96,y:1210,yol:gyol(),go:1,fx:1,b:0,sab:150})}
 function sellGuest(g){if(have(g.k)<g.n)return bad(`Ambarda ${g.n} ${kc(IT[g.k][0])} yok.`);take(g.k,g.n);g.c=artis(g.c);earn(g.c);xp(3+Math.round(g.c/25));dostArt(S,g.f,1);ev('misafir');snd('para');fly('para',g.c,g.x,g.y-60);heart(g.x,g.y-60);leave(g);toast(`${FO[g.f][0]}: Eline sağlık!`);dirty()}
 const leave=g=>{g.git=1;g.yol=[...gyol().reverse(),[pos('ev')[0]+620,1212]]};
 /* ---------- Karakter, çarşı, arazi ---------- */

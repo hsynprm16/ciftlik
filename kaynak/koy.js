@@ -76,7 +76,7 @@ const TREN_KAL=6*SA,TREN_ARA=2*SA;
 const trenOdul=y=>Math.round(y.reduce((a,q)=>a+q.c,0)*.25);
 function trenF(s,t){if(!kazanc('istasyon',s))return false;if(s.tr&&!s.tr.at&&t>=s.tr.end){s.tr={at:t+TREN_ARA};return true}if(s.tr&&!(s.tr.at<=t))return false;
  const A=acikUrun(s).sort((a,b)=>degeri(a)-degeri(b)),F=[0,1,2,3,4,5,6,7].sort(()=>Math.random()-.5),K=[];while(K.length<Math.min(4,A.length)){const k=A[Math.random()<.6?Math.max(0,A.length-1-(Math.random()*12|0)):Math.random()*A.length|0];if(!K.includes(k))K.push(k)}
- s.tr={end:t+TREN_KAL,y:K.map((k,i)=>{const n=RC[k]?1+(Math.random()*2|0):CR[k]?4+(Math.random()*5|0):2+(Math.random()*3|0);return{f:F[i],k,n,c:Math.round(n*degeri(k)*1.7+12),x:Math.round(n*degeri(k)/8)+4,d:0}})};return true}
+ s.tr={end:t+TREN_KAL,y:K.map((k,i)=>{const n=RC[k]?1+(Math.random()*2|0):CR[k]?4+(Math.random()*5|0):2+(Math.random()*3|0);return{f:F[i],k,n,c:Math.round(n*sFiy(k,s)*1.7+12),x:Math.round(n*degeri(k)/8)+4,d:0}})};return true}
 function trenVerF(s,i,t){const q=s.tr?.y?.[i];if(!q||q.d||elde(s,q.k)<q.n)return null;cik(s,q.k,q.n);q.d=1;s.coin+=q.c;const L=s.tr.y,b=L.every(q=>q.d);let ek=0;if(b){ek=trenOdul(L);s.coin+=ek;s.inci+=2;s.tr={at:t+TREN_ARA}}return{c:q.c,x:q.x,f:q.f,bitti:b,ek}}
 
 /* ---- köy pazarı: haftanın üç ürünü ---- */
@@ -85,7 +85,7 @@ function pazarHafta(h,s=S){if(s.pz.h===h&&s.pz.u.length)return s.pz.u;let q=Math
  const A=Object.keys(IT).filter(k=>k!=='yem'&&RC[k]?.d===undefined&&sevAc(k)<=Math.max(5,s.lv-1)).sort((a,b)=>degeri(b)-degeri(a)||(a<b?-1:1)).slice(0,24),U=[];while(U.length<Math.min(3,A.length)){const k=A[Math.floor(r()*A.length)];if(!U.includes(k))U.push(k)}
  s.pz={...s.pz,h,u:U};return U}
 const pazarKalan=(g,s=S)=>yeniGun(s.pz.d,g)?PAZAR_GUN:Math.max(0,PAZAR_GUN-s.pz.n);
-function pazarF(s,k,n,h,g){if(!pazarHafta(h,s).includes(k))return null;n=Math.min(n,elde(s,k),pazarKalan(g,s));if(!(n>0))return null;if(yeniGun(s.pz.d,g)){s.pz.d=g;s.pz.n=0}s.pz.n+=n;cik(s,k,n);const c=Math.round(n*degeri(k)*PAZAR_KAT);s.coin+=c;return{n,altin:c}}
+function pazarF(s,k,n,h,g){if(!pazarHafta(h,s).includes(k))return null;n=Math.min(n,elde(s,k),pazarKalan(g,s));if(!(n>0))return null;if(yeniGun(s.pz.d,g)){s.pz.d=g;s.pz.n=0}s.pz.n+=n;cik(s,k,n);const c=Math.round(n*sFiy(k,s)*PAZAR_KAT);s.coin+=c;return{n,altin:c}}
 
 /* ---- müze ---- */
 const parcaAltin=s=>60+s.lv*20;

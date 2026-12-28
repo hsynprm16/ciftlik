@@ -17,16 +17,16 @@ mum:['Lavanta mumu',520],sabun:['Lavanta sabunu',980],gulsuyu:['Gül suyu',1320]
 enginar:['Enginar',300],susam:['Susam',165],kusburnu:['Kuşburnu',440],findik:['Fındık',200],incir:['İncir',270],enginarz:['Zeytinyağlı enginar',1150],simit:['Simit',570],kuruincir:['Kuru incir',1050],incirrecel:['İncir reçeli',1120],kuruyemis:['Karışık kuruyemiş',930],helva:['Susam helvası',1050],cezerye:['Cezerye',1000],kusburnucay:['Kuşburnu çayı',1140],pestil:['Cevizli pestil',1450],incirtatli:['İncir tatlısı',1060],findikezme:['Fındık ezmesi',1200],sepet:['Köy sepeti',4500],
 tarhana:['Tarhana çorbası',270],gozleme:['Gözleme',380],meyvesalata:['Meyve salatası',370],keskek:['Keşkek',430],pankek:['Ballı pankek',330],balikekmek:['Balık ekmek',270],kandil:['Kandil simidi',560],kolonya:['Lavanta kolonyası',1000]};
 const GR={ // hayvanlar, ağaçlar, kovanlar
-tavuk:{n:'Tavuk',lv:2,c:60,max:4,t:3*DK,out:'yumurta',q:1,feed:['bugday',1],x:3,pen:[582,655]},
-inek:{n:'İnek',lv:4,c:200,max:3,t:10*DK,out:'sut',q:1,feed:['misir',1],x:8,pen:[824,655]},
+tavuk:{n:'Tavuk',lv:2,c:60,max:8,t:3*DK,out:'yumurta',q:1,feed:['bugday',1],x:3,pen:[582,655]},
+inek:{n:'İnek',lv:4,c:200,max:6,t:10*DK,out:'sut',q:1,feed:['misir',1],x:8,pen:[824,655]},
 elma:{n:'Elma ağacı',lv:4,c:180,max:3,t:25*DK,out:'elma',q:3,x:8,at:[[392,985],[322,1018],[398,1068]]},
 zeytin:{n:'Zeytin ağacı',lv:5,c:250,max:3,t:30*DK,out:'zeytin',q:3,x:10,at:[[545,1000],[478,1040],[606,1050]]},
-koyun:{n:'Koyun',lv:6,c:350,max:3,t:25*DK,out:'yun',q:1,feed:['havuc',2],x:16,pen:[822,1030]},
+koyun:{n:'Koyun',lv:6,c:350,max:6,t:25*DK,out:'yun',q:1,feed:['havuc',2],x:16,pen:[822,1030]},
 seftali:{n:'Şeftali ağacı',lv:7,c:320,max:3,t:45*DK,out:'seftali',q:3,x:13,at:[[530,1112],[592,1140],[462,1150]]},
 ari:{n:'Arı kovanı',lv:8,c:420,max:3,t:40*DK,out:'bal',q:1,x:14,at:[[838,1130],[882,1148],[926,1126]]},
-keci:{n:'Keçi',lv:9,c:450,max:3,t:35*DK,out:'kecisut',q:1,feed:['havuc',3],x:18,pen:[1085,1030]},
+keci:{n:'Keçi',lv:9,c:450,max:6,t:35*DK,out:'kecisut',q:1,feed:['havuc',3],x:18,pen:[1085,1030]},
 kiraz:{n:'Kiraz ağacı',lv:10,c:480,max:3,t:SA,out:'kiraz',q:3,x:18,at:[[322,1105],[388,1146],[300,1166]]},
-tiftik:{n:'Ankara tavşanı',lv:15,c:1100,max:3,t:50*DK,out:'tiftikyun',q:1,feed:['havuc',4],x:34,pen:[1335,1060]},nar:{n:'Nar ağacı',lv:18,c:1300,max:3,t:80*DK,out:'nar',q:3,x:30,at:[[272,1330],[312,1400],[272,1466]]},limon:{n:'Limon ağacı',lv:20,c:1500,max:3,t:80*DK,out:'limon',q:3,x:34,at:[[735,1440],[790,1492],[730,1520]]},manda:{n:'Manda',lv:22,c:1700,max:3,t:SA,out:'mandasut',q:1,feed:['misir',4],x:46,pen:[1565,1060]},ceviz:{n:'Ceviz ağacı',lv:23,c:1900,max:3,t:100*DK,out:'ceviz',q:3,x:44,at:[[1275,1340],[1345,1385],[1275,1450]]},findik:{n:'Fındık ağacı',lv:27,c:2600,max:3,t:90*DK,out:'findik',q:3,x:52,at:[[560,1720],[632,1756],[560,1800]]},incir:{n:'İncir ağacı',lv:29,c:2800,max:3,t:2*SA,out:'incir',q:3,x:68,at:[[770,1720],[842,1756],[770,1800]]}};
+tiftik:{n:'Ankara tavşanı',lv:15,c:1100,max:6,t:50*DK,out:'tiftikyun',q:1,feed:['havuc',4],x:34,pen:[1335,1060]},nar:{n:'Nar ağacı',lv:18,c:1300,max:3,t:80*DK,out:'nar',q:3,x:30,at:[[272,1330],[312,1400],[272,1466]]},limon:{n:'Limon ağacı',lv:20,c:1500,max:3,t:80*DK,out:'limon',q:3,x:34,at:[[735,1440],[790,1492],[730,1520]]},manda:{n:'Manda',lv:22,c:1700,max:6,t:SA,out:'mandasut',q:1,feed:['misir',4],x:46,pen:[1565,1060]},ceviz:{n:'Ceviz ağacı',lv:23,c:1900,max:3,t:100*DK,out:'ceviz',q:3,x:44,at:[[1275,1340],[1345,1385],[1275,1450]]},findik:{n:'Fındık ağacı',lv:27,c:2600,max:3,t:90*DK,out:'findik',q:3,x:52,at:[[560,1720],[632,1756],[560,1800]]},incir:{n:'İncir ağacı',lv:29,c:2800,max:3,t:2*SA,out:'incir',q:3,x:68,at:[[770,1720],[842,1756],[770,1800]]}};
 const BI={ // atölyeler: seviye, fiyat, yer
 mutfak:{n:'Mutfak',lv:3,c:0,at:[620,530]},firin:{n:'Fırın',lv:2,c:0,at:[1085,650]},sut:{n:'Süthane',lv:4,c:250,at:[1275,650]},recel:{n:'Reçel evi',lv:5,c:450,at:[1465,650]},dokuma:{n:'Dokuma evi',lv:6,c:650,at:[1275,865]},degirmen:{n:'Değirmen',lv:7,c:850,at:[1085,865]},sabun:{n:'Sabunhane',lv:11,c:1800,at:[1465,865]},tatlici:{n:'Tatlıcı',lv:13,c:2600,at:[1655,650]},serbetci:{n:'Şerbetçi',lv:17,c:4200,at:[1655,865]},kuruyemis:{n:'Kuruyemişçi',lv:27,c:9000,at:[1120,1780]}};
 const YENI_LV=25; // bu seviyeye kadar yeni bina ve ağaçların yeri haritada görünmez ve yer kaplamaz

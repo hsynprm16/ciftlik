@@ -44,4 +44,5 @@ const KSG={insa:0,sofra:'restoran',kaz:'maden',kat:'maden',alet:'atolye',taki:'a
 function ksGorev(a,k){const b=a==='insa'?k:KSG[a],p=KSB[b].at;if(sahne===b)return a==='sofra'?openS('kmenu'):toast(goal()[1]+': '+S.gp+'/'+goal()[3]);
  if(b==='restoran'){goK(b,-30);return setTimeout(()=>{if(evde()&&!sheet&&!acik()&&!_gec)rsDokun()},evde()?700:1300)}koyeGit(()=>{cam2={x:p[0],y:p[1],z:Math.max(Z,.85)};vel=[0,0];setTimeout(()=>{if(sahne==='koy'&&!sheet&&!acik())ksAc(b)},still.matches?0:600)})}
 /* yeniler: güncelleme haberi */
-const ksYollar=()=>['maden','restoran','pansiyon'].filter(b=>ksVar(b)).map(b=>[b,b,KSB[b].n]);
+/* restoran çiftlikte durur, yol listesinde yer almaz */
+const ksYollar=()=>['maden','pansiyon'].filter(b=>ksVar(b)).map(b=>[b,b,KSB[b].n]);

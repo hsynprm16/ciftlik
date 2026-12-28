@@ -22,7 +22,7 @@ test('eski kayda geçtiği seviyelerin hatıraları bir kez verilir',()=>{const 
  // güncellenmiş telefon, eski sürümün yazdığı ortak kayıtla birleşir
  const m=bir(f,c,f);assert.deepEqual(m.env,c.env);assert.equal(m.so,1);assert.deepEqual(bir(f,c,m).env,c.env);assert.deepEqual(bir(m,m,c).env,c.env)});
 test('iki yeni hayvan da kalır',()=>{const[t,y,u]=uc({an:{tavuk:[{e:1}]}});y.an.tavuk.push({e:2});u.an.tavuk.push({e:3});assert.deepEqual(bir(t,y,u).an.tavuk.map(a=>a.e),[1,3,2])});
-test('sığmayan hayvanın parası iade edilir',()=>{const c=O.GR.tavuk.c,[t,y,u]=uc({an:{tavuk:[{e:1},{e:1},{e:1}]}});for(const s of[y,u]){s.an.tavuk.push({e:2});s.coin-=c*4}const m=bir(t,y,u);assert.equal(m.an.tavuk.length,4);assert.equal(m.coin,1000-c*4)});
+test('sığmayan hayvanın parası iade edilir',()=>{const c=O.GR.tavuk.c,M=O.GR.tavuk.max,[t,y,u]=uc({an:{tavuk:Array.from({length:M-1},()=>({e:1}))}});for(const s of[y,u]){s.an.tavuk.push({e:2});s.coin-=c*M}const m=bir(t,y,u);assert.equal(m.an.tavuk.length,M);assert.equal(m.coin,1000-c*M)});
 test('aynı evcil hayvanda para iade',()=>{const[t,y,u]=uc();for(const s of[y,u]){s.pet.kopek=1;s.coin-=O.PET.kopek.c}const m=bir(t,y,u);assert.equal(m.pet.kopek,1);assert.equal(m.coin,1000-O.PET.kopek.c)});
 test('aynı tarla arazisi iki kez alınırsa para iade',()=>{const c=O.landC(6),[t,y,u]=uc();for(const s of[y,u]){s.land=7;s.coin-=c}const m=bir(t,y,u);assert.equal(m.land,7);assert.equal(m.coin,1000-c)});
 test('toplanan ürün sıraya geri gelmez',()=>{const[t,y,u]=uc({bl:{firin:{s:3,q:[{r:'ekmek',s:0,e:1,i:'a'}]}}});y.bl.firin.q=[];u.bl.firin.q.push({r:'ekmek',s:1,e:9,i:'b'});assert.deepEqual(bir(t,y,u).bl.firin.q.map(c=>c.i),['b'])});

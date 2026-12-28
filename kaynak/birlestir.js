@@ -39,7 +39,7 @@ function haftaBirlestir(t,y,u){if(!y||!u)return y||u||null;if(y.d!==u.d)return g
 function birlestir(T,Y,U,simdi){[T,Y,U]=JSON.parse(JSON.stringify([T,Y,U]));[T,Y,U].forEach(eskiHatira);const M={...U};let altin=0,inci=0;
  for(const k of['name','v','u','mk','gift','ca','gi','yeni'])M[k]=tekSec(T[k],Y[k],U[k]);
  for(const k of['gub','cap','nord','tg'])M[k]=farkTop(T[k],Y[k],U[k]);M.tg=Math.min(TG_M,M.tg);
- M.store=farkMap(T.store,Y.store,U.store);M.env=farkMap(T.env,Y.env,U.env);M.st=farkMap(T.st,Y.st,U.st,1);M.ol={n:farkTop(T.ol?.n,Y.ol?.n,U.ol?.n)};
+ M.store=farkMap(T.store,Y.store,U.store);M.env=farkMap(T.env,Y.env,U.env);M.st=farkMap(T.st,Y.st,U.st,1);M.yp=farkMap(T.yp,Y.yp,U.yp);M.ol={n:farkTop(T.ol?.n,Y.ol?.n,U.ol?.n)};
  for(const k of['ac','sev','bo'])M[k]=enMap(Y[k],U[k]);
  for(const k of['plots','orders','tz'])M[k]=Array.from({length:Math.max(Y[k].length,U[k].length)},(_,i)=>i>=U[k].length?Y[k][i]:i>=Y[k].length?U[k][i]:tekSec(T[k][i],Y[k][i],U[k][i])??null);
  M.dz=Math.max(+Y.dz||0,+U.dz||0);M.ag=Math.max(+Y.ag||0,+U.ag||0);M.yer=tekMap(T.yer,Y.yer,U.yer);M.decor=kimlikListe(T.decor,Y.decor,U.decor);

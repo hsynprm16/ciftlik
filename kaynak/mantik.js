@@ -4,7 +4,7 @@ const landC=n=>Math.round((30*(n-5)**1.35)/10)*10,/* ambar 2000 üründen başla
 const W=3200,H=2240;
 const now=()=>Date.now();
 const fresh=()=>({v:1,u:4,ts:0,name:"Ahsen'in Çiftliği",coin:5000,inci:3,xp:0,lv:1,store:{bugday:3},cap:80,land:6,
- plots:Array.from({length:NP},(_,i)=>i<3?{c:'bugday',s:0,e:1,w:1}:null),an:{},bl:{mutfak:{s:3,q:[]},firin:{s:3,q:[]}},orders:[],tz:[null,null,null,null],te:null,ol:{n:6},ca:'',pet:{},env:{},yer:{},ar:{},kr:KR0(),gar:{},gub:1,tg:0,mk:{d:'',s:{}},bo:{x:0,a:0},notes:[],dz:1,kg:1,ag:2,so:1,sd:0,su:SU_K[0],kz:[700,700],gun:{d:'',g:[],b:0},st:{},ac:{},
+ plots:Array.from({length:NP},(_,i)=>i<3?{c:'bugday',s:0,e:1,w:1}:null),an:{},bl:{mutfak:{s:3,q:[]},firin:{s:3,q:[]}},orders:[],tz:[null,null,null,null],te:null,ol:{n:6},ca:'',pet:{},env:{},yer:{},ar:{},kr:KR0(),gar:{},gub:1,tg:0,yp:{},mk:{d:'',s:{}},bo:{x:0,a:0},notes:[],dz:1,kg:1,ag:2,so:1,sd:0,su:SU_K[0],kz:[700,700],gun:{d:'',g:[],b:0},st:{},ac:{},
  decor:[{k:'lale',x:456,y:750,i:'ilk0'},{k:'lale',x:888,y:750,i:'ilk1'},{k:'kalpcali',x:900,y:894,i:'ilk2'},{k:'bank',x:456,y:846,i:'ilk3'}],gd:{},gi:'e0',gp:0,nord:0,gift:{d:'',n:0},hd:[],kim:{1:{},2:{}},hf:null,sev:{},yeni:0,...koyBos(),...ksBos(),set:{snd:1,amb:1,night:1,kar:1,yol:1,el:1,muz:1}});
 const num=(v,d=0,m=1e15)=>Number.isFinite(+v)?Math.min(m,Math.max(0,+v)):d,arr=a=>Array.isArray(a)?a:[],obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};
 /* Kayıt temizliği ve eski sürümden geçiş: hiçbir ürün, hayvan, altın kaybolmaz */
@@ -12,7 +12,7 @@ function clean(o){const f=fresh();if(!o||typeof o!=='object'||o.v!==1)return f;c
  f.dz=o.dz?1:0;f.sd=num(o.sd,0,SU_F.length)|0;f.su=num(o.su,SU_K[f.sd],SU_K[f.sd])|0;for(const k of['ts','coin','xp','gp','inci','nord'])f[k]=num(o[k],f[k]);
  f.lv=Math.max(1,num(o.lv,1,99)|0);f.cap=Math.max(CAP0,num(o.cap,CAP0,CAP_M)+(old?20:0));f.land=Math.max(6,num(o.land,6,NP)|0);f.name=String(o.name||f.name).slice(0,24);
  f.store={};for(const k in IT)if(o.store?.[k]>0)f.store[k]=num(o.store[k])|0;
- f.plots=f.plots.map((_,i)=>{const p=o.plots?.[i];return p&&CR[p.c]&&i<f.land?{c:p.c,s:num(p.s),e:num(p.e),w:p.w?1:0}:null});
+ f.plots=f.plots.map((_,i)=>{const p=o.plots?.[i];return p&&CR[p.c]&&i<f.land?{c:p.c,s:num(p.s),e:num(p.e),w:p.w?1:0,...(p.g?{g:1}:{})}:null});
  for(const g in GR)if(Array.isArray(o.an?.[g]))f.an[g]=o.an[g].slice(0,GR[g].max).map(a=>({e:num(a?.e)}));
  for(const b in BI){const q=o.bl?.[b];if(q)f.bl[b]={s:Math.min(3+SIRA_F.length,Math.max(3,num(q.s,3)|0)),q:arr(q.q).filter(c=>TRF(c?.r)?.b===b).slice(0,32).map(c=>({r:c.r,s:num(c.s),e:num(c.e),i:c.i}))};else if(old&&f.lv>=BI[b].lv)f.bl[b]={s:3,q:[]}}
  if(old){if(num(o.slots)>2){f.bl.mutfak.s=4;f.bl.firin.s=4}for(const c of arr(o.cook))if(RC[c?.r]){const b=RC[c.r].b;(f.bl[b]??={s:3,q:[]}).q.push({r:c.r,s:num(c.s),e:num(c.e)})}for(const b in f.bl)f.bl[b].q.sort((a,b)=>a.e-b.e)}
@@ -34,12 +34,17 @@ function clean(o){const f=fresh();if(!o||typeof o!=='object'||o.v!==1)return f;c
  {const H=arr(o.hd).filter(q=>Object.hasOwn(HEDIYE,q?.k)&&(q.b===1||q.b===2)).map(q=>({i:q.i,k:q.k,b:q.b,m:String(q.m||'').slice(0,140),t:num(q.t),a:num(q.a)}));kimlikVer(H,q=>q.k+':'+q.t);const eski=new Set(H.filter(q=>q.a).sort((a,b)=>b.t-a.t||(a.i<b.i?1:-1)).slice(200));f.hd=H.filter(q=>!eski.has(q))}
  for(const b of[1,2])for(const k of KIMS){const n=num(o.kim?.[b]?.[k]);if(n)f.kim[b][k]=n}
  {const h=o.hf,w=want(h?.w);if(gunNo(h?.d)&&HAFTA[h.h]&&Object.keys(w).length){f.hf={d:h.d,h:h.h,w,p:{1:{},2:{}},o:h.o?1:0};for(const b of[1,2])for(const k in w){const n=num(h.p?.[b]?.[k])|0;if(n)f.hf.p[b][k]=n}}}
- Object.assign(f,koyTemiz(o),ksTemiz(o));f.coin+=rsIade(o);
+ Object.assign(f,koyTemiz(o),ksTemiz(o));f.coin+=rsIade(o);if(o.yp&&typeof o.yp==='object')for(const k of GK){const n=num(o.yp[k])|0;if(n)f.yp[k]=n}else gecmis(f);
  for(const b in f.bl)kimlikVer(f.bl[b].q,c=>c.r+':'+c.s);kimlikVer(f.decor,d=>d.k+':'+d.x+':'+d.y);
  f.so=o.so?1:0;eskiHatira(f);if(!(o.kg>=1))kareyeTasi(f);if(!(o.ag>=1))bahceTasi(f);suYer(f);if(f.lv>=YENI_LV)yeniYer(f);if(!(o.ag>=2))bahceDuz(f);f.ag=2;ekAgaclar(f);if(f.gi==='son'&&!f.gp||!f.gi)f.gi=sonraki(f);return f}
 /* eski kayıttaki kimliksiz öğeler her telefonda aynı kimliği alır */
 function kimlikVer(L,ad){const v=new Set();L.forEach((q,n)=>{let i=q.i?String(q.i).slice(0,60):ad(q)+':'+n;while(v.has(i))i+='+';v.add(i);q.i=i})}
 const want=w=>Object.fromEntries(Object.entries(obj(w)).filter(([k])=>IT[k]).map(([k,v])=>[k,Math.max(1,num(v)|0)]));
+/* sayacı S.yp'de tutulan görev işleri; STG: başarım sayacı olanlar (tezgâhın sayacı satışı sayar, görev ürün koymayı ister) */
+const STG=new Set(AC.map(a=>a[0]).filter(k=>k!=='tezgah'&&k!=='kazan')),GK=[...new Set(GO.map(g=>g[2]))].filter(k=>!STG.has(k)&&!/^(al|kur|insa|arsa)(:|$)/.test(k));
+/* S.yp'den önceki kayıt: ne yapıldığı kayıttaki izlerden okunur. İzi hiç tutulmamış tek seferlik işler, oyuncu o seviyeyi geçtiyse yapılmış sayılır. */
+function gecmis(f){const say=o=>Object.keys(o||{}).length,al=f.ks.al,iz={tekne:Math.floor((f.st.sandik||0)/9),kat:f.ks.md.k-1,alet:Object.keys(ALET).reduce((a,k)=>a+(+al[k]||0),0),taki:Object.keys(TAKI).reduce((a,k)=>a+(+f.ks.cv[k]||0),0),parca:say(f.mz),esya:Object.values(f.ko.v).reduce((a,v)=>a+(v&&typeof v==='object'?say(v):1),0),ise:say(f.ks.cl),tarla:f.land-6,giysi:say(f.gar)},kesin=['tekne','kat','alet','taki','parca','esya'];
+ for(const g of GO){const q=g[2];if(!GK.includes(q))continue;const b=q.split(':')[0];let n=Math.max(iz[q]||0,f.gd[g[0]]||!kesin.includes(q)&&f.lv>g[5]&&(b!=='pisir'||f.bl[RC[q.slice(6)].b])?g[3]:0,f.gi===g[0]?f.gp|0:0);if(b==='pisir'&&(f.store[q.slice(6)]||0)>0)n=Math.max(n,f.store[q.slice(6)]);if(n>(f.yp[q]||0))f.yp[q]=n}}
 function sonraki(f){const g=GO.find(g=>!f.gd[g[0]]&&g[5]<=f.lv)||GO.find(g=>!f.gd[g[0]]&&g[5]<=f.lv+1);return g?g[0]:'son'}
 let _yt=0;let bekleT=0;const uretBekle=()=>now()<bekleT; // ortak kayıt gelmeden rastgele sipariş ve iş üretme
 function flush(){diskeYaz();if(typeof ORT!=='undefined')ORT?.degisti()}
@@ -75,9 +80,12 @@ const earn=c=>{S.coin+=c;say('kazan',c)},artis=c=>S.bo.a>now()?Math.round(c*1.25
 function pay(c){if(S.coin<c)return bad(`${nf(c-S.coin)} altın daha lazım.`);S.coin-=c;return true}
 function payI(c){if(S.inci<c)return bad(`${c-S.inci} inci daha lazım. Seviye, tekne ve başarımlardan inci kazanırsın.`);S.inci-=c;return true}
 const goal=()=>GO.find(g=>g[0]===S.gi)||['son','10 sipariş teslim et','siparis',10,500];
-function ev(k,n=1){const b=k.split(':')[0];if(AC.some(a=>a[0]===b)&&b!=='tezgah'&&b!=='kazan')say(b,n);if(KIMS.includes(b)){const m=S.kim[typeof BEN==='undefined'?1:BEN];m[b]=(m[b]||0)+n}for(const q of S.gun.g)if(q.k===b)q.p=Math.min(q.n,q.p+n);const g=goal();if(g[2]===k||g[2]===b)S.gp=Math.min(g[3],S.gp+n)}
+function ev(k,n=1){const b=k.split(':')[0];if(AC.some(a=>a[0]===b)&&b!=='tezgah'&&b!=='kazan')say(b,n);if(KIMS.includes(b)){const m=S.kim[typeof BEN==='undefined'?1:BEN];m[b]=(m[b]||0)+n}for(const q of S.gun.g)if(q.k===b)q.p=Math.min(q.n,q.p+n);for(const q of GK)if(q===k||q===b)S.yp[q]=(S.yp[q]||0)+n;const g=goal();if(S.gi==='son'){if(g[2]===k||g[2]===b)S.gp=Math.min(g[3],S.gp+n)}else gsync()}
+/* Görevler baştan beri yapılanı sayar: önceden yapılmış iş yeniden istenmez, görev gelince yalnız ödülü alınır.
+   Başarım sayacı olan işler S.st'den, ötekiler S.yp'den okunur. */
+const gorSay=(q,s=S)=>q==='siparis'?Math.max(s.nord||0,s.st.siparis||0):STG.has(q)?s.st[q]||0:s.yp[q]||0;
 /* satın alma görevleri: zaten sahipse tamam say */
-function gsync(){const g=goal(),[a,k]=g[2].split(':');if(a==='al'&&(S.an[k]?.length||S.pet[k])||a==='arsa'&&Object.keys(S.ar).length||a==='giysi'&&Object.keys(S.gar).length||a==='kur'&&S.bl[k]||a==='insa'&&S.ks.b[k]||a==='cark'&&S.ca===today())S.gp=g[3]}
+function gsync(){if(S.gi==='son')return;const g=goal(),[a,k]=g[2].split(':');S.gp=Math.min(g[3],gorSay(g[2]));if(a==='al'&&(S.an[k]?.length||S.pet[k])||a==='arsa'&&Object.keys(S.ar).length||a==='giysi'&&Object.keys(S.gar).length||a==='kur'&&S.bl[k]||a==='insa'&&S.ks.b[k]||a==='cark'&&S.ca===today())S.gp=g[3]}
 /* seviye ödülü: altın, inci, hediye ve dolu bir su deposu */
 function seviyeVer(l){const h=seviyeHediye(l);S.coin+=seviyeAltin(l);S.inci+=seviyeInci(l);S.gub+=h.gub;S.ol.n+=h.yem;if(h.sus)S.env[h.sus]=(S.env[h.sus]||0)+1;if(h.mola)for(const k of['x','a'])S.bo[k]=Math.max(now(),S.bo[k])+h.mola*DK;S.su=suCap();ups.push(l)}
 const ups=[];function xp(n){if(S.bo.x>now())n=Math.round(n*1.5);if(kazanc('okul'))n=Math.floor(n*1.05+Math.random());S.xp+=n;while(S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;if(S.lv>=YENI_LV&&yeniYer(S,S.lv===YENI_LV))degisti();seviyeVer(S.lv)}if(ups.length)setTimeout(levelUp,350)}
@@ -95,7 +103,9 @@ const crate=c=>have(c.k)>=c.n;
 function newBoat(){const A=avs().sort((a,b)=>val(a)-val(b)),K=[];while(K.length<Math.min(3,A.length)){const k=Math.random()<.5?A[Math.max(0,A.length-1-(Math.random()*9|0))]:pick(A);if(!K.includes(k))K.push(k)}
  const cr=[];for(const k of K){const n=RC[k]?rint(1,2):CR[k]?rint(4,6+(S.lv/3|0)):rint(2,4);for(let i=0;i<(S.lv>=9?3:2);i++)cr.push({k,n,d:0,c:Math.round(n*val(k)*1.6+8),x:Math.round(n*val(k)/8)+3})}S.te={cr,end:now()+14*SA};boatT=performance.now()}
 function plant(i,k){const c=CR[k];if(S.coin<c.c)return bad('Bu tohum için altının yetmiyor. Buğday bedava!');S.coin-=c.c;const t=now();S.plots[i]={c:k,s:t,e:t+c.t,w:0};snd('ek');ev('ek:'+k);const[x,y]=pc(i);puff(x,y,'#8a5126');dirty();return true}
-function harvest(i){const p=S.plots[i];if(!put(p.c,2))return false;S.plots[i]=null;const[x,y]=pc(i);fly(p.c,2,x,y-16);arc(p.c,x,y-16);snd('pop');ev('hasat');xp(CR[p.c].x);if(S.lv>=4&&Math.random()<.1){S.ol.n++;fly('yem',1,x,y-40)}if(Math.random()<.012){S.inci++;fly('inci',1,x,y-40);toast('Toprağın altından bir inci çıktı!')}parcaBul(.015,x,y);dirty();return true}
+/* gübreli tarla üçte iki fazla verir: 2 yerine 3, her üç tarladan birinde 4 ürün */
+const verim=p=>p.g?p.s%3?3:4:2;
+function harvest(i){const p=S.plots[i],vr=verim(p);if(!put(p.c,vr))return false;S.plots[i]=null;const[x,y]=pc(i);fly(p.c,vr,x,y-16);arc(p.c,x,y-16);snd('pop');ev('hasat');xp(CR[p.c].x);if(S.lv>=4&&Math.random()<.1){S.ol.n++;fly('yem',1,x,y-40)}if(Math.random()<.012){S.inci++;fly('inci',1,x,y-40);toast('Toprağın altından bir inci çıktı!')}parcaBul(.015,x,y);dirty();return true}
 const drops=(x,y)=>{for(let k=0;k<9;k++)PT.push({x:x+rnd(-20,20),y:y-46+rnd(-8,8),vx:0,vy:rnd(60,110),l:.55,m:.55,c:'#5fc4ec',r:2.4})};
 const islat=i=>{const p=S.plots[i],[x,y]=pc(i);p.w=1;p.e-=(p.e-now())*(kazanc('cesme')?.35:.25);drops(x,y);ev('sula')};
 function water(i){const p=S.plots[i],[x,y]=pc(i);kzGit(x+34,y+12);if(p.w)return openS('ekin',i);if(!suHarca(1))return suYok();islat(i);snd('su');const n=kapSula(i);toast((n?`${n+1} tarla birden sulandı!`:`Sulandı! ${CR[p.c].n} ${fmt(p.e-now())} sonra hazır.`)+` Depoda ${S.su} su kaldı.`);dirty()}
@@ -153,10 +163,11 @@ function mkAl(k){if(!(S.mk.s[k]>0)||total()+1>S.cap&&!bad(DOLU))return;if(!pay(m
 const YEMF=[[1,20],[5,85]],GUBF=()=>60+S.lv*12;
 function yemAl(n,c){if(!pay(c))return;S.ol.n+=n;snd('para');toast(`${n} olta yemi aldın.`);dirty()}
 function gubAl(){if(!pay(GUBF()))return;S.gub++;snd('para');dirty()}
-function gubrele(i){const p=S.plots[i];if(!p||ripe(p)||S.gub<1)return;S.gub--;p.e-=(p.e-now())/2;const[x,y]=pc(i);puff(x,y-10,'#a5dd5e');puff(x,y-10,'#7fd05a');snd('ok');dirty()}
-/* gübreyi en geç hazır olacak ekinlerden başlayarak her tarlaya bir tane serper */
-const serpT=()=>{const L=[];for(let i=0;i<S.land;i++){const p=S.plots[i];if(p&&p.e-now()>2*DK)L.push(i)}return L.sort((a,b)=>S.plots[b].e-S.plots[a].e||a-b).slice(0,S.gub)};
-function gubreSerp(){const L=serpT();if(!L.length)return;for(const i of L){const p=S.plots[i],[x,y]=pc(i);S.gub--;p.e-=(p.e-now())/2;puff(x,y-10,'#a5dd5e');puff(x,y-10,'#7fd05a')}snd('ok');toast(`${L.length} tarla gübrelendi, kalan süreleri yarıya indi.`);dirty()}
+/* gübre süreye dokunmaz, tarlanın verimini artırır; her ekime bir kez */
+function gubrele(i){const p=S.plots[i];if(!p||p.g||ripe(p)||S.gub<1)return;S.gub--;p.g=1;const[x,y]=pc(i);puff(x,y-10,'#a5dd5e');puff(x,y-10,'#7fd05a');snd('ok');dirty()}
+/* gübreyi en değerli ekinlerden başlayarak her tarlaya bir tane serper */
+const serpT=()=>{const L=[];for(let i=0;i<S.land;i++){const p=S.plots[i];if(p&&!p.g&&!ripe(p))L.push(i)}return L.sort((a,b)=>val(S.plots[b].c)-val(S.plots[a].c)||a-b).slice(0,S.gub)};
+function gubreSerp(){const L=serpT();if(!L.length)return;for(const i of L){const p=S.plots[i],[x,y]=pc(i);S.gub--;p.g=1;puff(x,y-10,'#a5dd5e');puff(x,y-10,'#7fd05a')}snd('ok');toast(`${L.length} tarla gübrelendi, daha çok ürün verecek.`);dirty()}
 /* mola fiyatı satışlarla birlikte büyür */
 const molaF=i=>Math.round(KAFE[i][3]*(1+Math.max(0,S.lv-KAFE[i][4])/2)/10)*10;
 function mola(i){const[ik,n,a,,l,t,dk]=KAFE[i];if(S.lv<l||!pay(molaF(i)))return;S.bo[t]=Math.max(now(),S.bo[t])+dk*DK;ev('mola');snd('ok');heart(kz.x,kz.y-70);toast(`${n} iyi geldi! ${a}.`);dirty()}

@@ -1,5 +1,7 @@
 /* ---------- Dünya ---------- */
 const cv=$('cv'),X=cv.getContext('2d',{alpha:false});let vw=0,vh=0,dpr=1,Z=1,cx=700,cy=740,zmin=.4,cam2=null,sahne='ciftlik',sakli=null;
+/* gübreli toprağın taneleri */
+const GBN=[[-17,17],[-8,20],[1,17],[10,20],[18,16],[-19,4],[19,3],[-6,8],[7,8]];
 let ground,gS=1.25,carsiG=null,PT=[],truck=-1e9,boatT=-1e9,RT={pet:{kedi:{x:668,y:618,tx:668,ty:618,wait:2,f:1}}},placing=null,seed=null,paint=null,TAPT={};
 const CW=1060,CH=1420,YERLER={ciftlik:[W,H,'çiftlikte'],carsi:[CW,CH,'çarşıda'],koy:[2250,1560,'köyde'],konak:[600,1850,'konakta'],maden:[600,1240,'madende'],restoran:[600,1540,'restoranda'],pansiyon:[600,1240,'pansiyonda']},evde=()=>sahne==='ciftlik',WW=()=>YERLER[sahne][0],HH=()=>YERLER[sahne][1];
 const kz={x:700,y:700,tx:700,ty:700,go:0,f:1,arka:0,son:null,t:0};
@@ -161,7 +163,7 @@ let _yolN=0;function cizAna(ms){if(_yolN!==YOLLAR().length&&!tut)mkGround();cons
  for(const g in GR)if(GR[g].pen){const p=pos('p:'+g);if(gor(...p,120))D(penFloor(['koyun','keci','tiftik'].includes(g)?1:0),...p)}
  const LB=[],N=[],add=(y,f,x,r=120)=>{if(x!==undefined&&!gor(x,y,r))return;N.push([y,f])};clCiz(add,ms/1e3);
  for(const d of yolBag())if(gor(d.x,d.y))D(sprite('d'+d.k,56,56,28,28,()=>DC[d.k]()),d.x,d.y);for(const d of S.decor)if(duzY(d.k)&&gor(d.x,d.y))D(sprite('d'+d.k,56,56,28,28,()=>DC[d.k]()),d.x,d.y);
- for(let i=0;i<S.land;i++){const[x,y]=pc(i),p=S.plots[i];if(!gor(x,y))continue;D(soil(p?.w&&!ripe(p)?'wet':'dry'),x,y);
+ for(let i=0;i<S.land;i++){const[x,y]=pc(i),p=S.plots[i];if(!gor(x,y))continue;D(soil(p?.w&&!ripe(p)?'wet':'dry'),x,y);if(p?.g)for(const[a,b]of GBN){X.fillStyle='#3b2513';X.beginPath();X.ellipse(x+a,y+b,3.6,2.5,0,0,TAU);X.fill();X.fillStyle='#8fdc55';X.beginPath();X.ellipse(x+a-.6,y+b-1.2,1.5,1,0,0,TAU);X.fill()}
   if(p){const f=(T-p.s)/Math.max(1,p.e-p.s),st=f>=1?3:f>.55?2:f>.18?1:0;add(y,()=>D(crop(p.c,st),x,y-2,st>1&&q?{k:Math.sin(t*1.6+x*.05+y*.03)*.035}:0))}}
  const sat=duz?null:satilik();if(sat&&gor(...sat))D(soil('sale'),...sat);
  const O=ortu();for(const a of AG){if(a.ar?S.ar[a.ar]:0)continue;if(a.o&&(O.has(a)||a.ac&&!S.ar[a.ac]))continue;if(!gor(a.x,a.y,70))continue;add(a.y,()=>{const s=agSp(a);if(q&&(a.t==='ot'||a.t==='cicek'||a.t==='gunebakan'||a.t[0]==='y'&&Z>.7)){X.save();X.translate(a.x,a.y);X.transform(1,0,Math.sin(t*(a.o?2.1:1)+a.x*.03+a.y*.02)*(a.t==='gunebakan'?.05:a.o?.16:.016),1,0,0);X.drawImage(s.c,-s.ox*a.s,-s.oy*a.s,s.w*a.s,s.h*a.s);X.restore()}else X.drawImage(s.c,a.x-s.ox*a.s,a.y-s.oy*a.s,s.w*a.s,s.h*a.s)})}

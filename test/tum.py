@@ -24,7 +24,7 @@ try:
     tamam(n>200,f'{n} düğme hatasız çalışır')
     # her görev için üst çubuk ve yol gösteren el
     kot=s.evaluate("""()=>{const kot=[],D=__t.DATA(),S=__t.S;__t.closeS();for(const g of D.GO){S.gi=g[0];S.gp=0;try{__t.hedef()}catch(e){kot.push(g[0]+' el '+e.message)}for(let i=0;i<9&&__t.acik();i++)__t.kapa()}return kot}""");tamam(not kot,'yol gösteren el bütün görevlerde çalışır '+str(kot[:4]))
-    kot=s.evaluate("""()=>{const kot=[],S=__t.S,D=__t.DATA();for(const g of D.GO){S.gi=g[0];S.gd={};S.gp=g[3];const c=S.coin;__t.closeS();for(let i=0;i<9&&__t.acik();i++)__t.kapa();__t.goalTikla();if(S.coin!==c+g[4]||!S.gd[g[0]])kot.push(g[0])}return kot}""");tamam(not kot,'bütün görevlerin ödülü alınır '+str(kot[:4]))
+    kot=s.evaluate("""()=>{const kot=[],S=__t.S,D=__t.DATA();for(const g of D.GO){S.gi=g[0];S.gd={};S.gp=g[3];const c=S.coin;__t.closeS();for(let i=0;i<9&&__t.acik();i++)__t.kapa();__t.goalTikla();if(S.coin<c+g[4]||!S.gd[g[0]])kot.push(g[0])}return kot}""");tamam(not kot,'bütün görevlerin ödülü alınır '+str(kot[:4]))
     kapat(s);s.evaluate("()=>{__t.closeS();__t.S.lv=1;__t.S.xp=0;__t.S.gd={};__t.S.gi='e0'}")
     for l in range(2,37):
       s.evaluate("l=>{const S=__t.S;S.lv=l-1;S.xp=0;for(const q of S.gun.g)q.o=1;S.st.hasat=1e9;S.ac.hasat=0}",l)

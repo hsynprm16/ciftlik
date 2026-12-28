@@ -24,7 +24,7 @@ function ortakAyril(){let o=null;if(BEN===2)try{o=JSON.parse(localStorage.getIte
   if(!ortakYedek())return toast(YEDEK_YOK);ORT?.dur();ORT=null;ortIlk=null;kz2=null;BEN=1;ortakDurum='';try{localStorage.setItem('ciftlik_kimlik',JSON.stringify({h:location.hash}))}catch{}
   if(o){S=clean(o);yenidenKur();kzKoy();mkGround()}flush();gsync();hud();toast('Ortak çiftlikten ayrıldın.')})}
 /* Diğer telefonda daha yeni oyun varsa bu telefon da yenilenir; yenilenene kadar ortak kayda dokunmaz */
-function yeniSurum(){let t=0;try{t=+sessionStorage.getItem('ciftlik_yenile')||0}catch{}if(now()-t<300e3)return toast('Oyunun yeni sürümü var. Kapatıp yeniden aç.');
+function yeniSurum(){let t=0;try{t=+sessionStorage.getItem('ciftlik_yenile')||0}catch{}/* bildirim göstermeden, birazdan kendiliğinden yeniden dener */const kalan=300e3-(now()-t);if(kalan>0)return void setTimeout(()=>{if(ortakDurum==='eski')yeniSurum()},kalan);
  if(tut||placing||duz||sheet||acik()||yaziyorMu())return void setTimeout(yeniSurum,1000);try{sessionStorage.setItem('ciftlik_yenile',now())}catch{}flush();location.reload()}
 function ortakDurumu(x){ortakDurum=x;if(x==='eski')yeniSurum();if(x!=='kopuk')bekleT=0;
  if(x==='bos'&&!ortakMi()&&!ortakSoruldu){ortakSoruldu=true;

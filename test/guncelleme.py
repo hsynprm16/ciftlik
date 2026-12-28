@@ -1,6 +1,6 @@
 # Yayındaki sürümden yenisine geçiş. Önce: git show <eski>:index.html > eski.html ; OYUN_ESKI=eski.html python test/guncelleme.py
 from ortam import *
-AL=['coin','inci','xp','lv','cap','land','store','ar','an','bl','pet','gar','nord','gd','kr','name','kt','do','ko','mz']
+AL=['coin','inci','xp','lv','land','store','ar','an','bl','pet','gar','nord','gd','kr','name','kt','do','ko','mz']
 al=lambda s:{k:s.evaluate("k=>JSON.parse(JSON.stringify(__t.S[k]??null))",k) for k in AL}
 yeni=lambda s:s.context.add_cookies([{'name':'yeni','value':'1','url':U}])
 def hazir(s):s.wait_for_function('window.__t&&__t.S');kapat(s)
@@ -17,7 +17,7 @@ try:
     c=ac(b,f'/#c={KOD}&ben=2',kayitYap(b,2,77));olana(lambda:S(c,'coin')==54321,'ikinci telefon katılır');kapat(c);bekle(1.5);once=al(a);eskiD=sorted(d['k'] for d in S(a,'decor'));tamam(db()['kayit'].get('s')==9,'eski sürüm kaydı')
     # yeni sürüm yayınlanır: birinci telefon açılışta alır, ikincisi o sırada eski sürümle açık durur
     yeni(a);yeni(c);c.evaluate("()=>{__t.S.coin+=100;__t.S.store.elma=6;localStorage.setItem('ciftlik1',JSON.stringify(__t.S))}");tamam(not surum(c),'ikinci telefon hâlâ eski sürümde')
-    a.reload();a.wait_for_function('window.__t&&__t.S');olana(lambda:'Restoran çiftliğe geldi' in a.locator('#up').inner_text(),'yenilik penceresi çıkar');CIK and a.screenshot(path=CIK/'yenilik.png');hazir(a);tamam(surum(a),'birinci telefon yeni sürümde');tamam(S(a,'kg')==1 and sorted(d['k'] for d in S(a,'decor'))==eskiD,'yerleşim ve süsler duruyor');tamam(S(a,'ks.rs.v2')==1 and S(a,'ks.rs.y.bar')=='b' and a.evaluate('()=>__t.ks.rsYildiz()')>=2 and a.evaluate('()=>__t.ks.rsStok()')==20,'restoran yıldızı ve dekoruyla çiftliğe gelir');tamam(a.evaluate("()=>__t.nesne().filter(o=>/^u:elma/.test(o.k)).every(o=>o.x>1190)"),'ağaçlar gölün sağına taşınır');s2=al(a)
+    a.reload();a.wait_for_function('window.__t&&__t.S');olana(lambda:'Restoran çiftliğe geldi' in a.locator('#up').inner_text(),'yenilik penceresi çıkar');CIK and a.screenshot(path=CIK/'yenilik.png');hazir(a);tamam(surum(a),'birinci telefon yeni sürümde');tamam(S(a,'kg')==1 and sorted(d['k'] for d in S(a,'decor'))==eskiD,'yerleşim ve süsler duruyor');tamam(S(a,'cap')==2000,'ambar 2000 olur');tamam(S(a,'ks.rs.v2')==1 and S(a,'ks.rs.y.bar')=='b' and a.evaluate('()=>__t.ks.rsYildiz()')>=2 and a.evaluate('()=>__t.ks.rsStok()')==20,'restoran yıldızı ve dekoruyla çiftliğe gelir');tamam(a.evaluate("()=>__t.nesne().filter(o=>/^u:elma/.test(o.k)).every(o=>o.x>1190)"),'ağaçlar gölün sağına taşınır');s2=al(a)
     for k in AL:tamam(s2[k]==once[k],f'güncellemede aynı kalır: {k} '+('' if s2[k]==once[k] else str((once[k],s2[k]))[:200]))
     c.evaluate('()=>{if(window.__t&&__t.S)__t.dirty()}') # derleme yazınca telefon tam burada yenileniyor olabilir
     a.evaluate("()=>{const S=__t.S;S.coin+=1000;S.lv=27;S.store.findik=4;S.an.findik=[{e:5}];S.bl.kuruyemis={s:3,q:[]};__t.dirty()}");olana(lambda:db()['kayit'].get('s')==12,'yeni sürüm yazar',12)

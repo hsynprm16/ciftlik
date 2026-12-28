@@ -27,6 +27,8 @@ function sevOdul(a,b){const o={altin:0,inci:0,gub:0,yem:0,sus:{}};for(let l=a+1;
 /* ödüller yenilenmeden önce geçilmiş seviyelerin hatıraları bir kez verilir */
 function eskiHatira(s){if(s.so)return;s.so=1;s.env={...s.env};for(const l in SEV_HATIRA)if(l<=s.lv){const k=SEV_HATIRA[l];s.env[k]=(s.env[k]||0)+1}}
 /* iki tarafın da ödediği basamakların tutarı */
+/* atölyelerde 4'ten 8'e kadar sıra yerlerinin fiyatı */
+const SIRA_F=[300,600,1000,1600,2400];
 const ortakBasamak=(t,y,u,f)=>{let c=0;for(let i=t;i<Math.min(y,u);i++)c+=f(i);return c};
 /* haftalık hedef: iki oyuncunun katkısı istenene ulaştı mı */
 const HAFTA_INCI=5,haftaTamam=h=>!!h&&Object.entries(h.w).every(([k,n])=>(h.p[1][k]||0)+(h.p[2][k]||0)>=n);
@@ -49,7 +51,7 @@ function birlestir(T,Y,U,simdi){[T,Y,U]=JSON.parse(JSON.stringify([T,Y,U]));[T,Y
   const h=[...u.slice(0,n).map((q,i)=>tekSec(t[i],y[i]??q,q)),...u.slice(n),...y.slice(n)],f=h.length-d.max;M.an[g]=h.slice(0,d.max);
   for(let i=1;i<=f;i++)altin+=d.c*(1+y.length-i)}
  M.bl={};for(const b of _an(U.bl,Y.bl)){const t=T.bl[b],y=Y.bl[b],u=U.bl[b];if(!y||!u){M.bl[b]=y||u;continue}if(!t)altin+=BI[b].c;
-  M.bl[b]={s:Math.max(y.s,u.s),q:kimlikListe(t?.q,y.q,u.q).sort((a,b)=>a.e-b.e)};altin+=ortakBasamak(t?.s??3,y.s,u.s,n=>[300,600,1000,1600][n-3]||0)}
+  M.bl[b]={s:Math.max(y.s,u.s),q:kimlikListe(t?.q,y.q,u.q).sort((a,b)=>a.e-b.e)};altin+=ortakBasamak(t?.s??3,y.s,u.s,n=>SIRA_F[n-3]||0)}
  // birlikte oynama (taban ya da karşı kayıt bu alanlar eklenmeden önce yazılmış olabilir)
  M.hd=kimlikListe(T.hd,Y.hd,U.hd);M.kim={};for(const b of[1,2])M.kim[b]=farkMap(T.kim?.[b],Y.kim?.[b],U.kim?.[b]);
  {const t=T.hf,y=Y.hf,u=U.hf,h=M.hf=haftaBirlestir(t,y,u),sus=h&&HAFTA[h.h][2];

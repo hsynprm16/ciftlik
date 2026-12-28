@@ -24,7 +24,7 @@ test('her seviyede altın ve incinin yanında hediye var, her beşincide özel h
  const H=Object.values(O.SEV_HATIRA);assert.equal(new Set(H).size,8);for(const k of H)assert.ok(O.DE[k][3],k);for(let l=5;l<=40;l+=5)assert.equal(O.seviyeHediye(l).sus,O.SEV_HATIRA[l])});
 // ---- eski kayıtlar ----
 const zengin=lv=>{const o=kop(O.fresh());Object.assign(o,{lv,xp:50,coin:12345,inci:44,gi:'son',yeni:0,ar:{guney:1,dogu:1},land:30,gd:Object.fromEntries(O.GO.filter(g=>/^[eyz]/.test(g[0])).map(g=>[g[0],1]))});for(const b in O.BI)if(b!=='kuruyemis')o.bl[b]={s:4,q:[]};for(const g in O.GR)if(!['findik','incir'].includes(g))o.an[g]=[{e:5},{e:9}];o.store={bugday:9,safran:3,kunefe:2};return o};
-test('eski kayıttan hiçbir şey eksilmez',()=>{const o=zengin(26),c=kop(O.clean(kop(o)));for(const k of['coin','inci','xp','lv','land','cap','store','an','ar','bl','gar','pet','nord','gd'])assert.deepEqual(c[k],kop(o)[k],k);assert.deepEqual(c.decor,o.decor)});
+test('eski kayıttan hiçbir şey eksilmez',()=>{const o=zengin(26),c=kop(O.clean(kop(o)));for(const k of['coin','inci','xp','lv','land','store','an','ar','bl','gar','pet','nord','gd'])assert.deepEqual(c[k],kop(o)[k],k);assert.deepEqual(c.decor,o.decor)});
 test('bütün görevleri bitirmiş oyuncuya yeni görev gelir',()=>{const c=O.clean(zengin(26));assert.notEqual(c.gi,'son');assert.ok(O.GO.find(g=>g[0]===c.gi)[5]<=27);const y=zengin(26);y.gp=4;assert.equal(O.clean(y).gi,'son')});
 const yeniK=['b:kuruyemis','u:findik:0','u:findik:1','u:findik:2','u:incir:0','u:incir:1','u:incir:2'];
 test('yeni bina ve ağaçlar 25. seviyeden önce yer kaplamaz',()=>{const s=O.clean(zengin(12));assert.ok(!O.nesne(s).some(q=>yeniK.includes(q.k)));assert.deepEqual(kop(s.yer),{})});

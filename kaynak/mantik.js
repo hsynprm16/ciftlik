@@ -34,7 +34,7 @@ function clean(o){const f=fresh();if(!o||typeof o!=='object'||o.v!==1)return f;c
  {const H=arr(o.hd).filter(q=>Object.hasOwn(HEDIYE,q?.k)&&(q.b===1||q.b===2)).map(q=>({i:q.i,k:q.k,b:q.b,m:String(q.m||'').slice(0,140),t:num(q.t),a:num(q.a)}));kimlikVer(H,q=>q.k+':'+q.t);const eski=new Set(H.filter(q=>q.a).sort((a,b)=>b.t-a.t||(a.i<b.i?1:-1)).slice(200));f.hd=H.filter(q=>!eski.has(q))}
  for(const b of[1,2])for(const k of KIMS){const n=num(o.kim?.[b]?.[k]);if(n)f.kim[b][k]=n}
  {const h=o.hf,w=want(h?.w);if(gunNo(h?.d)&&HAFTA[h.h]&&Object.keys(w).length){f.hf={d:h.d,h:h.h,w,p:{1:{},2:{}},o:h.o?1:0};for(const b of[1,2])for(const k in w){const n=num(h.p?.[b]?.[k])|0;if(n)f.hf.p[b][k]=n}}}
- Object.assign(f,koyTemiz(o),ksTemiz(o));
+ Object.assign(f,koyTemiz(o),ksTemiz(o));f.coin+=rsIade(o);
  for(const b in f.bl)kimlikVer(f.bl[b].q,c=>c.r+':'+c.s);kimlikVer(f.decor,d=>d.k+':'+d.x+':'+d.y);
  f.so=o.so?1:0;eskiHatira(f);if(!(o.kg>=1))kareyeTasi(f);if(!(o.ag>=1))bahceTasi(f);f.ag=1;suYer(f);if(f.lv>=YENI_LV)yeniYer(f);if(f.gi==='son'&&!f.gp||!f.gi)f.gi=sonraki(f);return f}
 /* eski kayıttaki kimliksiz öğeler her telefonda aynı kimliği alır */

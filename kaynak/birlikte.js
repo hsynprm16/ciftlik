@@ -48,6 +48,12 @@ function ozetGoster(L){const a=KIM[diger()];pencere(`<div class="big">${ic('hd_k
 const ARMAGAN=['altin4',100000];
 /* ortak olmayan çiftlik güncelleme penceresinde alır */
 function ksHediye(){if(ortakKimlik())return;const[k,n]=ARMAGAN;if(localStorage.getItem('ciftlik_armagan')===k)return;localStorage.setItem('ciftlik_armagan',k);if(localStorage.getItem('ciftlik_armagan')===k){S.coin+=n;dirty()}}
+/* bir kerelik canlı armağanı: kullanıcının isteğiyle bütün ağaçlar, kovanlar ve hayvanlar en çok sayıya tamamlanır. Altın armağanı gibi ortak çiftlikte yalnız 2. oyuncunun telefonu verir. */
+const CANLI='canli5';
+function canliVer(s,t){let n=0;for(const g in GR){const A=s.an[g]??=[];while(A.length<GR[g].max){A.push({e:GR[g].feed?0:t+GR[g].t});n++}}if(n){for(const g in GR)if(GR[g].at)for(let i=0;i<GR[g].max;i++)delete s.yer[`u:${g}:${i}`];if(!bahceDuz(s))ekAgaclar(s)}return n}
+function canliAl(){try{if(localStorage.getItem('ciftlik_canli')===CANLI)return 0;localStorage.setItem('ciftlik_canli',CANLI);if(localStorage.getItem('ciftlik_canli')!==CANLI)return 0}catch{return 0}const n=canliVer(S,now());if(n){degisti();dirty()}return n}
+function canliHediye(){if(ortakKimlik())return;canliAl()}
+function canliTik(){if(BEN!==2||ortakDurum!=='bagli'||mesgulMu())return;const n=canliAl();if(!n)return;snd('lv');modal('a_inek','Çiftliğin doldu taştı!',`${n} yeni ağaç ve hayvan geldi. Artık hepsinden en çok sayıda var.`,['a_tavuk','a_inek','a_koyun','a_manda','a_elma','a_ari'].map(k=>`<li>${ic(k,56)}${GR[k.slice(2)].max} ${kc(GR[k.slice(2)].n)}</li>`).join(''),'Hadi bakalım')}
 function armaganTik(){if(BEN!==2||ortakDurum!=='bagli'||mesgulMu())return;const[k,n]=ARMAGAN;try{if(localStorage.getItem('ciftlik_armagan')===k)return;localStorage.setItem('ciftlik_armagan',k);if(localStorage.getItem('ciftlik_armagan')!==k)return}catch{return}
  S.coin+=n;dirty();snd('para');modal('para',`${nf(n)} altın geldi!`,'Yeni şeyler alıp denemen için. Gönlünce harca!',`<li>${ic('para',56)}${nf(n)} altın</li>`,'Teşekkürler')}
 
@@ -68,5 +74,5 @@ function haftaSayfa(){const h=S.hf;if(!h)return'<p>Bu haftanın hedefi hazırlan
 function esSayfa(){const a=KIM[diger()],y=yanimda(),v=!!kz2&&kz2Var(),n=bekleyen().length;
  return(y?`<div class="gez anlar">${Object.entries(ANLAR).map(([k,q])=>`<button data-a="an2" data-v="${k}">${ic(q[1],46)}${q[0]}</button>`).join('')}<button data-a="an2" data-v="foto">${ic('kamera',46)}Birlikte fotoğraf</button></div>`:`<p>${v?`${a} şu an ${YERLER[kz2.s][2]}. Yanına gidersen el sallayabilir, sarılabilirsin.`:`${a} şu an oyunda değil. Hediyen, gelince onu karşılar.`}</p>`)
  +`<h3 class="bas">Hediye gönder</h3><div class="cells hdc">${Object.keys(HEDIYE).map(k=>`<button data-a="hdk" data-v="${k}" class="${k===hdK?'on':''}">${ic('hd_'+k,48)}${HEDIYE[k][0]}</button>`).join('')}</div><div class="fld" style="margin-top:14px"><label for="hdn">Notun (istersen)</label><textarea id="hdn" maxlength="140" placeholder="Kolay gelsin!">${esc(hdM)}</textarea></div><button class="go" style="width:100%" data-a="hdg" ${n>=HD_MAX?'disabled':''}>${n>=HD_MAX?`${HD_MAX} hediyen açılmayı bekliyor`:'Gönder'}</button>`}
-function birlikteTik(){if(document.hidden||!S||!ortakMi())return;ozetTik();armaganTik();haftaTik();const n=banaGelen().length;if(n>hdSay&&n&&!mesgulMu())toast(`${KIM[diger()]} sana bir hediye bıraktı!`);else if(n>hdSay&&n)return;hdSay=n}
+function birlikteTik(){if(document.hidden||!S||!ortakMi())return;ozetTik();armaganTik();canliTik();haftaTik();const n=banaGelen().length;if(n>hdSay&&n&&!mesgulMu())toast(`${KIM[diger()]} sana bir hediye bıraktı!`);else if(n>hdSay&&n)return;hdSay=n}
 setInterval(birlikteTik,1000);document.addEventListener('visibilitychange',()=>{if(document.hidden)ozYaz()});addEventListener('pagehide',ozYaz);

@@ -4,7 +4,7 @@ const KR=24,GX=240,GY=448,TK=2*KR;
 const BK=b=>b==='mutfak'?'ev':'b:'+b,D0=['ev','ambar','posta','pano','tezgah','cark','tabela','kuyu','depo','restoran'];
 /* hazır yerler: ayak izinin ortası */
 const YER0={ev:[600,484],ambar:[816,484],posta:[708,556],pano:[660,1156],tezgah:[1080,1144],cark:[1200,1156],tabela:[792,1156],kuyu:[564,760],depo:[564,856],restoran:[384,1084],
- 'b:firin':[1116,616],'b:sut':[1308,616],'b:recel':[1500,616],'b:tatlici':[1692,616],'b:degirmen':[1116,832],'b:dokuma':[1308,832],'b:sabun':[1500,832],'b:serbetci':[1692,832],'b:kuruyemis':[1116,1744],
+ 'b:firin':[1116,616],'b:sut':[1308,616],'b:recel':[1500,616],'b:tatlici':[1692,616],'b:degirmen':[1116,832],'b:dokuma':[1308,832],'b:sabun':[1500,832],'b:serbetci':[1692,832],'b:kuruyemis':[1116,1744],'b:gubrelik':[1692,1048],
  'p:tavuk':[504,664],'p:inek':[888,664],'p:koyun':[888,1072],'p:keci':[1104,976],'p:tiftik':[1296,976],'p:manda':[1488,976]};
 /* meyve bahçesi gölün sağında: üç sütun, dört sıra; ilk sütunun sağından toprak yol iner. Her ağacın kendi yeri var, son iki yer boş. */
 const BAHCE=[1324,1396,1468,1540].flatMap(y=>[1224,1464,1680].map(x=>[x,y])),AGSIRA=['elma','zeytin','seftali','kiraz','limon','nar','ceviz','findik','incir','ari'];
@@ -42,6 +42,24 @@ function satilik(){if(_sat!==undefined)return _sat;if(S.land>=NP)return _sat=nul
 /* çalı, taş gibi doğa parçaları eşyaların altında kalınca gizlenir */
 function ortu(){if(_ort)return _ort;_ort=new Set();const L=nesne();for(const t of AG)if(t.o)for(const o of L)if(Math.abs(t.x-o.x-o.i[2])<o.i[0]+14&&Math.abs(t.y-o.y-o.i[3])<o.i[1]+12){_ort.add(t);break}return _ort}
 
+/* Düzenli bahçe: her ağacın beş tanesi bir sütunda alt alta, kovanlar en altta yan yana. Arazisi kapalıysa ya da yeri doluysa
+   bütün bahçe en yakın yere kayar; o da olmazsa her cins kendi beşlisini bozmadan en yakın yere geçer. Beş yer de boş tutulur. */
+const DUZX=[1224,1296,1368,1464,1536,1608,1680,1752,1824];
+function bahceBes(f,D,tam){const G1=AGSIRA.filter(g=>!gizli(`u:${g}:0`,f)),[,,ox,oy]=iz('u:elma:0'),m={},yol=(x,y)=>yolda(x,y,30,YOLVAR),V=(u,v)=>m[u*4096+v]??=bos('u:elma:0',u,v,null,f,0,D)&&!yol(u+ox,v+oy)?1:0,L=[];
+ const yerler=(g,j)=>[0,1,2,3,4].map(i=>g==='ari'?[1464+i*72-ox,1684-oy]:[DUZX[j]-ox,1324+i*72-oy]),P=G1.map((g,j)=>[g,yerler(g,j)]),K=[];
+ for(let u=0;u<78;u++)for(let v=0;v<34;v++)K.push([Math.hypot(u,v),u*KR,v*KR]);K.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ for(const[,u,v]of K)if(P.every(([,q])=>q.every(([x,y])=>V(x+u,y+v)))){for(const[g,q]of P)q.forEach(([x,y],i)=>L.push(yap(`u:${g}:${i}`,x+u,y+v)));return L}
+ if(tam)return null;const N=[],S1=[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,0],[1,0],[2,0],[0,1],[1,1]],[[0,0],[1,0],[0,1],[1,1],[0,2]]],[ax,ay]=kafes('u:elma:0',0,1224-ox,1324-oy);
+ for(let u=GX+Math.round((ax-GX)%KR);u<3040;u+=KR)for(let v=GY+Math.round((ay-GY)%KR);v<2140;v+=KR)N.push([Math.hypot(Math.max(0,ax-u)*3+Math.max(0,u-ax-600),v-ay)+Math.max(0,ay-v)*2+Math.abs(u-ax)*.02,u,v]);N.sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]);
+ for(const g of G1){let r=null;const W=(x,y)=>V(x,y)&&L.every(o=>Math.abs(o.x-x)>=TK||Math.abs(o.y-y)>=KR);ara:for(const[,u,v]of N)for(const s of S1)if(s.every(([a,b])=>W(u+a*72,v+b*72))){r=s.map(([a,b],i)=>yap(`u:${g}:${i}`,u+a*72,v+b*72));break ara}if(!r)return null;L.push(...r)}
+ return L}
+/* bahçeyi yerleştirir: yalnız ağaçlar ve ağaçların altında kalan süsler yer değiştirir, sökülen yol parçaları depoya girer */
+function bahceDuz(f){const agac=o=>/^u:/.test(o.k),H=nesne(f).filter(o=>!agac(o)),D=H.filter(o=>!o.d),L=bahceBes(f,D);if(!L)return false;for(const k in f.yer)if(k.startsWith('u:'))delete f.yer[k];
+ const var1=new Set(nesne(f).filter(agac).map(o=>o.k));for(const o of L)if(var1.has(o.k))yerYaz(f,o);const sus=[],T=[...D,...L];for(const o of H)if(o.d)(L.every(n=>aralik(n.x,n.y,n.i,o)>=-1)?T:sus).push(o);
+ for(const o of sus)if(duzY(o.d.k)){f.decor=f.decor.filter(d=>d!==o.d);f.env[o.d.k]=(f.env[o.d.k]||0)+1}susKay(f,T,sus.filter(o=>!duzY(o.d.k)));return true}
+/* alınan 4. ve 5. ağaç kardeşlerinin sırasına, olmazsa hemen yanlarına gelir */
+function yanYer(f,g,n){const L=nesne(f),P=Array.from({length:n},(_,i)=>pos(`u:${g}:${i}`,f)),[a,b]=P,s=P[n-1],v=[b[0]-a[0],b[1]-a[1]],A=[[s[0]+v[0],s[1]+v[1]],[a[0]-v[0],a[1]-v[1]],...P.flatMap(([x,y])=>[[x+72,y],[x-72,y],[x,y+72],[x,y-72]])];
+ for(const p of A)if(!yolda(p[0],p[1],24,YOLVAR)&&bos(`u:${g}:0`,...p,null,f,0,L))return p;return ekAgacYer(f,`u:${g}:${n}`)}
 /* ağaçları bahçedeki yerlerine koyar. D: kıpırdamayacak nesneler. Yeri dolu olan üçlü boş sıraya, o da yoksa en yakın yere geçer; tam: hepsi bahçeye sığmalı */
 function bahceDiz(f,D,tam){const L=[],dolu=new Set(),kalan=[],G1=AGACLAR().filter(g=>!gizli(`u:${g}:0`,f)),uc=(g,x,y)=>[0,1,2].map(i=>yap(`u:${g}:${i}`,x+i*72,y)),olur=(P,D)=>P.every(o=>bos(o.k,o.x,o.y,null,f,0,D)),[,,ox,oy]=iz('u:elma:0');
  for(const g of G1){const P=uc(g,...P0(`u:${g}:0`));if(olur(P,D)){L.push(...P);dolu.add(AGSIRA.indexOf(g))}else kalan.push(g)}
@@ -62,7 +80,7 @@ function bahceTasi(f){const agac=k=>/^u:/.test(k),agil=k=>/^p:/.test(k);for(cons
 /* ---- derleme: tarlalar ve binalar yerinde kalır; ağaçlar gölün sağındaki bahçede, ağıllar bir arada düz sıraya girer.
    Rastgelelik yok: aynı çiftlik her telefonda aynı biçimde derlenir. ---- */
 const AGACLAR=()=>Object.keys(GR).filter(g=>GR[g].at).sort((a,b)=>(a==='ari')-(b==='ari')||GR[a].lv-GR[b].lv),AGILLAR=()=>Object.keys(GR).filter(g=>GR[g].pen).sort((a,b)=>GR[a].lv-GR[b].lv);
-const YOLVAR={set:{yol:1}},TMI=k=>k[0]==='t'&&k[1]===':',BOYU=k=>k[0]==='u'?84:k[0]==='b'||k==='ev'||k==='ambar'||k==='restoran'?120:TMI(k)?0:k[0]==='p'&&k[1]===':'?30:64;
+const YOLVAR={set:{yol:1},ar:{guney:1}},TMI=k=>k[0]==='t'&&k[1]===':',BOYU=k=>k[0]==='u'?84:k[0]==='b'||k==='ev'||k==='ambar'||k==='restoran'?120:TMI(k)?0:k[0]==='p'&&k[1]===':'?30:64;
 const yap=(k,x,y,dk)=>({k,x,y,i:iz(k,dk)});
 function tertiple(f){const tasinir=k=>/^[pu]:/.test(k),L=nesne(f),sabit=L.filter(o=>!o.d&&!tasinir(o.k)),sus=L.filter(o=>o.d);
  // ileride açılacak tarlaların ve binaların yeri de mümkünse boş bırakılır
@@ -77,12 +95,12 @@ function tertiple(f){const tasinir=k=>/^[pu]:/.test(k),L=nesne(f),sabit=L.filter
      for(const o of D){const t=TMI(o.k),dy=o.y+o.i[3]-y-oy;if(agil&&aralik(x,y,I,o)<20)c+=t?25:45;const H=dy>0?BOYU(o.k):BOYU(ornek),yan=Math.abs(o.x+o.i[2]-x-ox)<(dy>0?o.i[0]+w*.4:Math.max(w,30)+o.i[0]*.6);if(H&&yan&&Math.abs(dy)>4&&Math.abs(dy)-o.i[1]*(dy<0?1:0)<H*.85)c+=t?40:45}if(c>=en)continue ara}
     en=c;sonuc=P}}
   return sonuc&&sonuc.map((p,i)=>yap(K[i],...p))};
- let yeni=null;for(const ek of[ileri,[]]){const D=[...sabit,...ek],c=bahceDiz(f,D,1),e=c&&diz(AL,[[3,2],[2,3],[6,1]],7,5,[...D,...c]);if(e){yeni=[...e,...c];break}}
+ let yeni=null;for(const ek of[ileri,[]]){const D=[...sabit,...ek],c=bahceBes(f,D,1)||bahceDiz(f,D,1),e=c&&diz(AL,[[3,2],[2,3],[6,1]],7,5,[...D,...c]);if(e){yeni=[...e,...c];break}}
  if(!yeni)for(const ek of[ileri,[]]){const D=[...sabit,...ek],a=diz(AL,[[3,2],[2,3],[6,1]],7,5,D);if(!a)continue;const D2=[...D,...a],b=diz(AG1,[[6,5],[3,10],[9,4]],3,3,D2)||diz(AG1,[[6,5],[3,10],[9,4]],3,2,D2);if(b){yeni=[...a,...b];break}}
  // tek parça sığmazsa ağıllar tek tek, ağaçlar üçerli sıralar hâlinde
  if(!yeni){const D=[...sabit];yeni=[];for(const K of[...AL.map(k=>[k]),...AGACLAR().map(g=>[0,1,2].map(i=>`u:${g}:${i}`))]){const r=diz(K,[[K.length,1]],3,3,D);if(!r)return false;D.push(...r);yeni.push(...r)}}
- for(const k of ekAdlar(f)){const p=P0(k),D=[...sabit,...yeni],b=bos(k,...p,null,f,0,[...D,...ileri])?p:enBos(k,0,...p,f,[...D,...ileri])||enBos(k,0,...p,f,D);if(!b)return false;yeni.push(yap(k,...b))}
- for(const o of yeni)yerYaz(f,o);
+ for(const k of ekAdlar(f)){if(yeni.some(o=>o.k===k))continue;const p=P0(k),D=[...sabit,...yeni],b=bos(k,...p,null,f,0,[...D,...ileri])?p:enBos(k,0,...p,f,[...D,...ileri])||enBos(k,0,...p,f,D);if(!b)return false;yeni.push(yap(k,...b))}
+ const var1=new Set(L.map(o=>o.k));for(const o of yeni)if(var1.has(o.k))yerYaz(f,o);
  const kalan=[],D=[...sabit,...yeni];for(const o of sus)(yeni.every(n=>aralik(n.x,n.y,n.i,o)>=-1)?D:kalan).push(o);
  susKay(f,D,kalan);return true}
 
@@ -111,7 +129,7 @@ function yeniYer(f,ilk){let d=0;for(const k of YENI_YER){if(f.yer[k]&&!ilk)conti
 const ekAdlar=f=>Object.keys(GR).filter(g=>GR[g].at).flatMap(g=>Array.from({length:Math.max(0,(f.an[g]?.length||0)-3)},(_,i)=>`u:${g}:${i+3}`));
 function ekAgacYer(f,k,D){const L=D||nesne(f).filter(o=>o.k!==k),p=f.yer[k]||P0(k);return bos(k,...p,null,f,0,L)?p:enBos(k,0,...p,f,L)}
 function ekAgaclar(f){for(const k of ekAdlar(f)){const b=ekAgacYer(f,k);if(b)yerYaz(f,yap(k,...b))}}
-/* kuyu ile depo yan yana, tarlaların önünü kapatmadan */
-function suYer(f){for(const k of['kuyu','depo']){if(f.yer[k])continue;const L=nesne(f).filter(o=>o.k!==k&&(k==='depo'||o.k!=='depo'));if(bos(k,...P0(k),null,f,0,L))continue;const p=k==='depo'&&f.yer.kuyu?[f.yer.kuyu[0]+72,f.yer.kuyu[1]]:P0(k),T=[];for(let i=f.land;i<NP;i++)T.push(yap('t:'+i,...pc0(i)));
+/* sonradan gelen kuyu, depo ve gübrelik: kuyu ile depo yan yana, tarlaların önünü kapatmadan */
+function suYer(f){const SR=['kuyu','depo','b:gubrelik'];for(const k of SR){if(f.yer[k])continue;const L=nesne(f).filter(o=>o.k!==k&&!(SR.indexOf(o.k)>SR.indexOf(k)&&!f.yer[o.k]));if(bos(k,...P0(k),null,f,0,L))continue;const p=k==='depo'&&f.yer.kuyu?[f.yer.kuyu[0]+72,f.yer.kuyu[1]]:P0(k),T=[];for(let i=f.land;i<NP;i++)T.push(yap('t:'+i,...pc0(i)));
  for(const D of[[...L,...T],L]){const b=enBos(k,0,...p,f,D,(x,y)=>D.reduce((c,o)=>c+(TMI(o.k)&&y>o.y&&y-o.y<110&&Math.abs(o.x-x)<62?60:0),0));if(b){f.yer[k]=b;break}}}}
 

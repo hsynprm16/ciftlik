@@ -28,7 +28,9 @@ function sevOdul(a,b){const o={altin:0,inci:0,gub:0,yem:0,sus:{}};for(let l=a+1;
 function eskiHatira(s){if(s.so)return;s.so=1;s.env={...s.env};for(const l in SEV_HATIRA)if(l<=s.lv){const k=SEV_HATIRA[l];s.env[k]=(s.env[k]||0)+1}}
 /* iki tarafın da ödediği basamakların tutarı */
 /* atölyelerde 4'ten 8'e kadar sıra yerlerinin fiyatı */
-const SIRA_F=[300,600,1000,1600,2400];
+const SIRA_F=[300,800,2000,5000,10000];
+/* tezgâhta 5'ten 8'e kadar rafların fiyatı */
+const RAF_F=[250,750,2000,5000];
 const ortakBasamak=(t,y,u,f)=>{let c=0;for(let i=t;i<Math.min(y,u);i++)c+=f(i);return c};
 /* haftalık hedef: iki oyuncunun katkısı istenene ulaştı mı */
 const HAFTA_INCI=5,haftaTamam=h=>!!h&&Object.entries(h.w).every(([k,n])=>(h.p[1][k]||0)+(h.p[2][k]||0)>=n);
@@ -36,7 +38,7 @@ function haftaBirlestir(t,y,u){if(!y||!u)return y||u||null;if(y.d!==u.d)return g
  if(!ayniMi([y.h,y.w],[u.h,u.w]))return u;const a=t&&t.d===u.d&&ayniMi(t.w,u.w)?t.p:{};return{...u,p:{1:farkMap(a[1],y.p[1],u.p[1]),2:farkMap(a[2],y.p[2],u.p[2])},o:y.o||u.o?1:0}}
 function birlestir(T,Y,U,simdi){[T,Y,U]=JSON.parse(JSON.stringify([T,Y,U]));[T,Y,U].forEach(eskiHatira);const M={...U};let altin=0,inci=0;
  for(const k of['name','v','u','mk','gift','ca','gi','yeni'])M[k]=tekSec(T[k],Y[k],U[k]);
- for(const k of['gub','cap','nord'])M[k]=farkTop(T[k],Y[k],U[k]);
+ for(const k of['gub','cap','nord','tg'])M[k]=farkTop(T[k],Y[k],U[k]);M.tg=Math.min(TG_M,M.tg);
  M.store=farkMap(T.store,Y.store,U.store);M.env=farkMap(T.env,Y.env,U.env);M.st=farkMap(T.st,Y.st,U.st,1);M.ol={n:farkTop(T.ol?.n,Y.ol?.n,U.ol?.n)};
  for(const k of['ac','sev','bo'])M[k]=enMap(Y[k],U[k]);
  for(const k of['plots','orders','tz'])M[k]=Array.from({length:Math.max(Y[k].length,U[k].length)},(_,i)=>i>=U[k].length?Y[k][i]:i>=Y[k].length?U[k][i]:tekSec(T[k][i],Y[k][i],U[k][i])??null);
@@ -46,7 +48,7 @@ function birlestir(T,Y,U,simdi){[T,Y,U]=JSON.parse(JSON.stringify([T,Y,U]));[T,Y
  const alinan=(k,fiyat)=>{M[k]={...U[k],...Y[k]};for(const a in Y[k])if(U[k]?.[a]&&!T[k]?.[a])altin+=fiyat(a)};
  alinan('pet',k=>PET[k].c);alinan('ar',k=>AR[k][2]);alinan('gar',a=>{const[t,k]=a.split(':');return DOLAP[t][k][FI[t]]});
  M.land=Math.max(Y.land,U.land);altin+=ortakBasamak(T.land,Y.land,U.land,landC);
- altin+=ortakBasamak(T.tz.length,Y.tz.length,U.tz.length,n=>[250,500,900,1500][n-4]||0);
+ altin+=ortakBasamak(T.tz.length,Y.tz.length,U.tz.length,n=>RAF_F[n-4]||0);
  M.an={};for(const g of _an(U.an,Y.an)){const t=T.an[g]||[],y=Y.an[g]||[],u=U.an[g]||[],n=t.length,d=GR[g];
   const h=[...u.slice(0,n).map((q,i)=>tekSec(t[i],y[i]??q,q)),...u.slice(n),...y.slice(n)],f=h.length-d.max;M.an[g]=h.slice(0,d.max);
   for(let i=1;i<=f;i++)altin+=d.c*(1+y.length-i)}

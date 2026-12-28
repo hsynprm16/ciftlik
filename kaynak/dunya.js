@@ -10,7 +10,8 @@ function hava(){const d=new Date(),t=d.getDate()*24+d.getHours()+d.getMonth()*74
 const kiyi=x=>262+Math.sin(x*.0105)*11+Math.sin(x*.027+1)*5;
 /* hazır toprak yollar: hepsi birbirine ve ana yola bağlanır. Restoranın yolu, restoran yerinden oynatılınca kalkar. */
 const YP0=[[[600,540],[600,584],[984,584]],[[816,540],[816,584]],[[720,584],[720,706]],[[720,960],[720,1215]],[[720,985],[984,985]],[[984,345],[984,1200]],[[984,724],[1806,724],[1806,1215]],[[984,904],[1806,904]],[[800,1240],[800,1404],[860,1404]],[[1416,1240],[1416,1556]]],YPR=[[384,1124],[384,1215]];
-const YOLLAR=(s=S)=>s?.yer?.restoran?YP0:[...YP0,YPR];
+/* güney çayırı açılınca bahçenin yolu son sıraya kadar uzar */
+const YPB=[[1416,1540],[1416,1700]],YOLLAR=(s=S)=>[...YP0,...(s?.yer?.restoran?[]:[YPR]),...(s?.ar?.guney?[YPB]:[])];
 const yolda=(x,y,q=27,s=S)=>y>1182&&y<1272||s.set.yol&&YOLLAR(s).some(l=>l.some((b,i)=>{if(!i)return 0;const a=l[i-1],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.min(1,Math.max(0,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)<q}));
 let AG=[];
 /* çiftliğin iki yanındaki komşu tarlalar: yalnız görüntü */
@@ -200,7 +201,7 @@ let _yolN=0;function cizAna(ms){if(_yolN!==YOLLAR().length&&!tut)mkGround();cons
  for(const[g,x,y]of LB){const o=S.lv>=GR[g].lv,n=g==='tiftik'?'Tavşan':GR[g].n.split(' ')[0];label(o?n+' al':`${n}: ${GR[g].lv}. seviye`,x,y,13,'#fff',o?'#d8344a':'#2f5f45c8')}
  const[zx,zy]=pos('tezgah'),[qx,qy]=pos('cark');if(S.lv<3)label('3. seviye',zx,zy-82);if(S.lv<2)label('2. seviye',qx,qy-98);if(S.lv<5)label('Tekne: 5. seviye',1040,206);if(S.lv<4)label('Balık: 4. seviye',900,1360);label('Çarşı',1298,1113,16,'#fff',RB?'#0000':'#d8344a');
  for(const g in GR){const d=GR[g];/* kalabalık ağılda her hayvana ayrı balon yerine tek balon ve sayı */if(d.pen&&S.an[g]?.length>4){const[x,y]=pos('p:'+g),A=S.an[g],H=A.filter(a=>a.e&&T>=a.e).length,C=A.filter(a=>!a.e).length;if(!gor(x,y,140))continue;[[d.out,H],[d.feed[0],C]].filter(q=>q[1]).forEach(([k,n],i,L)=>{const bx=x+(L.length>1?i*56-28:0);bubble(k,bx,y-40,t);label(n+'',bx+19,y-76,12,'#fff','#d8344a')});continue}(S.an[g]||[]).forEach((a,i)=>{const[x,y]=unit(g,i),r=a.e&&T>=a.e,h=g==='inek'||g==='manda'?50:g==='keci'?48:g==='koyun'?38:d.at?(g==='ari'?46:80):34;if(!gor(x,y,80))return;if(r)bubble(d.out,x,y-h,t,1);else if(!a.e&&d.feed)bubble(d.feed[0],x,y-h,t,1)})}
- for(const b in S.bl){const[x,y]=pos(BK(b)),d=S.bl[b].q.find(c=>T>=c.e),w=S.bl[b].q.find(c=>T<c.e),h=b==='degirmen'?122:100;if(d)bubble(d.r,x-20,y-h,t);else if(w)bubble(w.r,x-20,y-h,t,1,Math.min(1,Math.max(0,(T-w.s)/(w.e-w.s))))}
+ for(const b in S.bl){const[x,y]=pos(BK(b)),d=S.bl[b].q.find(c=>T>=c.e),w=S.bl[b].q.find(c=>T<c.e),h=b==='degirmen'?122:100;if(d)bubble(isIk(d.r),x-20,y-h,t);else if(w)bubble(isIk(w.r),x-20,y-h,t,1,Math.min(1,Math.max(0,(T-w.s)/(w.e-w.s))))}
  const[px,py]=pos('posta'),[ox,oy]=pos('pano');if(S.gift.d!==today())bubble('mektup',px,py-46,t);if(S.orders.some(o=>o.w&&can(o.w)))bubble('para',ox,oy-74,t);if(S.lv>1&&S.ca!==today())bubble('hediye',qx,qy-92,t,1);if(S.tz.some(z=>z&&T>=z.e))bubble('para',zx,zy-84,t);if(S.lv>=5&&bv&&bt>3)bubble(S.te.cr.some(c=>!c.d&&crate(c))?'para':'sandik',1085,150,t,1);if(S.lv>=4&&S.ol.n>=1)bubble('olta',872,1366,t,1);
  for(const g of GU)if(g.var&&!g.git)bubble(g.k,g.x,g.y-62,t,1);
  if(hz)bubble('hediye',hz.x,hz.y-38,t,1);for(const[x,y,n]of paketler())if(n){bubble('hd_kalp',x,y-34,t,1);if(n>1)label(n+' hediye',x,y+11,11,'#fff','#d8344a')}anUst(t);suUst(t);rsUst(t);

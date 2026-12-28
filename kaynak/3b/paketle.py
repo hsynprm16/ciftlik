@@ -4,7 +4,7 @@
 import sys,io,json,hashlib,pathlib
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image,ImageChops,ImageDraw
-D=pathlib.Path(sys.argv[1]);T=json.load(open(sys.argv[2]));K=pathlib.Path(__file__).resolve().parents[1];BINA=['ev','ambar','firin','kumes','degirmen','sut','recel','dokuma','sabun','tatlici','serbetci','kuruyemis']
+D=pathlib.Path(sys.argv[1]);T=json.load(open(sys.argv[2]));K=pathlib.Path(__file__).resolve().parents[1];BINA=['ev','ambar','firin','kumes','degirmen','sut','recel','dokuma','sabun','tatlici','serbetci','kuruyemis','gubrelik']
 DOKU=['zcim','ztop','zkum','ztarla','zmeydan','zyol','zdeniz','zufuk']
 KOY=('koy_','oda_','es_','sn_','ks_') # köy dosyasına girenler
 O,IK=2.6,4 # haritadaki resimlerin ve simgelerin sıklığı

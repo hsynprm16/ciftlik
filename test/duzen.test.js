@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),yukle=require('./yukle');
-const O=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy','kasaba','mantik','yer','dunya','su','duzen'],['fresh','clean','nesne','bos','tertiple','kafes','yakinKare','yerHali','GR','BI','AR','DE','CR','RC','FISH','birlestir','pc0','YENI_LV','P0','iz','aralik','kareyeTasi','YER0','AR']);
+const O=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy','kasaba','restoran','mantik','yer','dunya','su','duzen'],['fresh','clean','nesne','bos','tertiple','kafes','yakinKare','yerHali','GR','BI','AR','DE','CR','RC','FISH','birlestir','pc0','YENI_LV','P0','iz','aralik','kareyeTasi','YER0','AR']);
 const kop=o=>JSON.parse(JSON.stringify(o));
 let s=5;const r=()=>(s=s*16807%2147483647)/2147483647;
 function ciftlik(lv,land,ar,karisik,sus){const f=kop(O.fresh());Object.assign(f,{lv,land,dz:0});for(const k of ar)f.ar[k]=1;for(const g in O.GR)if(O.GR[g].lv<=lv)f.an[g]=[{e:0},{e:0},{e:0}];for(const b in O.BI)if(O.BI[b].lv<=lv)f.bl[b]??={s:3,q:[]};
@@ -14,7 +14,7 @@ for(const D of DUR)test(`derleme: seviye ${D[0]}, ${D[1]} tarla, ${D[3]} taşın
   const a=new Map(O.nesne(once).filter(o=>!o.d).map(o=>[o.k,[o.x,o.y]]));for(const o of O.nesne(c))if(!o.d&&!/^[pu]:/.test(o.k))assert.deepEqual([o.x,o.y],a.get(o.k),o.k+' yerinde');
   for(const k of kesisen(c))assert.ok(eskiK.has(k),'çakışma: '+k);
   const say=q=>q.decor.length+Object.values(q.env).reduce((x,y)=>x+y,0);assert.equal(say(c),say(once),'süs kaybolmaz');
-  for(const g in O.GR)if(O.GR[g].at){const P=[0,1,2].map(i=>c.yer[`u:${g}:${i}`]);assert.ok(P[0][1]===P[1][1]&&P[1][1]===P[2][1]&&P[1][0]-P[0][0]===P[2][0]-P[1][0],g+' sıralı')}
+  const Y=new Map(O.nesne(c).filter(o=>!o.d).map(o=>[o.k,[o.x,o.y]]));for(const g in O.GR)if(O.GR[g].at&&Y.has(`u:${g}:0`)){const P=[0,1,2].map(i=>Y.get(`u:${g}:${i}`));assert.ok(P[0][1]===P[1][1]&&P[1][1]===P[2][1]&&P[1][0]-P[0][0]===P[2][0]-P[1][0],g+' sıralı')}
   const b=kop(once);O.tertiple(b);assert.deepEqual(kop(c.yer),kop(b.yer),'her telefonda aynı');
   const e=O.clean(kop(c));assert.deepEqual(kop(e.yer),kop(c.yer),'kayıttan aynı döner')});
 test('hazır yerler karelere oturur, çakışmaz',()=>{const f=kop(O.fresh());Object.assign(f,{lv:40,land:60,decor:f.decor});for(const k in O.AR)f.ar[k]=1;assert.deepEqual(kesisen(f),[]);for(const o of O.nesne(f))assert.deepEqual([...O.kafes(o.k,o.d?.k,o.x,o.y)],[o.x,o.y],o.k);const y=O.clean(kop(O.fresh()));assert.deepEqual(kesisen(y),[]);assert.deepEqual(kop(y.yer),{})});
@@ -28,4 +28,9 @@ for(const[lv,land,ar,dz,sus]of[[1,6,[],0,0],[12,16,[],1,12],[18,28,['guney'],1,4
   const t=Date.now(),c=O.clean(kop(f)),ms=Date.now()-t;assert.ok(ms<4000,'hızlı '+ms);assert.deepEqual(kesisen(c),[]);for(const o of O.nesne(c))assert.deepEqual([...O.kafes(o.k,o.d?.k,o.x,o.y)],[o.x,o.y],o.k+' karede');
   assert.equal(c.decor.length+Object.values(c.env).reduce((a,b)=>a+b,0),f.decor.length,'süs kaybolmaz');assert.equal(c.land,land);assert.equal(c.kg,1);
   assert.deepEqual(kop(O.clean(kop(f))),kop(c),'her telefonda aynı');assert.deepEqual(kop(O.clean(kop(c))),kop(c),'ikinci kez değişmez')});
+test('ağaçlar gölün sağındaki bahçeye, restoran çiftliğe bir kez taşınır',()=>{for(const D of DUR){const c=ciftlik(...D);delete c.ag;for(const k in c.yer)if(k[0]==='u'||k==='restoran')delete c.yer[k];let j=0;for(const g in O.GR)if(O.GR[g].at)for(let i=0;i<3;i++){const[x,y,ok]=O.yakinKare(`u:${g}:${i}`,0,300+j%6*72,900+(j++/6|0)*48,O.nesne(c).filter(z=>z.k!==`u:${g}:${i}`),c);if(ok)c.yer[`u:${g}:${i}`]=[x,y]}
+  const once=new Map(O.nesne(c).filter(o=>!o.d&&!/^[pu]:|restoran/.test(o.k)).map(o=>[o.k,[o.x,o.y]])),say=q=>q.decor.length+Object.values(q.env).reduce((x,y)=>x+y,0),t=Date.now(),e=O.clean(kop(c)),ms=Date.now()-t,L=O.nesne(e);assert.ok(ms<2500,'hızlı '+ms);
+  assert.deepEqual(kesisen(e),[],D.join());assert.equal(say(e),say(c),'süs kaybolmaz');for(const o of L)if(once.has(o.k))assert.deepEqual([o.x,o.y],once.get(o.k),o.k+' yerinde');assert.ok(L.some(o=>o.k==='restoran'));
+  const A=L.filter(o=>o.k[0]==='u'&&o.k[1]===':'),sag=A.filter(o=>o.x>1190);assert.ok(sag.length>=A.length*(D[3]>30?.6:.9),`${D} ${sag.length}/${A.length}`);if(!D[3])for(const o of A)assert.ok(o.x>1190&&o.y>1290&&o.y<1560,o.k);
+  assert.deepEqual(kop(O.clean(kop(c))),kop(e),'her telefonda aynı');assert.deepEqual(kop(O.clean(kop(e))),kop(e),'ikinci kez taşınmaz')}});
 test('derlendi işareti birleşmede korunur',()=>{const t=kop(O.fresh());t.dz=0;const y=kop(t),u=kop(t);y.dz=1;assert.equal(O.birlestir(t,y,u,1e12).dz,1);assert.equal(O.birlestir(t,u,y,1e12).dz,1);assert.equal(O.clean(t).dz,0);delete t.dz;assert.equal(O.clean(t).dz,0)});

@@ -4,7 +4,7 @@ const landC=n=>Math.round((30*(n-5)**1.35)/10)*10,capC=()=>Math.round(100*(Math.
 const W=3200,H=2240;
 const now=()=>Date.now();
 const fresh=()=>({v:1,u:4,ts:0,name:"Ahsen'in Çiftliği",coin:5000,inci:3,xp:0,lv:1,store:{bugday:3},cap:80,land:6,
- plots:Array.from({length:NP},(_,i)=>i<3?{c:'bugday',s:0,e:1,w:1}:null),an:{},bl:{mutfak:{s:3,q:[]},firin:{s:3,q:[]}},orders:[],tz:[null,null,null,null],te:null,ol:{n:6},ca:'',pet:{},env:{},yer:{},ar:{},kr:KR0(),gar:{},gub:1,mk:{d:'',s:{}},bo:{x:0,a:0},notes:[],dz:1,kg:1,so:1,sd:0,su:SU_K[0],kz:[700,700],gun:{d:'',g:[],b:0},st:{},ac:{},
+ plots:Array.from({length:NP},(_,i)=>i<3?{c:'bugday',s:0,e:1,w:1}:null),an:{},bl:{mutfak:{s:3,q:[]},firin:{s:3,q:[]}},orders:[],tz:[null,null,null,null],te:null,ol:{n:6},ca:'',pet:{},env:{},yer:{},ar:{},kr:KR0(),gar:{},gub:1,mk:{d:'',s:{}},bo:{x:0,a:0},notes:[],dz:1,kg:1,ag:1,so:1,sd:0,su:SU_K[0],kz:[700,700],gun:{d:'',g:[],b:0},st:{},ac:{},
  decor:[{k:'lale',x:456,y:750,i:'ilk0'},{k:'lale',x:888,y:750,i:'ilk1'},{k:'kalpcali',x:900,y:894,i:'ilk2'},{k:'bank',x:456,y:846,i:'ilk3'}],gd:{},gi:'e0',gp:0,nord:0,gift:{d:'',n:0},hd:[],kim:{1:{},2:{}},hf:null,sev:{},yeni:0,...koyBos(),...ksBos(),set:{snd:1,amb:1,night:1,kar:1,yol:1,el:1,muz:1}});
 const num=(v,d=0,m=1e15)=>Number.isFinite(+v)?Math.min(m,Math.max(0,+v)):d,arr=a=>Array.isArray(a)?a:[],obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};
 /* Kayıt temizliği ve eski sürümden geçiş: hiçbir ürün, hayvan, altın kaybolmaz */
@@ -36,7 +36,7 @@ function clean(o){const f=fresh();if(!o||typeof o!=='object'||o.v!==1)return f;c
  {const h=o.hf,w=want(h?.w);if(gunNo(h?.d)&&HAFTA[h.h]&&Object.keys(w).length){f.hf={d:h.d,h:h.h,w,p:{1:{},2:{}},o:h.o?1:0};for(const b of[1,2])for(const k in w){const n=num(h.p?.[b]?.[k])|0;if(n)f.hf.p[b][k]=n}}}
  Object.assign(f,koyTemiz(o),ksTemiz(o));
  for(const b in f.bl)kimlikVer(f.bl[b].q,c=>c.r+':'+c.s);kimlikVer(f.decor,d=>d.k+':'+d.x+':'+d.y);
- f.so=o.so?1:0;eskiHatira(f);if(!(o.kg>=1))kareyeTasi(f);suYer(f);if(f.lv>=YENI_LV)yeniYer(f);if(f.gi==='son'&&!f.gp||!f.gi)f.gi=sonraki(f);return f}
+ f.so=o.so?1:0;eskiHatira(f);if(!(o.kg>=1))kareyeTasi(f);if(!(o.ag>=1))bahceTasi(f);f.ag=1;suYer(f);if(f.lv>=YENI_LV)yeniYer(f);if(f.gi==='son'&&!f.gp||!f.gi)f.gi=sonraki(f);return f}
 /* eski kayıttaki kimliksiz öğeler her telefonda aynı kimliği alır */
 function kimlikVer(L,ad){const v=new Set();L.forEach((q,n)=>{let i=q.i?String(q.i).slice(0,60):ad(q)+':'+n;while(v.has(i))i+='+';v.add(i);q.i=i})}
 const want=w=>Object.fromEntries(Object.entries(obj(w)).filter(([k])=>IT[k]).map(([k,v])=>[k,Math.max(1,num(v)|0)]));
@@ -57,7 +57,7 @@ let _ls=0;function kayit(k,hiz=1,v=.75){if(!S.set.snd)return false;try{const L=O
 const HS={tavuk:['tavuk',1,.6],inek:['inek',1,.7],koyun:['koyun',1,.65],keci:['koyun',1.24,.6],manda:['inek',.8,.75],kedi:['kedi',1,.55],kopek:['kopek',1,.7],kuzu:['koyun',1.38,.5]};
 const hayvan=(k,m=1)=>{const h=HS[k];return h?kayit(h[0],h[1],h[2]*m):snd('ek')};
 /* kısa sesler: efekt.js (kaynak/ses/uret.py üretir); henüz çözülmediyse aşağıdaki basit sesler çalar */
-const EFV={para:.5,ok:.5,lv:.55,toren:.65,pop:.55,su:.5,cup:.6,ek:.6,no:.45,duduk:.45,tren:.5,kapi:.4,zil:.4,kazma:.5,kir:.5,kristal:.5,ors:.5,coz:.4,tabak:.55,afiyet:.5,zilr:.45,merdiven:.5,yarasa:.4};let _se={};
+const EFV={para:.5,ok:.5,lv:.55,toren:.65,pop:.55,su:.5,cup:.6,ek:.6,no:.45,duduk:.45,tren:.5,kapi:.4,zil:.4,kazma:.5,kir:.5,kristal:.5,ors:.5,coz:.4,tabak:.55,afiyet:.5,zilr:.45,merdiven:.5,yarasa:.4,kasa:.55,cizir:.28,seri:.5};let _se={};
 function efekt(k){const L=['*'+k,'*'+k+1,'*'+k+2,'*'+k+3].filter(x=>BUF[x]);if(!L.length)return false;const t=AU.currentTime;if(t-(_se[k]??-1)<.05)return true;_se[k]=t;const s=AU.createBufferSource(),q=AU.createGain();s.buffer=BUF[L[Math.random()*L.length|0]];if(L.length>1)s.playbackRate.value=.96+Math.random()*.08;q.gain.value=EFV[k]??.5;s.connect(q).connect(AU.destination);s.start();return true}
 function snd(k){if(!S.set.snd)return;try{acSes();sesYukle();if(efekt(k))return;const t=AU.currentTime,
  n=(f,d,at=0,v=.12,ty='triangle',f2)=>{const o=AU.createOscillator(),q=AU.createGain();o.type=ty;o.frequency.setValueAtTime(f,t+at);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+at+d);q.gain.setValueAtTime(0,t+at);q.gain.linearRampToValueAtTime(v,t+at+.01);q.gain.exponentialRampToValueAtTime(.001,t+at+d);o.connect(q).connect(AU.destination);o.start(t+at);o.stop(t+at+d+.02)};

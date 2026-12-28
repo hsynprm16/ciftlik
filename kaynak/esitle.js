@@ -3,11 +3,13 @@
    st = {k kod, t taban, n tabanın sıra numarası, b gönderilmekte olan yazma}. Taban, S'nin türediği hâldir.
    st her zaman S ile AYNI yazmada saklanır (sakla); ikisi ayrı düşerse fark yanlış hesaplanır ve emek silinir.
    Oyun S'yi yerinde değiştirir; gönderilen hâl bu yüzden gerçek kopyadır. */
-const ORTAK_SURUM=9; // ürün, hayvan, kıyafet, tarif gibi içerik ya da kayıt biçimi değişince artır: eski sürümlü telefon yazmayı bırakır
+const ORTAK_SURUM=10; // ürün, hayvan, kıyafet, tarif gibi içerik ya da kayıt biçimi değişince artır: eski sürümlü telefon yazmayı bırakır
 function kimlikOku(m){const q=new URLSearchParams((/#(\S+)/.exec(String(m||''))||[])[1]||''),k=q.get('c')||'',b=q.get('ben');return/^[\w-]{20,80}$/.test(k)&&/^[12]$/.test(b||'')?{k,ben:+b}:null}
 function esitleyici({db,kimlik,cihaz,ilk,al,sakla,koy,temiz=o=>o,yedek=()=>true,mesgul=()=>false,katil=()=>true,oyuncuGeldi=()=>{},durum=()=>{},getir=(...a)=>fetch(...a),Kaynak=globalThis.EventSource,gecikme=1000,ara=1000,tekrar=4000,sure=15000,sessiz=75000}){
  const YOL=db+'/c/'+kimlik.k,BOS={k:kimlik.k,t:null,n:0,b:null},kopya=o=>JSON.parse(JSON.stringify(o)),yid=()=>yeniKimlik()+yeniKimlik(),puan=o=>toplamPuan(o.lv,o.xp);
- let st=ilk?.k===kimlik.k?{...BOS,...ilk}:BOS,gelen=null,yaziyor=false,kuruyor=false,kacan=false,yasak=false,bitti=false,es=null,zYaz=0,zUyg=0,zBag=0,zSes=0,sonDurum='';
+ // Önceki sürümden kalan taban ile bekleyen yazma da yeni biçime çevrilir; yoksa geçişte taşınanlar iki kez sayılır
+ const cevir=o=>o&&ortakParca(temiz(kopya(o)));
+ let st=ilk?.k===kimlik.k?{...BOS,...ilk,t:cevir(ilk.t)??null,b:ilk.b?{...ilk.b,g:cevir(ilk.b.g)}:null}:BOS,gelen=null,yaziyor=false,kuruyor=false,kacan=false,yasak=false,bitti=false,es=null,zYaz=0,zUyg=0,zBag=0,zSes=0,sonDurum='';
  const kapali=()=>bitti||yasak,de=x=>{if(x!==sonDurum){sonDurum=x;durum(x)}},farkli=()=>!ayniMi(ortakParca(al()),st.t);
  // Eksik ya da bozuk kayıt hiçbir zaman uygulanmaz ve üstüne yazılmaz
  const coz=v=>{try{if((v.s||0)>ORTAK_SURUM)return{yeniSurum:true};const o=JSON.parse(v.j);

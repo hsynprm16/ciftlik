@@ -1,5 +1,5 @@
 # Oyunun müziklerini ve kısa seslerini üretir (hepsi bu dosyada bestelenir, hazır kayıt kullanılmaz).
-# Kullanım: python kaynak/ses/uret.py <SesAraclari klasörü> <geçici klasör>
+# Kullanım: python kaynak/ses/uret.py <SesAraclari klasörü> <geçici klasör> [ad,ad: yalnız bu kısa sesler üretilip efekt.js'e eklenir]
 # Gerekenler: FluidSynth, ffmpeg, GeneralUser-GS.sf2. Çıktı: muzik/<ad>-<özet>.mp3 ve kaynak/efekt.js
 import sys,struct,subprocess,pathlib,math,random,wave,hashlib,base64,json
 from concurrent.futures import ThreadPoolExecutor
@@ -138,9 +138,12 @@ def efektler():
     E['tabak']=cal('tabak',130,(9,92,50,ezgi('C7:.12 G6:.5',0,92)),(112,58,45,ezgi('G6:.4',.02,80)),(15,66,40,ezgi('C6:.2 E6:.4',.25,70)));E['afiyet']=cal('afiyet',128,(24,104,55,ezgi('F4+A4+C5:.33 G4+Bb4+D5:.33 A4+C5+F5:1.2',0,88)),(9,70,55,ezgi('C6:.33 D6:.33 F6:1.1',0,80)))
     E['zilr']=cal('zilr',120,(9,110,65,ezgi('G6:.12 G6:.9',0,104)),(14,42,70,ezgi('G6:1',0,70)))
     random.seed(62);E['merdiven']=yaz('merdiven',kar(*[(i*.13,[v*(1-i*.12) for v in kar((0,vurus(330-i*28,.07)),(0,gurultu(.05,Z(60),.35)))]) for i in range(6)]));E['yarasa']=yaz('yarasa',kar(*[(i*.075,[v*(1-i*.09) for v in gurultu(.07,lambda t:math.sin(math.pi*t/.07)**2,.35,.08)]) for i in range(9)],*[(t,ton(4200,3300,.05,.25,3)) for t in(.04,.2,.31)]))
+    E['kasa']=cal('kasa',150,(14,96,60,ezgi('E7:.1 -:.1 E7:.7',0,96)),(9,100,45,ezgi('G6:.12 C7:.12 E7:.12 G7:.8',.3,90)),(112,60,35,ezgi('C7:.1 G6:.1 C7:.1 E7:.1 C7:.1 G6:.3',.45,74)))
+    random.seed(70);E['cizir']=yaz('cizir',kar((0,[v*.8 for v in gurultu(1.5,lambda t:min(1,t/.12)*min(1,(1.5-t)/.7)*(.62+.38*math.sin(47*t)*math.sin(31*t+1)),.75,.45)]),*[(random.uniform(.05,1.2),[v*random.uniform(.5,1.1) for v in gurultu(.025,Z(150),.9,.35)]) for _ in range(34)],*[(t,ton(1900,1750,.09,.22,7)) for t in(.12,.34,.86)]))
+    E['seri']=cal('seri',170,(11,100,50,ezgi('G5:.18 C6:.18 E6:.18 G6:.18 C7:.9',0,94)),(9,84,55,ezgi('E7:.18 G7:.9',.72,92)),(46,60,60,ezgi('C5+E5+G5+C6:1.2',.72,72)))
     return E
-SURE={'kristal':1.6,'tabak':1.0,'afiyet':1.8,'zilr':1.2,'tik':.12,'pop1':.75,'pop2':.75,'pop3':.75,'no':.7,'say':.5,'basla':1.2,'para':1.2,'ok':1.5,'lv':2.6,'kapi':1.9,'duduk':1.8,'kalp':1.7,'toren':5.2,'zil':2.2}
-SES={'tik':.4,'ek1':.75,'ek2':.75,'no':.7}
+SURE={'kasa':1.4,'cizir':1.5,'seri':1.7,'kristal':1.6,'tabak':1.0,'afiyet':1.8,'zilr':1.2,'tik':.12,'pop1':.75,'pop2':.75,'pop3':.75,'no':.7,'say':.5,'basla':1.2,'para':1.2,'ok':1.5,'lv':2.6,'kapi':1.9,'duduk':1.8,'kalp':1.7,'toren':5.2,'zil':2.2}
+SES={'tik':.4,'ek1':.75,'ek2':.75,'no':.7,'cizir':.6}
 def mp3(a):
     ad,w=a;s=SURE.get(ad);c=G/f'e_{ad}.mp3'
     # baştaki sessizliği at, en yüksek yeri eşitle
@@ -148,6 +151,10 @@ def mp3(a):
     f=f'volume={-3-m+20*math.log10(SES.get(ad,1)):.2f}dB,silenceremove=start_periods=1:start_threshold=-46dB'+(f',atrim=0:{s},afade=t=out:st={s*.6:.3f}:d={s*.4:.3f}' if s else '')
     ff('-i',w,'-af',f,'-ac','1','-ar','32000','-c:a','libmp3lame','-b:a','56k',c);return ad,base64.b64encode(c.read_bytes()).decode()
 if __name__=='__main__':
+    if len(sys.argv)>3:
+        import re
+        t=(K/'efekt.js').read_text(encoding='utf-8');E=efektler();Y=dict(mp3((ad,E[ad])) for ad in sys.argv[3].split(','));H=dict(re.findall(r'"([a-z0-9]+)":"([A-Za-z0-9+/=]+)"',t[t.index('SESE={'):]));H.update(Y)
+        (K/'efekt.js').write_text(t[:t.index('SESE={')]+'SESE={'+',\n'.join(f'"{k}":"{v}"' for k,v in sorted(H.items()))+'};\n',encoding='utf-8',newline='\n');print(len(H),'kısa ses, yeni:',*[f'{k} {len(v)//1024} KB' for k,v in Y.items()]);sys.exit()
     with ThreadPoolExecutor(4) as p:
         M=list(p.map(muzik,(ciftlik,gece,koy,konak,senlik,maden,restoran)));E=dict(p.map(mp3,efektler().items()))
     D=K.parent/'muzik';D.mkdir(exist_ok=True)

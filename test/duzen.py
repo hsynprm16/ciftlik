@@ -1,6 +1,6 @@
 # Kareli yerleşim, derleme ve ambar sırası: python test/duzen.py [klasör]
 from ortam import *
-YER="()=>JSON.parse(JSON.stringify(__t.S.yer))"
+YER="()=>JSON.parse(JSON.stringify(__t.S.yer))";HEP="()=>Object.fromEntries(__t.nesne().filter(o=>!o.d).map(o=>[o.k,[o.x,o.y]]))"
 try:
   with sync_playwright() as p:
     b=p.webkit.launch();k=kayitYap(b,24,54321)
@@ -13,9 +13,9 @@ try:
     # gerçek dokunuşla sürükleme: bırakılan ağaç kareye oturur, geri alınır
     a.evaluate("()=>{const q=__t.pos('u:elma:0');__t.kamDur();__t.bak(q[0],q[1]);__t.zum(1.2)}");bekle(.4);m=a.mouse;m.move(195,392);m.down();m.move(230,440,steps=6);m.move(263,481,steps=6);bekle(.2);CIK and a.screenshot(path=CIK/'surukle.png');m.up();bekle(.2)
     y2=a.evaluate(YER);tamam([q for q in y2 if y2[q]!=y.get(q)].__len__()==1,'tek nesne taşındı '+str([q for q in y2 if y2[q]!=y.get(q)]));a.locator('#duzg').click();tamam(a.evaluate(YER)==y,'geri al son taşımayı geri alır')
-    m.move(195,392);m.down();m.move(230,440,steps=6);m.move(263,481,steps=6);m.up();bekle(.2);a.locator('#duzd').click();bekle(1);y=a.evaluate(YER);tamam(all(y[f'u:{g}:0'][1]==y[f'u:{g}:1'][1]==y[f'u:{g}:2'][1] for g in('elma','kiraz','nar','ari')),'Derle ağaçları yeniden sıraya sokar');CIK and a.screenshot(path=CIK/'dugmeler.png');a.locator('#duzx').click()
+    m.move(195,392);m.down();m.move(230,440,steps=6);m.move(263,481,steps=6);m.up();bekle(.2);a.locator('#duzd').click();bekle(1);y=a.evaluate(HEP);tamam(all(y[f'u:{g}:0'][1]==y[f'u:{g}:1'][1]==y[f'u:{g}:2'][1] for g in('elma','kiraz','nar','ari')),'Derle ağaçları yeniden sıraya sokar');CIK and a.screenshot(path=CIK/'dugmeler.png');a.locator('#duzx').click()
     a.evaluate("()=>__t.openS('barn')");bekle(.5);t=a.evaluate("()=>[...document.querySelectorAll('.cells button')].map(b=>b.dataset.v)");CIK and a.screenshot(path=CIK/'ambar.png');print(t);tamam(t==['bugday','havuc','domates','elma','kiraz','yumurta','sut','sazan','ekmek','un','zeytinyagi','kunefe'],'ambar sırası');a.evaluate('()=>__t.closeS()')
     a.evaluate("()=>__t.place('bank')");bekle(1);CIK and a.screenshot(path=CIK/'sus.png');a.locator('#placex').click()
-    a.reload();a.wait_for_function('window.__t&&__t.S');bekle(4);tamam(a.evaluate(YER)==y,'yeniden açınca yerleşim aynı kalır')
+    a.reload();a.wait_for_function('window.__t&&__t.S');bekle(4);tamam(a.evaluate(HEP)==y,'yeniden açınca yerleşim aynı kalır')
     tamam(not hatalar,'konsolda hata yok '+str(hatalar[:3]));print(len(gecen),'geçti');b.close()
 finally:sun.kill()

@@ -15,3 +15,4 @@ Hayvan sesleri, freesound.org uzerinden CC0 (kamu mali) kayitlardan kesildi (ESC
 Fon muzikleri (muzik/*.mp3) ve kisa oyun sesleri (kaynak/efekt.js) bu oyun icin kaynak/ses/uret.py icinde bestelendi ve uretildi; hazir muzik ya da kayit kullanilmadi.
 - Calgi sesleri: GeneralUser GS, S. Christian Collins (lisansi muzik uretiminde serbest kullanima izin verir): https://www.schristiancollins.com/generaluser.php
 - Araclar: FluidSynth (LGPL) ve FFmpeg; oyunun icinde yer almazlar.
+- Restoranin sesleri (kasa, cizir, seri) de burada uretildi: kasa ve seri calgilarla, cizir (pisirme) sentezlenen gurultuyle.

@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),yukle=require('./yukle');
-const O=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy','kasaba','mantik','yer','dunya','su','duzen'],['fresh','clean','birlestir','bos','nesne','P0','SU_K','SU_F','tertiple','pc0','ambarSira','IT','CR','RC','GR','FISH']);
+const O=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy','kasaba','restoran','mantik','yer','dunya','su','duzen'],['fresh','clean','birlestir','bos','nesne','P0','SU_K','SU_F','tertiple','pc0','ambarSira','IT','CR','RC','GR','FISH']);
 const kop=o=>JSON.parse(JSON.stringify(o)),uc=d=>{const t=Object.assign(kop(O.fresh()),{coin:1e5},d);return[kop(t),kop(t),kop(t)]},bir=(t,y,u)=>kop(O.birlestir(t,y,u,1e12));
 test('eski kayıt dolu depoyla gelir, bozuk değer düzelir',()=>{const f=kop(O.fresh());delete f.su;delete f.sd;let c=O.clean(f);assert.equal(c.su,20);assert.equal(c.sd,0);c=O.clean({...f,sd:99,su:9999});assert.equal(c.su,200);c=O.clean({...f,sd:-3,su:-8});assert.equal(c.sd,0);assert.equal(c.su,0);c=O.clean({...f,su:7});assert.equal(c.su,7)});
 test('iki telefonun çektiği ve harcadığı su toplanır, sınır aşılmaz',()=>{let[t,y,u]=uc({su:10});y.su=6;u.su=13;assert.equal(bir(t,y,u).su,9);y.su=20;u.su=20;assert.equal(bir(t,y,u).su,20);y.su=0;u.su=0;assert.equal(bir(t,y,u).su,0)});

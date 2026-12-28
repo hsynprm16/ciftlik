@@ -1,4 +1,4 @@
-# İş kasabasını dener: python test/kasaba.py [ekran görüntüsü klasörü|-] [1|2|3]. 1: kurma ve maden, 2: restoran ve pansiyon, 3: aletler, çalışanlar, iki telefon
+# İş kasabasını dener: python test/kasaba.py [ekran görüntüsü klasörü|-] [1|2|3]. 1: kurma ve maden, 2: pansiyon (restoran test/restoran.py'de), 3: aletler, çalışanlar, iki telefon
 import sys
 if len(sys.argv)>1 and sys.argv[1]=='-':sys.argv[1:2]=['']
 PAR=sys.argv[2] if len(sys.argv)>2 else '123'
@@ -21,9 +21,9 @@ try:
      a=ac(b,'/?db=yok',kayitYap(b,9,3000));git(a,'koy');dur(a,"()=>{__t.bak(1850,1000);__t.kamDur();__t.zum(.62)}");gor(a,'kilitli')
      dur(a,"()=>__t.ks.ksAc('maden')");tamam(dur(a,"()=>__t.sheet")=='kkur' and a.locator('[data-a=kkr]').count()==0,'10. seviyeden önce maden açılmaz');dur(a,"()=>__t.closeS()")
      dur(a,KUR)
-     for y in('maden','atolye','restoran','buro','pansiyon'):
+     for y in('maden','atolye','buro','pansiyon'):
          q=dur(a,"y=>__t.ks.KSB[y].at",y);dur(a,"([x,y])=>{__t.bak(x,y);__t.tapKoy(x,y-20)}",q);olana(lambda:dur(a,"()=>__t.sheet")=='kkur','haritada dokununca açılır: '+y);gor(a,'kur-'+y) if y in('maden','pansiyon') else None
-         a.locator('[data-a=kkr]').click();tamam(S(a,'ks.b.'+y)==1,'kurulur: '+y);bekle(.4);y=='restoran' and gor(a,'kutlama');temiz(a)
+         a.locator('[data-a=kkr]').click();tamam(S(a,'ks.b.'+y)==1,'kurulur: '+y);bekle(.4);temiz(a)
      bekle(1);dur(a,"()=>{__t.bak(1850,1000);__t.kamDur();__t.zum(.62)}");gor(a,'harita-dogu');dur(a,"()=>{__t.bak(1850,1350);__t.kamDur();__t.zum(.62)}");gor(a,'harita-guney');dur(a,"()=>{__t.bak(1300,800);__t.kamDur();__t.zum(.62)}");gor(a,'harita-orta')
      q=dur(a,"()=>__t.ks.KSB.maden.at");dur(a,"([x,y])=>__t.tapKoy(x,y-20)",q);olana(lambda:dur(a,"()=>__t.sahne")=='maden','madene haritadan girilir',20);bekle(1);gor(a,'maden-ilk')
      # katlar: merdivene inen sütunu kaz
@@ -40,17 +40,9 @@ try:
      dur(a,"()=>{__t.S.ks.md.e[1]=[0,Date.now()];__t.ks.mdKaz(0)}");tamam(dur(a,"()=>__t.sheet")=='kmaden','enerji bitince azık penceresi açılır');gor(a,'azik');a.locator('[data-a=kaz]:not(:disabled)').first.click();tamam(S(a,'ks.md.e[1][0]')==10,'azık enerji verir');dur(a,"()=>__t.closeS()")
      for k in(12,17):dur(a,"k=>{__t.S.ks.md={...__t.S.ks.md,k,r:[0,1,2,3,4,6,7,8,12]};__t.sahneye('koy')}",k);olana(lambda:dur(a,"()=>__t.sahne")=='koy','köye çıkılır',20);bekle(.8);git(a,'maden');gor(a,f'maden-{k}')
      a.locator('#carb').click();olana(lambda:dur(a,"()=>__t.sahne")=='koy','düğmeyle köye çıkılır',20)
+     git(a,'ciftlik');temiz(a);dur(a,"()=>{__t.kamDur();__t.bak(384,1060);__t.zum(1.1)}");bekle(1.5);temiz(a);gor(a,'arsa');a.touchscreen.tap(195,400);olana(lambda:dur(a,"()=>__t.sheet")=='kkur','restoran çiftlikteki arsasında açılır',12);gor(a,'kur-restoran');a.locator('[data-a=kkr]').click();tamam(S(a,'ks.b.restoran')==1,'restoran çiftlikte kurulur');bekle(.5);gor(a,'kutlama');temiz(a)
     if '2' in PAR:
-     a=ac(b,'/?db=yok',kayitYap(b,20,3000));dur(a,KUR);dur(a,HEP);git(a,'koy');git(a,'restoran');gor(a,'rest-bos')
-     n0=S(a,'coin');dur(a,"()=>__t.ks.tapRest(__t.ks.RSX[0][0],__t.ks.RSX[0][1]-20)");olana(lambda:S(a,'ks.rs.p')==1,'masaya dokununca servis edilir',12);tamam(S(a,'coin')>n0,'müşteri öder');gor(a,'rest-servis')
-     dur(a,"()=>__t.ks.tapRest(300,340)");tamam(dur(a,"()=>__t.sheet")=='kmenu','menü açılır');gor(a,'menu')
-     for i in range(8):a.locator('[data-a=kmn]').nth(i).click()
-     tamam(dur(a,"()=>__t.S.ks.rs.m.length")<=6,'menü altı yemekle sınırlı');dur(a,"()=>__t.closeS()")
-     for y,t in(('bar',[300,400]),('kose',[506,390]),('tablo',[118,276]),('lamba',[300,464])):dur(a,"q=>__t.ks.tapRest(...q)",t);tamam(dur(a,"()=>__t.sheet")=='krd','dekor penceresi: '+y);y=='kose' and (bekle(1),gor(a,'dekor'));a.locator('[data-a=krs]').first.click();tamam(S(a,'ks.rs.y.'+y)=='a','dekor konur: '+y);temiz(a)
-     bekle(1);gor(a,'rest-dekor-a')
-     dur(a,"()=>{Object.assign(__t.S.ks.rs,{p:220,y:{masa:'c',bar:'c',kose:'c',tablo:'c',lamba:'c'}});for(const y of['masa','bar','kose','tablo','lamba'])__t.S.ks.rs.v[y+':c']=1;__t.dirty()}");bekle(1.5);gor(a,'rest-5-yildiz')
-     i=S(a,'inci');dur(a,"()=>__t.ks.tapRest(300,570)");olana(lambda:S(a,'inci')==i+1,'ünlü misafir inci bırakır',12);gor(a,'unlu');temiz(a);dur(a,"()=>{__t.S.ks.rs.y.masa='b'}")
-     dur(a,"()=>{Object.assign(__t.S.ks.rs.y,{bar:'b',kose:'b',tablo:'b',lamba:'b'});__t.dirty();__t.openS('kyldz')}");gor(a,'yildiz');dur(a,"()=>__t.closeS()");bekle(1);gor(a,'rest-dekor-b')
+     a=ac(b,'/?db=yok',kayitYap(b,20,3000));dur(a,KUR);dur(a,HEP)
      git(a,'koy');git(a,'pansiyon');gor(a,'pans');n0=S(a,'coin')
      dur(a,"()=>__t.ks.tapPans(__t.ks.PX(0),__t.ks.PY(0)-40)");tamam(dur(a,"()=>__t.sheet")=='koda','oda penceresi açılır');bekle(.8);gor(a,'oda');a.locator('[data-a=kkn]').click();tamam(S(a,'coin')>n0,'misafir öder');bekle(.6)
      dur(a,"()=>__t.ks.tapPans(__t.ks.PX(3),__t.ks.PY(3)-40)");bekle(.8);gor(a,'oda-ac');a.locator('[data-a=kod]').click();tamam(S(a,'ks.pn.o[3]')==1,'oda açılır');temiz(a)

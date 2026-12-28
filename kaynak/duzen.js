@@ -9,6 +9,6 @@ function geriEkle(h){GERI.push(h);if(GERI.length>30)GERI.shift();geriDugme()}
 function geriDugme(){const b=$('duzg');if(b)b.disabled=!GERI.length}
 function geriAl(){const h=GERI.pop();geriDugme();if(!h)return;const o=JSON.parse(h);S.yer=o.y;for(const[i,k,x,y]of o.d){const d=S.decor.find(d=>d.i===i);if(d){d.x=x;d.y=y}else if(S.env[k]>0){if(!--S.env[k])delete S.env[k];S.decor.push({k,x,y,i})}}degisti();snd('ek');save();hud()}
 
-function derle(){const h=yerHali();if(!tertiple(S))return bad('Bu kadar eşyaya yer yetmedi. Yeni bir arazi açıp tekrar dene.');degisti();if(yerHali()===h)return toast('Çiftliğin zaten derli toplu.');geriEkle(h);try{localStorage.setItem('ciftlik_yer2',h)}catch{}snd('ok');flush();hud();const[x,y]=pos('u:zeytin:1');go(x,y+60,Math.max(.7,zmin));return true}
+function derle(){const h=yerHali();if(!tertiple(S))return bad('Bu kadar eşyaya yer yetmedi. Yeni bir arazi açıp tekrar dene.');degisti();if(yerHali()===h)return toast('Çiftliğin zaten derli toplu.');geriEkle(h);try{localStorage.setItem('ciftlik_yer2',h)}catch{}snd('ok');flush();hud();const[x,y]=pos('u:seftali:1');go(x-80,y+40,Math.max(.7,zmin));return true}
 try{const h=localStorage.getItem('ciftlik_yer2');if(h)GERI.push(h)}catch{}
 $('duzg').onclick=()=>{birak(1);geriAl()};$('duzd').onclick=()=>{birak(1);if(derle())toast('Derlendi. Beğenmezsen Geri al’a bas.')};

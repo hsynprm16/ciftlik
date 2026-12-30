@@ -1,6 +1,7 @@
 /* ---------- Ortak çiftlik: üç yollu birleştirme ----------
    T = son eşitlenen hâl, Y = bu telefon, U = ortak kayıttaki hâl. Sayfaya ve ağa dokunmaz. */
-const need=l=>Math.round(18*l**1.7*(l>6?1+(l-6)*.3:1));
+/* 50 son seviyedir. Sonrasında puan çubuğu dolmaya devam eder: S.tur kaç kez dolduğu, derece seviye ile turun toplamı. Ödüller dereceden hesaplanır. */
+const SON_LV=50,derece=s=>s.lv+(s.tur||0),need=l=>{l=Math.min(l,SON_LV);return Math.round(18*l**1.7*(l>6?1+(l-6)*.3:1))};
 const toplamPuan=(lv,xp)=>{let t=xp;for(let i=1;i<lv;i++)t+=need(i);return t};
 const yeniKimlik=()=>Math.random().toString(36).slice(2,10);
 const ortakParca=s=>{const{kr,kz,set,ts,...o}=s;return o};
@@ -17,7 +18,7 @@ const enMap=(y={},u={})=>{const m={};for(const k of _an(u,y))m[k]=Math.max(+u[k]
 function kimlikListe(t=[],y=[],u=[]){const T=new Map(t.map(q=>[q.i,q])),Y=new Map(y.map(q=>[q.i,q])),U=new Set(u.map(q=>q.i));
  return[...u.filter(q=>Y.has(q.i)||!T.has(q.i)).map(q=>Y.has(q.i)?tekSec(T.get(q.i),Y.get(q.i),q):q),...y.filter(q=>!U.has(q.i)&&!T.has(q.i))]}
 /* seviye atlayınca gelenler: altın, o seviyedeki günlük üretimin yüzde 5-15'i kadardır */
-const seviyeAltin=l=>40*l+14*l*l,seviyeInci=l=>l%10?l%5?2:5:10;
+const seviyeAltin=l=>{l=Math.min(l,SON_LV);return 40*l+14*l*l},seviyeInci=l=>l%10?l%5?2:5:10;
 /* altın ve incinin yanındaki hediye; seviyeye bağlıdır ki iki telefonda da aynı çıksın.
    Her beşinci seviyede özel hatıra; ötekilerde sırayla gübre, olta yemi, süs ve mola */
 const HED_SUS=l=>{const L=Object.keys(DE).filter(k=>!DE[k][3]&&DE[k][2]<=l&&!['toprakyol','tasyol','cit'].includes(k)).sort((a,b)=>DE[b][1]-DE[a][1]||(a<b?-1:1));return L[(l*7>>1)%Math.min(4,L.length)]};
@@ -49,8 +50,8 @@ function birlestir(T,Y,U,simdi){[T,Y,U]=JSON.parse(JSON.stringify([T,Y,U]));[T,Y
  alinan('pet',k=>PET[k].c);alinan('ar',k=>AR[k][2]);alinan('gar',a=>{const[t,k]=a.split(':');return DOLAP[t][k][FI[t]]});
  M.land=Math.max(Y.land,U.land);altin+=ortakBasamak(T.land,Y.land,U.land,landC);
  altin+=ortakBasamak(T.tz.length,Y.tz.length,U.tz.length,n=>RAF_F[n-4]||0);
- M.an={};for(const g of _an(U.an,Y.an)){const t=T.an[g]||[],y=Y.an[g]||[],u=U.an[g]||[],n=t.length,d=GR[g];
-  const h=[...u.slice(0,n).map((q,i)=>tekSec(t[i],y[i]??q,q)),...u.slice(n),...y.slice(n)],f=h.length-d.max;M.an[g]=h.slice(0,d.max);
+ M.an={};for(const g of _an(U.an,Y.an)){const t=T.an[g]||[],y=Y.an[g]||[],u=U.an[g]||[],n=t.length,d=GR[g],mx=Math.max(n,hakki(g,Math.max(Y.lv,U.lv)));
+  const h=[...u.slice(0,n).map((q,i)=>tekSec(t[i],y[i]??q,q)),...u.slice(n),...y.slice(n)],f=h.length-mx;M.an[g]=h.slice(0,mx);
   for(let i=1;i<=f;i++)altin+=d.c*(1+y.length-i)}
  M.bl={};for(const b of _an(U.bl,Y.bl)){const t=T.bl[b],y=Y.bl[b],u=U.bl[b];if(!y||!u){M.bl[b]=y||u;continue}if(!t)altin+=BI[b].c;
   M.bl[b]={s:Math.max(y.s,u.s),q:kimlikListe(t?.q,y.q,u.q).sort((a,b)=>a.e-b.e)};altin+=ortakBasamak(t?.s??3,y.s,u.s,n=>SIRA_F[n-3]||0)}
@@ -70,8 +71,8 @@ function birlestir(T,Y,U,simdi){[T,Y,U]=JSON.parse(JSON.stringify([T,Y,U]));[T,Y
   if(is(y)===is(u)){const a=is(t)===is(u);M.gun={...u,b:y.b||u.b?1:0,g:u.g.map((q,i)=>({...q,p:Math.min(q.n,a?farkTop(t.g[i].p,y.g[i].p,q.p):Math.max(y.g[i].p,q.p)),o:q.o||y.g[i].o?1:0}))}}else M.gun=tekSec(t,y,u)}
  {const v=new Set([...T.notes,...U.notes].map(q=>q[0]));M.notes=[...U.notes,...Y.notes.filter(q=>!v.has(q[0]))]}
  // puan ve seviye: farklar toplanır, atlanan her seviyenin ödülü tam bir kez verilir
- {let p=farkTop(toplamPuan(T.lv,T.xp),toplamPuan(Y.lv,Y.xp),toplamPuan(U.lv,U.xp)),l=1;while(p>=need(l)){p-=need(l);l++}M.lv=l;M.xp=p;
-  const a=sevOdul(T.lv,l),b=sevOdul(T.lv,Y.lv),c=sevOdul(T.lv,U.lv),f=k=>a[k]-b[k]-c[k];altin+=f('altin');inci+=f('inci');M.gub=Math.max(0,M.gub+f('gub'));M.ol.n=Math.max(0,M.ol.n+f('yem'));
+ {const dt=derece(T),dy=derece(Y),du=derece(U);let p=farkTop(toplamPuan(dt,T.xp),toplamPuan(dy,Y.xp),toplamPuan(du,U.xp)),l=1;while(p>=need(l)){p-=need(l);l++}M.lv=Math.min(l,SON_LV);M.tur=l-M.lv;M.xp=p;
+  const a=sevOdul(dt,l),b=sevOdul(dt,dy),c=sevOdul(dt,du),f=k=>a[k]-b[k]-c[k];altin+=f('altin');inci+=f('inci');M.gub=Math.max(0,M.gub+f('gub'));M.ol.n=Math.max(0,M.ol.n+f('yem'));
   // aynı süs iki kez geldiyse biri depodan, orada yoksa yeni konanlardan geri alınır
   for(const k of _an(a.sus,b.sus,c.sus)){let n=(a.sus[k]||0)-(b.sus[k]||0)-(c.sus[k]||0);if(n>0)M.env[k]=(M.env[k]||0)+n;for(;n<0;n++){if(M.env[k]>0){if(!--M.env[k])delete M.env[k]}else{const i=M.decor.findLastIndex(d=>d.k===k&&!T.decor.some(q=>q.i===d.i));if(i>=0)M.decor.splice(i,1)}}}}
  M.coin=Math.max(0,U.coin+Y.coin-T.coin+altin);M.inci=Math.max(0,U.inci+Y.inci-T.inci+inci);

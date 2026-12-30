@@ -65,7 +65,7 @@ const CALISAN={bakici:{n:'Bakıcı Gül',f:9,u:l=>200+l*25,oz:'Her saat sepete s
 const SEPETLI=['bakici','madenci'],clVar=(k,s,t)=>!!s.ks.cl[k]&&s.ks.cl[k].b>t,clGun=(k,s,t)=>{const c=s.ks.cl[k];return c?Math.max(0,c.g-Math.max(0,c.b-t)/GUNMS):0};
 const clUsta=(k,s,t)=>{const g=clGun(k,s,t);return g>=USTA_GUN[2]?2:g>=USTA_GUN[1]?1:0},clEtki=(k,s,t)=>clVar(k,s,t)?({asci:[.1,.15,.2],garson:[.08,.14,.2]})[k][clUsta(k,s,t)]:0;
 const clUcret=(k,gun,s)=>Math.round(CALISAN[k].u(s.lv)*gun*(gun>=7?.85:gun>=3?.95:1)/10)*10,clOlur=(k,s)=>k==='madenci'?ksVar('maden',s):k==='garson'?ksVar('restoran',s):true;
-function clHavuz(k,s){const v=CALISAN[k].u(s.lv)/9,A=k==='madenci'?Object.keys(CEVHER).filter(c=>CEVHER[c][2]<=s.ks.md.k).map(c=>[c,CEVHER[c][1]]):Object.keys(GR).filter(g=>GR[g].lv<=s.lv&&!GR[g].at).map(g=>[GR[g].out,degeri(GR[g].out)]);const B=A.filter(q=>q[1]<=v*1.6&&q[1]>=v/4);return B.length?B:[A.sort((a,b)=>Math.abs(a[1]-v)-Math.abs(b[1]-v))[0]]}
+function clHavuz(k,s){const v=CALISAN[k].u(s.lv)/9,A=k==='madenci'?Object.keys(CEVHER).filter(c=>CEVHER[c][2]<=s.ks.md.k).map(c=>[c,CEVHER[c][1]]):Object.keys(GR).filter(g=>GR[g].lv<=s.lv&&!GR[g].at&&!GR[g].es).map(g=>[GR[g].out,degeri(GR[g].out)]);const B=A.filter(q=>q[1]<=v*1.6&&q[1]>=v/4);return B.length?B:[A.sort((a,b)=>Math.abs(a[1]-v)-Math.abs(b[1]-v))[0]]}
 /* sepette biriken tam saat; en: ustalığın izin verdiği en çok saat */
 function sepetSaat(k,s,t){const c=s.ks.cl[k];if(!c||!SEPETLI.includes(k))return{n:0,en:0};const son=Math.min(t,c.b),en=SEPET_SA[clUsta(k,s,son)];return{n:Math.max(0,Math.min(en,Math.floor((son-c.t)/SA))),en}}
 /* az: yalnız ilk şu kadar saatin ürünü */
@@ -79,7 +79,7 @@ function iseF(s,k,gun,t){if(!CALISAN[k]||![1,3,7].includes(gun)||!ksVar('buro',s
 
 /* ---- pansiyon: altı oda, beş saatte bir yeni misafir ---- */
 const PNO=6,PNT=5*SA,PNC=[0,7000,9000,12000,15000,18000],PNY=[0,0,6000,14000],PN_AD=['Boş oda','Sade oda','Konforlu oda','Kral dairesi'];
-const PNI=['yumurta','sut','bal','kiraz','elma','ekmek','kurabiye','pogaca','simit','pankek','menemen','kahvalti','corba','peynir','tereyagi','yogurt','recel','kirazrecel','incirrecel','demlicay','cay','limonata','kecisut','pekmez','komposto','seftali','nar','limon','elmasuyu','kirazkek','seftalirecel'];
+const PNI=['yumurta','sut','bal','kiraz','elma','ekmek','kurabiye','pogaca','simit','pankek','menemen','kahvalti','corba','peynir','tereyagi','yogurt','recel','kirazrecel','incirrecel','demlicay','cay','limonata','kecisut','pekmez','komposto','seftali','nar','limon','elmasuyu','kirazkek','seftalirecel','ayvarecel','dutsurup','findikkurabiye','muhallebi','acibadem'];
 const GEZGIN=['Bisikletli Can','Ressam Naz','Dağcı Mert','Yazar İpek','Fotoğrafçı Efe','Müzisyen Lale','Balayı çifti','Öğretmen emeklisi Nuran','Kuş gözlemcisi Tolga','Aşçı adayı Beren'];
 const odaSev=(i,s=S)=>s.ks.pn.o[i]||0,odaC=(i,L)=>L===0?PNC[i]:PNY[L+1]||0;
 function odaF(s,i){const L=odaSev(i,s);if(!ksVar('pansiyon',s)||!(i>=0&&i<PNO)||L>=3||i>0&&!odaSev(i-1,s))return false;const c=odaC(i,L);if(s.coin<c)return false;s.coin-=c;s.ks.pn.o[i]=L+1;return true}

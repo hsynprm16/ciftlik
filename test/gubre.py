@@ -1,7 +1,8 @@
 # Gübrelik, düzenli bahçe ve canlı armağanı: python test/gubre.py [klasör]
 from ortam import *
 up=lambda s:s.locator('#up').inner_text()
-EN="()=>Object.entries(__t.DATA().GR).every(([g,d])=>(__t.S.an[g]||[]).length===d.max)"
+# armağan yalnız 29. seviyeye kadarki türleri verir, ağaçtan beşer tane
+EN="()=>Object.entries(__t.DATA().GR).every(([g,d])=>(__t.S.an[g]||[]).length===(d.es||d.lv>29?0:d.at?5:d.max))"
 try:
   with sync_playwright() as p:
     b=p.webkit.launch();cek=lambda s,ad,t=.5:CIK and (bekle(t),s.screenshot(path=CIK/(ad+'.png')))

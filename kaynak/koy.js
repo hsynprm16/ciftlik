@@ -72,7 +72,7 @@ function dostF(s,f,k,g){if(!elde(s,k)||!yeniGun(s.dg[f]?.[0],g))return 0;const n
 const dostTarif=(r,s=S)=>RC[r]?.d===undefined||kalpSev(RC[r].d,s)>=TARIF_KALP;
 
 /* bir atölyenin tarifleri: açık olanlar kısa süreliden uzuna, kilitliler sonda açılacakları sırayla */
-const tarifSira=(b,s=S)=>{const k=([r,o])=>o.lv>s.lv||!dostTarif(r,s);return Object.entries(RC).filter(([,o])=>o.b===b).sort((x,y)=>k(x)-k(y)||(k(x)?x[1].lv-y[1].lv:x[1].t-y[1].t||degeri(x[0])-degeri(y[0])))};
+const tarifSira=(b,s=S)=>{const k=([r,o])=>o.lv>s.lv||!dostTarif(r,s);return Object.entries(RC).filter(([,o])=>o.b===binaC(b)).sort((x,y)=>k(x)-k(y)||(k(x)?x[1].lv-y[1].lv:x[1].t-y[1].t||degeri(x[0])-degeri(y[0])))};
 
 /* ---- tren ---- */
 const TREN_KAL=6*SA,TREN_ARA=2*SA;

@@ -5,22 +5,29 @@ const BK=b=>b==='mutfak'?'ev':'b:'+b,D0=['ev','ambar','posta','pano','tezgah','c
 /* hazır yerler: ayak izinin ortası */
 const YER0={ev:[600,484],ambar:[816,484],posta:[708,556],pano:[660,1156],tezgah:[1080,1144],cark:[1200,1156],tabela:[792,1156],kuyu:[564,760],depo:[564,856],restoran:[384,1084],
  'b:firin':[1116,616],'b:sut':[1308,616],'b:recel':[1500,616],'b:tatlici':[1692,616],'b:degirmen':[1116,832],'b:dokuma':[1308,832],'b:sabun':[1500,832],'b:serbetci':[1692,832],'b:kuruyemis':[1116,1744],'b:kahveci':[1308,1744],'b:gubrelik':[1692,1048],
- 'p:tavuk':[504,664],'p:inek':[888,664],'p:koyun':[888,1072],'p:keci':[1104,976],'p:tiftik':[1296,976],'p:manda':[1488,976]};
+ 'p:tavuk':[504,664],'p:inek':[888,664],'p:koyun':[888,1072],'p:keci':[1104,976],'p:tiftik':[1296,976],'p:manda':[1488,976],
+ 'b:pastane':[1500,1744],'b:firin2':[1692,1744],'b:mutfak2':[1116,1864],'b:sut2':[1308,1864],'b:recel2':[1500,1864],'b:dokuma2':[1692,1864],
+ 'p:tavuk2':[336,1624],'p:kaz':[504,1624],'p:inek2':[672,1624],'p:alpaka':[840,1624],'p:koyun2':[336,1768],'p:ipekbocegi':[504,1768],'p:keci2':[672,1768]};
 /* meyve bahçesi gölün sağında: üç sütun, dört sıra; ilk sütunun sağından toprak yol iner. Her ağacın kendi yeri var, son iki yer boş. */
-const BAHCE=[1324,1396,1468,1540].flatMap(y=>[1224,1464,1680].map(x=>[x,y])),AGSIRA=['elma','zeytin','seftali','kiraz','limon','nar','ceviz','findik','incir','ari'];
-AGSIRA.forEach((g,j)=>{for(let i=0;i<3;i++)YER0[`u:${g}:${i}`]=[BAHCE[j][0]+i*72,BAHCE[j][1]]});
+const BAHCE=[1324,1396,1468,1540].flatMap(y=>[1224,1464,1680].map(x=>[x,y])),AGSIRA=['elma','zeytin','seftali','kiraz','limon','nar','ceviz','findik','incir','ari','ayva','dut','badem'],ESKI_AG=10;
+AGSIRA.slice(0,ESKI_AG).forEach((g,j)=>{for(let i=0;i<3;i++)YER0[`u:${g}:${i}`]=[BAHCE[j][0]+i*72,BAHCE[j][1]]});
 /* 4. ve 5. ağaçlar alındıkça haritaya gelir: hazır yerleri bahçenin alt sıralarında ikişer ikişer */
 const BAHCE2=[[1464,1540],[1608,1540],[1752,1540],...[1612,1684].flatMap(y=>[1224,1368,1512,1656].map(x=>[x,y]))];
-AGSIRA.forEach((g,j)=>{for(let i=3;i<5;i++)YER0[`u:${g}:${i}`]=[BAHCE2[j][0]+(i-3)*72,BAHCE2[j][1]]});
+AGSIRA.slice(0,ESKI_AG).forEach((g,j)=>{for(let i=3;i<5;i++)YER0[`u:${g}:${i}`]=[BAHCE2[j][0]+(i-3)*72,BAHCE2[j][1]]});
+/* 30. seviyeden sonra gelen 6-8. ağaçlar ve yeni cinsler bahçenin sağında ve altında */
+AGSIRA.forEach((g,j)=>{for(let i=j<ESKI_AG?5:0;i<8;i++)YER0[`u:${g}:${i}`]=j<ESKI_AG?[1224+j*72,1324+i*72]:[1896+(j-ESKI_AG)*72,1324+i*72]});
 const pc0=i=>i<NP1?[648+i%4*TK,736+(i/4|0)*TK]:[288+(i-NP1)%10*TK,1360+((i-NP1)/10|0)*TK];
 /* ayak izi: yarı en, yarı boy, çapaya göre ortası */
 const OLC={ev:[6,3,-13,-41],ambar:[6,3,2,-38],posta:[1,1,0,-2],pano:[3,1,0,-4],tezgah:[4,2,0,-6],cark:[2,1,0,-4],tabela:[4,1,0,-2],kuyu:[3,2,0,-4],depo:[3,2,0,-4],restoran:[8,3,0,10],b:[7,4,0,-27],p:[6,4,0,0],u:[2,1,0,-2],t:[2,2,0,0]};
-const DW={cit:20,piknik:30,kameriye:38,cesme:31,kuyu:21,gulkemer:25,salincak:28,hamak:34,bank:24,lale:20,ortanca:19,balya:27,araba:38,traktor:38,balon:18,s_horoz:24,s_taht:24,s_kugu:44,s_agacev:32,s_donme:38,s_gokkusagi:54,s_inek:30,s_saat:25},duzY=k=>k==='toprakyol'||k==='tasyol';
+const DW={cit:20,piknik:30,kameriye:38,cesme:31,kuyu:21,gulkemer:25,salincak:28,hamak:34,bank:24,lale:20,ortanca:19,balya:27,araba:38,traktor:38,balon:18,s_horoz:24,s_taht:24,s_kugu:44,s_agacev:32,s_donme:38,s_gokkusagi:54,s_inek:30,s_saat:25,s_tavus:38,s_anit:36},duzY=k=>k==='toprakyol'||k==='tasyol';
 const iz=(k,dk)=>{let o;if(k==='d'){const n=duzY(dk)?2:Math.max(1,Math.ceil(2*(DW[dk]||16)/KR-.35));o=[n,duzY(dk)?2:Math.ceil(n/2),0,duzY(dk)?0:-2]}else o=OLC[k]||OLC[k[0]];return[o[0]*KR/2,o[1]*KR/2,o[2],o[3]]};
 const _p0={};function P0(k){if(_p0[k])return _p0[k];const t=k.startsWith('t:')?+k.slice(2):-1,m=t>=0&&t<NP?pc0(t):YER0[k];if(!m)return null;const[,,ox,oy]=iz(k);return _p0[k]=[m[0]-ox,m[1]-oy]}
 let tut=null,duz=false;const pos=(k,s=S)=>tut&&tut.k===k&&s===S?[tut.x,tut.y]:s.yer[k]||P0(k),pc=i=>pos('t:'+i);
 /* yeni bina ve ağaçlar: seviyesi yaklaşana kadar haritada yoktur */
-const YENI_YER=['b:kahveci','b:kuruyemis',...['findik','incir'].flatMap(g=>[0,1,2].map(i=>`u:${g}:${i}`))],gizli=(k,s=S)=>s.lv<yeniLv(k)&&YENI_YER.includes(k)&&!s.bl[k.slice(2)]&&!s.an[k.split(':')[1]]?.length;
+const YENI_YER=['b:kahveci','b:kuruyemis',...['findik','incir'].flatMap(g=>[0,1,2].map(i=>`u:${g}:${i}`)),'p:tavuk2','p:kaz','b:firin2',...['ayva'].flatMap(g=>[0,1,2].map(i=>`u:${g}:${i}`)),'p:inek2','p:alpaka','b:mutfak2','p:koyun2',...[0,1,2].map(i=>'u:dut:'+i),'b:sut2','p:ipekbocegi','p:keci2','b:recel2',...[0,1,2].map(i=>'u:badem:'+i),'b:pastane','b:dokuma2'],_yeniK=new Set(YENI_YER);
+/* boş yer bulamayan yeni nesnenin yeri [0,0] yazılır: yer açılana kadar haritada görünmez, dükkân da satmaz */
+const yerYok=(k,s=S)=>_yeniK.has(k)&&s.yer[k]?.[0]===0,sahipMi=(k,s)=>k[0]==='b'?!!s.bl[k.slice(2)]:!!s.an[k.split(':')[1]]?.length;
+const gizli=(k,s=S)=>_yeniK.has(k)&&(s.lv<yeniLv(k)||yerYok(k,s))&&!sahipMi(k,s);
 /* s kaydındaki bütün nesneler */
 function nesne(s=S){const L=[];for(const k of[...D0,...Object.keys(BI).filter(b=>b!=='mutfak').map(b=>'b:'+b)])L.push({k});for(const g in GR){if(GR[g].pen)L.push({k:'p:'+g});else for(let i=0;i<Math.max(3,s.an?.[g]?.length||0);i++)L.push({k:`u:${g}:${i}`})}for(let i=L.length;i--;)if(gizli(L[i].k,s))L.splice(i,1);for(let i=0;i<s.land;i++)L.push({k:'t:'+i});for(const o of L){[o.x,o.y]=pos(o.k,s);o.i=iz(o.k)}for(const d of s.decor)L.push({k:'d',d,x:d.x,y:d.y,i:iz('d',d.k)});return L}
 const BOLGE=[235,440,1625,1120];
@@ -44,12 +51,12 @@ function ortu(){if(_ort)return _ort;_ort=new Set();const L=nesne();for(const t o
 
 /* Düzenli bahçe: her ağacın beş tanesi bir sütunda alt alta, kovanlar en altta yan yana. Arazisi kapalıysa ya da yeri doluysa
    bütün bahçe en yakın yere kayar; o da olmazsa her cins kendi beşlisini bozmadan en yakın yere geçer. Beş yer de boş tutulur. */
-const DUZX=[1224,1296,1368,1464,1536,1608,1680,1752,1824];
-function bahceBes(f,D,tam){const G1=AGSIRA.filter(g=>!gizli(`u:${g}:0`,f)),[,,ox,oy]=iz('u:elma:0'),m={},yol=(x,y)=>yolda(x,y,30,YOLVAR),V=(u,v)=>m[u*4096+v]??=bos('u:elma:0',u,v,null,f,0,D)&&!yol(u+ox,v+oy)?1:0,L=[];
- const yerler=(g,j)=>[0,1,2,3,4].map(i=>g==='ari'?[1464+i*72-ox,1684-oy]:[DUZX[j]-ox,1324+i*72-oy]),P=G1.map((g,j)=>[g,yerler(g,j)]),K=[];
+const DUZX=[1224,1296,1368,1464,1536,1608,1680,1752,1824,1896,1968,2040];
+function bahceBes(f,D,tam){const G1=AGSIRA.filter(g=>!gizli(`u:${g}:0`,f)),[,,ox,oy]=iz('u:elma:0'),m={},yol=(x,y)=>yolda(x,y,30,YOLVAR),V=(u,v)=>m[u*4096+v]??=bos('u:elma:0',u,v,null,f,0,D)&&!yol(u+ox,v+oy)?1:0,L=[],kac=Math.max(5,agacHak(f.lv),...G1.map(g=>f.an[g]?.length||0)),sira=[...Array(kac).keys()];
+ const yerler=(g,j)=>sira.map(i=>g==='ari'?[1464+i*72-ox,1324+kac*72-oy]:[DUZX[j]-ox,1324+i*72-oy]),P=[...G1.filter(g=>g!=='ari'),'ari'].map((g,j)=>[g,yerler(g,j)]),K=[];
  for(let u=0;u<78;u++)for(let v=0;v<34;v++)K.push([Math.hypot(u,v),u*KR,v*KR]);K.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
  for(const[,u,v]of K)if(P.every(([,q])=>q.every(([x,y])=>V(x+u,y+v)))){for(const[g,q]of P)q.forEach(([x,y],i)=>L.push(yap(`u:${g}:${i}`,x+u,y+v)));return L}
- if(tam)return null;const N=[],S1=[[[0,0],[0,1],[0,2],[0,3],[0,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,0],[1,0],[2,0],[0,1],[1,1]],[[0,0],[1,0],[0,1],[1,1],[0,2]]],[ax,ay]=kafes('u:elma:0',0,1224-ox,1324-oy);
+ if(tam)return null;const N=[],S1=[1,kac,Math.ceil(kac/2),2].map(n=>sira.map(i=>n===1?[0,i]:[i%n,i/n|0])),[ax,ay]=kafes('u:elma:0',0,1224-ox,1324-oy);
  for(let u=GX+Math.round((ax-GX)%KR);u<3040;u+=KR)for(let v=GY+Math.round((ay-GY)%KR);v<2140;v+=KR)N.push([Math.hypot(Math.max(0,ax-u)*3+Math.max(0,u-ax-600),v-ay)+Math.max(0,ay-v)*2+Math.abs(u-ax)*.02,u,v]);N.sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]);
  for(const g of G1){let r=null;const W=(x,y)=>V(x,y)&&L.every(o=>Math.abs(o.x-x)>=TK||Math.abs(o.y-y)>=KR);ara:for(const[,u,v]of N)for(const s of S1)if(s.every(([a,b])=>W(u+a*72,v+b*72))){r=s.map(([a,b],i)=>yap(`u:${g}:${i}`,u+a*72,v+b*72));break ara}if(!r)return null;L.push(...r)}
  return L}
@@ -63,7 +70,7 @@ function yanYer(f,g,n){const L=nesne(f),P=Array.from({length:n},(_,i)=>pos(`u:${
 /* ağaçları bahçedeki yerlerine koyar. D: kıpırdamayacak nesneler. Yeri dolu olan üçlü boş sıraya, o da yoksa en yakın yere geçer; tam: hepsi bahçeye sığmalı */
 function bahceDiz(f,D,tam){const L=[],dolu=new Set(),kalan=[],G1=AGACLAR().filter(g=>!gizli(`u:${g}:0`,f)),uc=(g,x,y)=>[0,1,2].map(i=>yap(`u:${g}:${i}`,x+i*72,y)),olur=(P,D)=>P.every(o=>bos(o.k,o.x,o.y,null,f,0,D)),[,,ox,oy]=iz('u:elma:0');
  for(const g of G1){const P=uc(g,...P0(`u:${g}:0`));if(olur(P,D)){L.push(...P);dolu.add(AGSIRA.indexOf(g))}else kalan.push(g)}
- for(const g of kalan){const j=BAHCE.findIndex((b,j)=>!dolu.has(j)&&(j>=AGSIRA.length||G1.includes(AGSIRA[j]))&&olur(uc(g,b[0]-ox,b[1]-oy),D));if(j>=0){dolu.add(j);L.push(...uc(g,BAHCE[j][0]-ox,BAHCE[j][1]-oy));continue}
+ for(const g of kalan){const j=BAHCE.findIndex((b,j)=>!dolu.has(j)&&(j>=ESKI_AG||G1.includes(AGSIRA[j]))&&olur(uc(g,b[0]-ox,b[1]-oy),D));if(j>=0){dolu.add(j);L.push(...uc(g,BAHCE[j][0]-ox,BAHCE[j][1]-oy));continue}
   if(tam)return null;const H=[...D,...L];let m=1e9,r=null;const[a,b]=kafes('u:elma:0',0,1464,1420);for(let u=a-50*KR;u<3000;u+=KR)for(let v=b-40*KR;v<2140;v+=KR){const d=Math.hypot(u-a,v-b);if(d>=m-.01)continue;const P=uc(g,u,v);if(olur(P,H)){m=d;r=P}}
   if(r)L.push(...r);else for(let i=0;i<3;i++){const k=`u:${g}:${i}`,q=enBos(k,0,1464,1420,f,[...D,...L]);L.push(yap(k,...(q||P0(k))))}}
  return L}
@@ -85,7 +92,7 @@ const yap=(k,x,y,dk)=>({k,x,y,i:iz(k,dk)});
 function tertiple(f){const tasinir=k=>/^[pu]:/.test(k),L=nesne(f),sabit=L.filter(o=>!o.d&&!tasinir(o.k)),sus=L.filter(o=>o.d);
  // ileride açılacak tarlaların ve binaların yeri de mümkünse boş bırakılır
  const ileri=[];for(let i=f.land;i<NP;i++)ileri.push(yap('t:'+i,...pc0(i)));for(const k of YENI_YER)if(k[0]==='b'&&gizli(k,f))ileri.push(yap(k,...P0(k)));
- const AG1=AGACLAR().flatMap(g=>[0,1,2].map(i=>`u:${g}:${i}`)),AL=AGILLAR().map(g=>'p:'+g);
+ const AG1=AGACLAR().filter(g=>!gizli(`u:${g}:0`,f)).flatMap(g=>[0,1,2].map(i=>`u:${g}:${i}`)),AL=AGILLAR().map(g=>'p:'+g).filter(k=>!gizli(k,f)),AB=AL.length>6?[6,5,4,3].map(n=>[n,Math.ceil(AL.length/n)]):[[3,2],[2,3],[6,1]];
  /* n parçayı sutun x satır dizer; en az bina, tarla ve süs örten, eski yerine en yakın köşeyi bulur */
  const diz=(K,bicim,ex,ey,D)=>{const m={},ornek=K[0],I=iz(ornek),[w,h,ox,oy]=I,agil=w>40,X0=u=>GX+u*KR+w-ox,Y0=v=>GY+v*KR+h-oy,V=(u,v)=>m[u*256+v]??=bos(ornek,X0(u),Y0(v),null,f,0,D)?1:0;
   let mx=0,my=0;if(!agil){mx=1536;my=1432}else for(const k of K){const[x,y]=pos(k,f);mx+=x/K.length;my+=y/K.length}
@@ -95,10 +102,10 @@ function tertiple(f){const tasinir=k=>/^[pu]:/.test(k),L=nesne(f),sabit=L.filter
      for(const o of D){const t=TMI(o.k),dy=o.y+o.i[3]-y-oy;if(agil&&aralik(x,y,I,o)<20)c+=t?25:45;const H=dy>0?BOYU(o.k):BOYU(ornek),yan=Math.abs(o.x+o.i[2]-x-ox)<(dy>0?o.i[0]+w*.4:Math.max(w,30)+o.i[0]*.6);if(H&&yan&&Math.abs(dy)>4&&Math.abs(dy)-o.i[1]*(dy<0?1:0)<H*.85)c+=t?40:45}if(c>=en)continue ara}
     en=c;sonuc=P}}
   return sonuc&&sonuc.map((p,i)=>yap(K[i],...p))};
- let yeni=null;for(const ek of[ileri,[]]){const D=[...sabit,...ek],c=bahceBes(f,D,1)||bahceDiz(f,D,1),e=c&&diz(AL,[[3,2],[2,3],[6,1]],7,5,[...D,...c]);if(e){yeni=[...e,...c];break}}
- if(!yeni)for(const ek of[ileri,[]]){const D=[...sabit,...ek],a=diz(AL,[[3,2],[2,3],[6,1]],7,5,D);if(!a)continue;const D2=[...D,...a],b=diz(AG1,[[6,5],[3,10],[9,4]],3,3,D2)||diz(AG1,[[6,5],[3,10],[9,4]],3,2,D2);if(b){yeni=[...a,...b];break}}
+ let yeni=null;for(const ek of[ileri,[]]){const D=[...sabit,...ek],c=bahceBes(f,D,1)||bahceDiz(f,D,1),e=c&&diz(AL,AB,7,5,[...D,...c]);if(e){yeni=[...e,...c];break}}
+ if(!yeni)for(const ek of[ileri,[]]){const D=[...sabit,...ek],a=diz(AL,AB,7,5,D);if(!a)continue;const D2=[...D,...a],b=diz(AG1,[[6,5],[3,10],[9,4]],3,3,D2)||diz(AG1,[[6,5],[3,10],[9,4]],3,2,D2);if(b){yeni=[...a,...b];break}}
  // tek parça sığmazsa ağıllar tek tek, ağaçlar üçerli sıralar hâlinde
- if(!yeni){const D=[...sabit];yeni=[];for(const K of[...AL.map(k=>[k]),...AGACLAR().map(g=>[0,1,2].map(i=>`u:${g}:${i}`))]){const r=diz(K,[[K.length,1]],3,3,D);if(!r)return false;D.push(...r);yeni.push(...r)}}
+ if(!yeni){const D=[...sabit];yeni=[];for(const K of[...AL.map(k=>[k]),...AGACLAR().filter(g=>!gizli(`u:${g}:0`,f)).map(g=>[0,1,2].map(i=>`u:${g}:${i}`))]){const r=diz(K,[[K.length,1]],3,3,D);if(!r)return false;D.push(...r);yeni.push(...r)}}
  for(const k of ekAdlar(f)){if(yeni.some(o=>o.k===k))continue;const p=P0(k),D=[...sabit,...yeni],b=bos(k,...p,null,f,0,[...D,...ileri])?p:enBos(k,0,...p,f,[...D,...ileri])||enBos(k,0,...p,f,D);if(!b)return false;yeni.push(yap(k,...b))}
  const var1=new Set(L.map(o=>o.k));for(const o of yeni)if(var1.has(o.k))yerYaz(f,o);
  const kalan=[],D=[...sabit,...yeni];for(const o of sus)(yeni.every(n=>aralik(n.x,n.y,n.i,o)>=-1)?D:kalan).push(o);
@@ -124,7 +131,13 @@ function kareyeTasi(f){const E=f.yer,sus=f.decor,L=[],K=nesne({...f,yer:{},decor
  const D=nesne(f);for(const d of[...sus].sort((a,b)=>duzY(b.k)-duzY(a.k))){const b=enBos('d',d.k,d.x,d.y,f,D);if(b){[d.x,d.y]=b;D.push({...yap('d',...b,d.k),d})}else{d.sil=1;f.env[d.k]=(f.env[d.k]||0)+1}}
  f.decor=sus.filter(d=>!d.sil);f.dz=1}
 /* Sonradan eklenen bina, ağaç, kuyu ve deponun hazır yeri doluysa ya da arazisi kapalıysa en yakın boş kareyi seçer. Aynı kayıt her telefonda aynı yeri verir. */
-function yeniYer(f,ilk){let d=0;for(const k of YENI_YER){if(gizli(k,f)||f.yer[k]&&yeniLv(k)!==ilk)continue;const p=f.yer[k]||P0(k),L=nesne(f).filter(o=>o.k!==k);if(bos(k,...p,null,f,0,L))continue;const b=enBos(k,0,...p,f,L);if(b){f.yer[k]=b;d=1}}return d}
+function yeniYer(f,ilk){let d=0;for(const k of YENI_YER){const bek=yerYok(k,f);if(f.lv<yeniLv(k)&&!sahipMi(k,f)||f.yer[k]&&!bek&&yeniLv(k)!==ilk)continue;
+  const p=!bek&&f.yer[k]||P0(k),L=nesne(f).filter(o=>o.k!==k);if(!bek&&bos(k,...p,null,f,0,L))continue;
+  // üç ağacın yeri yan yana aranır ki yeni cins bir arada dursun
+  if(k[0]==='u'&&k.endsWith(':0')&&yeniLv(k)>YENI_LV&&!sahipMi(k,f)){const u=ucYer(f,k.slice(2,-2),L);if(u){for(const o of u)yerYaz(f,o);d=1;continue}}
+  const b=enBos(k,0,...p,f,L);if(b){yerYaz(f,yap(k,...b));d=1}else if(!sahipMi(k,f)&&!bek){f.yer[k]=[0,0];d=1}else if(bek&&sahipMi(k,f)){delete f.yer[k];d=1}}return d}
+function ucYer(f,g,L0){const L=L0.filter(o=>!o.k.startsWith(`u:${g}:`)),k=`u:${g}:0`,m={},V=(x,y)=>m[x*4096+y]??=bos(k,x,y,null,f,0,L)&&!yolda(x,y,24,YOLVAR)?1:0,[a,b]=P0(k);let en=1e9,r=null;
+ for(let x=a-Math.floor((a-GX)/KR)*KR;x<3060;x+=KR)for(let y=b-Math.floor((b-GY)/KR)*KR;y<2140;y+=KR){const u=Math.hypot(x-a,y-b);if(u>=en-.01||!V(x,y))continue;for(const[p,q]of[[0,72],[72,0]])if(V(x+p,y+q)&&V(x+2*p,y+2*q)){en=u;r=[0,1,2].map(i=>yap(`u:${g}:${i}`,x+i*p,y+i*q));break}}return r}
 /* 4. ve 5. ağaçlar: kendi yeri boşsa orası, değilse en yakın boş kare. İki telefon aynı anda alınca üst üste gelenler de burada ayrılır; aynı kayıt her telefonda aynı sonucu verir. */
 const ekAdlar=f=>Object.keys(GR).filter(g=>GR[g].at).flatMap(g=>Array.from({length:Math.max(0,(f.an[g]?.length||0)-3)},(_,i)=>`u:${g}:${i+3}`));
 function ekAgacYer(f,k,D){const L=D||nesne(f).filter(o=>o.k!==k),p=f.yer[k]||P0(k);return bos(k,...p,null,f,0,L)?p:enBos(k,0,...p,f,L)}

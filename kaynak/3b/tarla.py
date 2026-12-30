@@ -187,7 +187,19 @@ def salep(r):
             a=j*2.4;h=j/16;p=b+(t-b)*(.42+.6*h);v=Vector((cos(a),sin(a),.25));g=.32*(1.05-h*.7)
             if r:kure(p+v*g,(.17,.17,.1),mat(random.choice(['#d85fb4','#ec86cb','#bf4aa0']),.5,.08),v.to_track_quat('Z','Y').to_euler(),2);kure(p+v*(g+.09)-Z*.08,(.08,.08,.06),mat('#fff0fa',.6),alt=1)
             else:kure(p+v*g*.7,(.1,.1,.14),yes('#a9d47c','#c9a0cf'),alt=1)
-EKIN=dict(bugday=bugday,havuc=havuc,domates=domates,misir=misir,cilek=cilek,aycicegi=aycicegi,kabak=kabak,lavanta=lavanta,patates=patates,pancar=pancar,biber=biber,pamuk=pamuk,karpuz=karpuz,gul=gul,sogan=sogan,uzum=uzum,cay=cay,ahududu=ahududu,safran=safran,enginar=enginar,susam=susam,kusburnu=kusburnu,patlican=patlican,kavun=kavun,cekirdek=cekirdek,salep=salep)
+def vanilya(r):
+    """çubuğa sarılan orkide; olgununda koyu renkli uzun çubuklar sarkar"""
+    sap((0,0,0),(0,0,3.0),.11,mat('#8a6a3a',.85,.1))
+    boru([(.17*cos(i*.8),.17*sin(i*.8),.1+i*.19) for i in range(16)],.07,yes('#4f9e3a'))
+    for i in range(9):a=i*2.4;d=Vector((cos(a),sin(a),0));z=.35+i*.3;yap(d*.15+Z*z,d*.78+Z*(z+.12),.24,yes('#4f9e3a','#6cbb48'),.07)
+    if r:
+        for i in range(6):
+            a=-1.9+i*.75;d=Vector((cos(a),sin(a),0));z=2.75-(i%3)*.62;boru([d*.2+Z*z,d*.5+Z*(z-.12),d*.58+Z*(z-.55),d*.52+Z*(z-1.0)],.075,mat('#54301a' if i%2 else '#6d4122',.4,.08,parla=.6))
+    for i in range(5):
+        a=-1.6+i*.8;d=Vector((cos(a),sin(a),0));p=d*.42+Z*(2.95-(i%3)*.75)
+        for q in range(5):v=Vector((cos(q*1.257),sin(q*1.257),.35))*.2;kure(p+v,(.16,.1,.07),mat('#fff6d0' if r else '#e6eeb0',.6,.04),v.to_track_quat('X','Z').to_euler(),1)
+        kure(p+Z*.08,(.09,.09,.1),mat('#f2b632',.5),alt=1)
+EKIN=dict(bugday=bugday,havuc=havuc,domates=domates,misir=misir,cilek=cilek,aycicegi=aycicegi,kabak=kabak,lavanta=lavanta,patates=patates,pancar=pancar,biber=biber,pamuk=pamuk,karpuz=karpuz,gul=gul,sogan=sogan,uzum=uzum,cay=cay,ahududu=ahududu,safran=safran,enginar=enginar,susam=susam,kusburnu=kusburnu,patlican=patlican,kavun=kavun,cekirdek=cekirdek,salep=salep,vanilya=vanilya)
 def dik(f,r):
     L=[(-9,-10),(9,10)] if f in(karpuz,kavun) else IRI if f is kabak else KON
     for x,y in L:

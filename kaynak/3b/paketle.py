@@ -4,7 +4,7 @@
 import sys,io,json,hashlib,pathlib
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image,ImageChops,ImageDraw
-D=pathlib.Path(sys.argv[1]);T=json.load(open(sys.argv[2]));K=pathlib.Path(__file__).resolve().parents[1];BINA=['ev','ambar','firin','kumes','degirmen','sut','recel','dokuma','sabun','tatlici','serbetci','kuruyemis','gubrelik','kahveci']
+D=pathlib.Path(sys.argv[1]);T=json.load(open(sys.argv[2]));K=pathlib.Path(__file__).resolve().parents[1];BINA=['ev','ambar','firin','kumes','degirmen','sut','recel','dokuma','sabun','tatlici','serbetci','kuruyemis','gubrelik','kahveci','pastane','firin2','mutfak2','sut2','recel2','dokuma2']
 DOKU=['zcim','ztop','zkum','ztarla','zmeydan','zyol','zdeniz','zufuk']
 KOY=('koy_','oda_','es_','sn_','ks_') # köy dosyasına girenler
 O,IK=2.6,4 # haritadaki resimlerin ve simgelerin sıklığı
@@ -39,7 +39,7 @@ def golgeMi(i):
 def kucuk(ad,k,kar=''):
     """haritadaki resimden menü simgesi: gölgesini at, kutuya sığdır"""
     i=ac(k+kar);m=golgeMi(i);i.paste((0,0,0,0),(0,0),m);a=i.getchannel('A').point(lambda v:255*(v>170));b=a.getbbox();i=i.crop(b);n=64*IK;q=min(n*.95/i.width,n*.95/i.height);i=i.resize((max(1,round(i.width*q)),max(1,round(i.height*q))),Image.LANCZOS);y=Image.new('RGBA',(n,n));y.alpha_composite(i,((n-i.width)//2,(n-i.height)//2));return'ic'+ad+kar,webp(y,80),[64,64,32,32]
-AN=['tavuk','inek','koyun','keci','kopek','kedi','tavsan','tiftik','manda','kuzu','tospik'];AG=['zeytin','seftali','elma','kiraz','nar','limon','ceviz','findik','incir']
+AN=['tavuk','inek','koyun','keci','kopek','kedi','tavsan','tiftik','manda','kuzu','tospik','tavuk2','inek2','koyun2','keci2','kaz','alpaka','ipekbocegi'];AG=['zeytin','seftali','elma','kiraz','nar','limon','ceviz','findik','incir','ayva','dut','badem']
 I=[]
 for k,v in T.items():
     if k.startswith('ic'):I.append((yuz if k.startswith('icyz') else simge,k));continue

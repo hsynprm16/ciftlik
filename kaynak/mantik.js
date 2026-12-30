@@ -98,16 +98,18 @@ const ups=[];function xp(n){if(S.bo.x>now())n=Math.round(n*1.5);if(kazanc('okul'
 const ripe=p=>p&&now()>=p.e;
 function avail(k){if(k==='yem')return false;if(CR[k])return S.lv>=CR[k].lv;const r=RC[k];if(r)return S.lv>=r.lv&&dostTarif(k)&&!!S.bl[r.b]&&Object.keys(r.in).every(avail);if(FISH[k])return S.lv>=FISH[k]&&(S.st.balik||0)>0;return Object.keys(GR).some(g=>GR[g].out===k&&S.an[g]?.length)}
 const avs=()=>Object.keys(IT).filter(avail);
+/* ambarda en çok birikenlerden biri; birikmiş bir şey yoksa null. Sipariş ve tekne bunları daha sık ister ki elde kalmasın */
+const bolSec=A=>{const B=A.filter(k=>have(k)>=12).sort((a,b)=>have(b)-have(a)).slice(0,6);return B.length?pick(B):null},hamAdet=(az=1)=>rint(az,Math.max(az,Math.min(6,2+(S.lv/6|0))));
 function newOrder(){const A=avs(),n=Math.min(A.length,1+(Math.random()*Math.min(3,1+S.lv/3)|0)),w={};let v=0,vy=0;
- for(let i=0;i<n;i++){const B=A.filter(k=>!w[k]).sort((a,b)=>val(a)-val(b)),k=Math.random()<.45?B[Math.max(0,B.length-1-(Math.random()*7|0))]:pick(B),q=RC[k]?1+(Math.random()*(S.lv>6?2:1.3)|0):CR[k]?2+(Math.random()*(3+S.lv/3)|0):rint(1,3);w[k]=q;v+=q*val(k);vy+=q*sFiy(k)}
+ for(let i=0;i<n;i++){const B=A.filter(k=>!w[k]).sort((a,b)=>val(a)-val(b)),bk=Math.random()<.35?bolSec(B):null,k=bk||(Math.random()<.45?B[Math.max(0,B.length-1-(Math.random()*7|0))]:pick(B)),q=RC[k]?1+(Math.random()*(S.lv>6?2:1.3)|0):CR[k]?2+(Math.random()*(3+S.lv/3)|0):hamAdet(bk?3:1);w[k]=q;v+=q*val(k);vy+=q*sFiy(k)}
  const used=S.orders.map(o=>o.f);let f;do f=Math.random()*8|0;while(used.includes(f));return{f,w,c:Math.round(vy*1.5+6),x:Math.round(v/9)+3}}
 const nOrd=()=>S.lv>=8?5:S.lv>=4?4:3;
 function refill(){let ch=0;if(uretBekle())return ch;while(S.orders.length<nOrd()){S.orders.push(S.orders.length||S.nord>3?newOrder():{f:0,w:{bugday:4},c:36,x:8});ch=1}S.orders=S.orders.map(o=>o.at&&now()>=o.at?(ch=1,newOrder()):o);
  if(S.lv>=5){const t=S.te;if(!t||t.at&&now()>=t.at){newBoat();ch=1}else if(t.cr&&now()>=t.end){S.te={at:now()+20*DK};ch=1}}return ch}
 const can=w=>Object.entries(w).every(([k,n])=>have(k)>=n);
 const crate=c=>have(c.k)>=c.n;
-function newBoat(){const A=avs().sort((a,b)=>val(a)-val(b)),K=[];while(K.length<Math.min(3,A.length)){const k=Math.random()<.5?A[Math.max(0,A.length-1-(Math.random()*9|0))]:pick(A);if(!K.includes(k))K.push(k)}
- const cr=[];for(const k of K){const n=RC[k]?rint(1,2):CR[k]?rint(4,6+(S.lv/3|0)):rint(2,4);for(let i=0;i<(S.lv>=9?3:2);i++)cr.push({k,n,d:0,c:Math.round(n*sFiy(k)*1.6+8),x:Math.round(n*val(k)/8)+3})}S.te={cr,end:now()+14*SA};boatT=performance.now()}
+function newBoat(){const A=avs().sort((a,b)=>val(a)-val(b)),K=[];while(K.length<Math.min(3,A.length)){const k=Math.random()<.3&&bolSec(A)||(Math.random()<.5?A[Math.max(0,A.length-1-(Math.random()*9|0))]:pick(A));if(!K.includes(k))K.push(k)}
+ const cr=[];for(const k of K){const n=RC[k]?rint(1,2):CR[k]?rint(4,6+(S.lv/3|0)):hamAdet(2);for(let i=0;i<(S.lv>=9?3:2);i++)cr.push({k,n,d:0,c:Math.round(n*sFiy(k)*1.6+8),x:Math.round(n*val(k)/8)+3})}S.te={cr,end:now()+14*SA};boatT=performance.now()}
 function plant(i,k){const c=CR[k];if(S.coin<c.c)return bad('Bu tohum için altının yetmiyor. Buğday bedava!');S.coin-=c.c;const t=now();S.plots[i]={c:k,s:t,e:t+c.t,w:0};snd('ek');ev('ek:'+k);const[x,y]=pc(i);puff(x,y,'#8a5126');dirty();return true}
 /* gübreli tarla üçte iki fazla verir: 2 yerine 3, her üç tarladan birinde 4 ürün */
 const verim=p=>p.g?p.s%3?3:4:2;

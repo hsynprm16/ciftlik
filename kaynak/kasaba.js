@@ -79,7 +79,7 @@ function iseF(s,k,gun,t){if(!CALISAN[k]||![1,3,7].includes(gun)||!ksVar('buro',s
 
 /* ---- pansiyon: altı oda, beş saatte bir yeni misafir ---- */
 const PNO=6,PNT=5*SA,PNC=[0,7000,9000,12000,15000,18000],PNY=[0,0,6000,14000],PN_AD=['Boş oda','Sade oda','Konforlu oda','Kral dairesi'];
-const PNI=['yumurta','sut','bal','kiraz','elma','ekmek','kurabiye','pogaca','simit','pankek','menemen','kahvalti','corba','peynir','tereyagi','yogurt','recel','kirazrecel','incirrecel','demlicay','cay','limonata','kecisut','pekmez','komposto'];
+const PNI=['yumurta','sut','bal','kiraz','elma','ekmek','kurabiye','pogaca','simit','pankek','menemen','kahvalti','corba','peynir','tereyagi','yogurt','recel','kirazrecel','incirrecel','demlicay','cay','limonata','kecisut','pekmez','komposto','seftali','nar','limon','elmasuyu','kirazkek','seftalirecel'];
 const GEZGIN=['Bisikletli Can','Ressam Naz','Dağcı Mert','Yazar İpek','Fotoğrafçı Efe','Müzisyen Lale','Balayı çifti','Öğretmen emeklisi Nuran','Kuş gözlemcisi Tolga','Aşçı adayı Beren'];
 const odaSev=(i,s=S)=>s.ks.pn.o[i]||0,odaC=(i,L)=>L===0?PNC[i]:PNY[L+1]||0;
 function odaF(s,i){const L=odaSev(i,s);if(!ksVar('pansiyon',s)||!(i>=0&&i<PNO)||L>=3||i>0&&!odaSev(i-1,s))return false;const c=odaC(i,L);if(s.coin<c)return false;s.coin-=c;s.ks.pn.o[i]=L+1;return true}

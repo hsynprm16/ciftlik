@@ -1,6 +1,6 @@
 // Hediye, sayaç ve haftalık hedefin kaydı ve birleştirilmesi
 const test=require('node:test'),assert=require('node:assert/strict'),yukle=require('./yukle');
-const O=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy','kasaba','restoran','mantik','yer','dunya'],['birlestir','ortakParca','fresh','clean','HEDIYE','HAFTA','KIM','KIMS','DE','IT','RC','CR','GR','BI','FISH','haftaD','haftaUret','haftaTamam']);
+const O=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy','kasaba','dag','restoran','mantik','yer','dunya'],['birlestir','ortakParca','fresh','clean','HEDIYE','HAFTA','KIM','KIMS','DE','IT','RC','CR','GR','BI','FISH','haftaD','haftaUret','haftaTamam']);
 const kop=o=>JSON.parse(JSON.stringify(o)),T0=1e12;
 const uc=(d={})=>{const t=Object.assign(kop(O.fresh()),{coin:1000,inci:5,yeni:0},d);return[kop(t),kop(t),kop(t)]};
 const bir=(t,y,u)=>kop(O.birlestir(t,y,u,T0));
@@ -26,7 +26,7 @@ test('taban ve karşı kayıt eski sürümdense hiçbir şey kaybolmaz',()=>{con
 test('değişiklik yoksa birleştirme yeni alanları aynen bırakır',()=>{const[t,y,u]=uc({hd:[hed('a1')],kim:{1:{hasat:2},2:{}},hf:haf()}),m=bir(t,y,u);for(const k of['hd','kim','hf'])assert.deepEqual(m[k],t[k],k)});
 test('hafta pazartesi başlar',()=>{assert.equal(O.haftaD(new Date(2026,11,25,10)),'2026-12-21');assert.equal(O.haftaD(new Date(2026,11,27,23,59)),'2026-12-21');assert.equal(O.haftaD(new Date(2026,11,28,0,1)),'2026-12-28');assert.equal(O.haftaD(new Date(2027,0,1)),'2026-12-28')});
 test('haftalık hedef belirlenimci ve bir haftada yapılabilir',()=>{const lv=k=>O.CR[k]?.lv??(O.RC[k]?Math.max(O.RC[k].lv,O.BI[O.RC[k].b].lv):O.FISH[k]??Object.values(O.GR).find(g=>g.out===k).lv),hik=new Set,once={};
-  for(let l=1;l<=40;l++){const A=Object.keys(O.IT).filter(k=>lv(k)<=l);for(let h=0;h<8;h++){const d=O.haftaD(new Date(2026,11,21+h*7)),a=kop(O.haftaUret(d,l,A));assert.deepEqual(a,kop(O.haftaUret(d,l,[...A].reverse())));hik.add(a.h);const W=Object.entries(a.w);assert.equal(W.length,Math.min(3,A.filter(k=>!O.FISH[k]).length));let top=0;
+  for(let l=1;l<=40;l++){const A=Object.keys(O.IT).filter(k=>O.RC[k]?.b!=='takici'&&lv(k)<=l);for(let h=0;h<8;h++){const d=O.haftaD(new Date(2026,11,21+h*7)),a=kop(O.haftaUret(d,l,A));assert.deepEqual(a,kop(O.haftaUret(d,l,[...A].reverse())));hik.add(a.h);const W=Object.entries(a.w);assert.equal(W.length,Math.min(3,A.filter(k=>!O.FISH[k]).length));let top=0;
     for(const[k,n]of W){assert.ok(A.includes(k)&&!O.FISH[k]);assert.ok(Number.isInteger(n)&&n>=3&&n<=60,k+n);if(O.RC[k])assert.ok(n*O.RC[k].t<=10*3600e3,`${k} ${n}`);top+=n*O.IT[k][1]}once[l]=Math.max(once[l]||0,top)}}
   assert.equal(hik.size,8);assert.ok(once[26]>once[5]*3)});
 test('her haftanın ayrı hatıra süsü var ve seviyeyle açılmaz',()=>{assert.equal(O.HAFTA.length,8);assert.equal(new Set(O.HAFTA.map(h=>h[2])).size,8);for(const h of O.HAFTA){assert.equal(O.DE[h[2]][3],1);assert.ok(O.DE[h[2]][2]>99)}assert.equal(Object.keys(O.HEDIYE).length,6)});

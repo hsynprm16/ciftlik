@@ -5,7 +5,9 @@ def gor(s,ad):
     if CIK:s.screenshot(path=CIK/(ad+'.png'))
 def dur(s,k,*a):return s.evaluate(k,*a)
 KUR="""()=>{const S=__t.S;Object.assign(S,{lv:26,coin:500000,cap:9000,yeni:0});for(const k in __t.IT)S.store[k]=80;__t.dirty()}"""
-def git(s,yer,sn=12):s.evaluate("y=>__t.sahneye(y)",yer);olana(lambda:s.evaluate("()=>__t.sahne")==yer,'sahne açılır: '+yer,sn);bekle(.6)
+def git(s,yer,sn=12):
+    if yer=='koy':s.evaluate("()=>__t.AX.git('koy')");olana(lambda:s.evaluate("()=>__t.sahne=='ciftlik'&&__t.ks.koydeMi()"),'köye gidilir',sn);bekle(.6);return
+    s.evaluate("y=>__t.sahneye(y)",yer);olana(lambda:s.evaluate("()=>__t.sahne")==yer,'sahne açılır: '+yer,sn);bekle(.6)
 dokun=lambda s,p,fn='tapKoy':s.evaluate("([p,f])=>__t[f](p[0],p[1])",[p,fn])
 try:
   with sync_playwright() as p:
@@ -14,11 +16,10 @@ try:
     a=ac(b,f'/#c={KOD}&ben=1',kayitYap(b,4,500));olana(lambda:a.locator('#orte').is_visible(),'ortak çiftlik kurulur');a.locator('#orte').click();olana(lambda:db()['kayit'],'kayıt oluşur');kapat(a)
     c=ac(b,f'/#c={KOD}&ben=2',kayitYap(b,2,77));olana(lambda:S(c,'lv')==4,'ikinci telefon katılır');kapat(c)
     a.locator('#carb').click();olana(lambda:dur(a,"()=>__t.sahne")=='carsi','4. seviyede düğme çarşıya götürür');a.locator('#carb').click();olana(lambda:dur(a,"()=>__t.sahne")=='ciftlik','çiftliğe dönülür');bekle(.6)
-    dur(a,KUR);a.locator('#carb').click();olana(lambda:dur(a,"()=>__t.sheet")=='yol','5. seviyeden sonra nereye gidileceği sorulur');bekle(.4);gor(a,'yol')
-    a.locator('[data-a=yola][data-v=koy]').click();olana(lambda:dur(a,"()=>__t.sahne")=='koy','köye gidilir',15);tamam(dur(a,"()=>!!__t.RB2"),'köyün resimleri iner');bekle(1.2);gor(a,'koy-yikik')
-    olana(lambda:S(c,'lv')==26,'ikinci telefon yeni hâli alır');git(c,'koy');olana(lambda:dur(c,"()=>__t.kz2&&__t.kz2.s")=='koy','iki oyuncu köyde birbirini görür',10)
+    dokun(a,[3700,1722]);tamam(dur(a,"()=>!__t.sheet"),'5. seviyeden önce köy görünür ama açılmaz');dur(a,KUR);dur(a,"()=>__t.openS('gez',1)");bekle(.4);gor(a,'yerler');a.locator('[data-a=git][data-v=koy]').click();olana(lambda:dur(a,"()=>__t.sahne=='ciftlik'&&__t.ks.koydeMi()"),'pusuladan köye gidilir, çiftlikten çıkılmaz');olana(lambda:dur(a,"()=>!!__t.RB2"),'köyün resimleri kendiliğinden iner',15);bekle(1.2);gor(a,'koy-yikik')
+    olana(lambda:S(c,'lv')==26,'ikinci telefon yeni hâli alır');git(c,'koy');olana(lambda:dur(c,"()=>__t.kz2&&__t.kz2.s")=='ciftlik','öbür oyuncu çiftlikte görünür',10)
     # onarım: çeşmeyi iki telefon birlikte bitirir
-    dokun(a,[750,830]);olana(lambda:dur(a,"()=>__t.sheet")=='kyer','çeşmenin penceresi açılır');bekle(.4);gor(a,'onarim')
+    dokun(a,[3700,1722]);olana(lambda:dur(a,"()=>__t.sheet")=='kyer','çeşmenin penceresi açılır');bekle(.4);gor(a,'onarim')
     once=S(a,'coin')
     while dur(a,"()=>__t.asama('cesme')")<1:a.locator('[data-a=kver]:not(:disabled)').first.click()
     kapat(a);tamam(dur(a,"()=>__t.asama('cesme')")==1,'birinci aşama biter');tamam(S(a,'coin')>once,'malzemenin parası ve ödül gelir');olana(lambda:dur(c,"()=>__t.asama('cesme')")==1,'aşama ikinci telefona ulaşır')
@@ -27,7 +28,7 @@ try:
     olana(lambda:dur(a,"()=>__t.kazanc('cesme')")==1,'çeşme iki telefonda da canlanır');olana(lambda:dur(a,"()=>__t.acik()"),'kutlamayı öbür telefon da görür',8);bekle(2.5)
     for s in(a,c):
         for i in range(4):kapat(s);bekle(1.1)
-    n=S(a,'inci');bekle(1.5);tamam(S(a,'inci')==n==S(c,'inci'),'ödül bir kez verilir');dokun(a,[750,830]);olana(lambda:dur(a,"()=>__t.sheet")=='kyer' and '%' in a.locator('#shb').inner_text(),'iki oyuncunun katkısı görünür');bekle(.4);gor(a,'katki');dur(a,"()=>__t.closeS()")
+    n=S(a,'inci');bekle(1.5);tamam(S(a,'inci')==n==S(c,'inci'),'ödül bir kez verilir');dokun(a,[3700,1722]);olana(lambda:dur(a,"()=>__t.sheet")=='kyer' and '%' in a.locator('#shb').inner_text(),'iki oyuncunun katkısı görünür');bekle(.4);gor(a,'katki');dur(a,"()=>__t.closeS()")
     # bütün yerler
     dur(a,"()=>{for(const y in __t.KOY)for(const i of[0,1,2]){for(const k in __t.IT)__t.S.store[k]=80;for(const k in __t.ihtiyac(y,i))__t.kyVer(y,k,999)}}");tamam(dur(a,"()=>__t.koyCan()")==24,'sekiz yer de onarılır')
     for i in range(30):
@@ -56,7 +57,7 @@ try:
      git(a,'konak');gor(a,'konak-bos');dur(a,"()=>{let i=0;__t.S.coin=1e6;for(const y in __t.ESYA){__t.openS('kesya',y);const L=document.querySelectorAll('[data-a=kes]');L[i++%3].click()}}");tamam(dur(a,"()=>Object.keys(__t.S.ko.y).length")==16,'on altı eşyanın hepsi konur');bekle(1.2);gor(a,'konak-salon')
      for o in('yatak','mutfak','teras'):dur(a,"o=>__t.bak(300,__t.odaY(o)+225)",o);bekle(.5);gor(a,'konak-'+o)
      dur(a,"()=>__t.tapKonak(155,__t.odaY('teras')+240)");tamam(dur(a,"()=>__t.sheet")=='kesya','eşyaya dokununca seçenekler açılır');bekle(.6);gor(a,'esya');dur(a,"()=>__t.closeS()");olana(lambda:dur(c,"()=>Object.keys(__t.S.ko.y).length")==16,'eşyalar ikinci telefonda da görünür')
-     a.locator('#carb').click();olana(lambda:dur(a,"()=>__t.sahne")=='koy','konaktan köye çıkılır');bekle(.6)
+     a.locator('#carb').click();olana(lambda:dur(a,"()=>__t.sahne")=='ciftlik' and dur(a,"()=>__t.ks.koydeMi()"),'konaktan köydeki yerine çıkılır');bekle(.6)
      # şenlik oyunları
      for i,t in enumerate(['kartopu','ucurtma','balikyaris','hasat']):
          kapat(a);dur(a,"t=>{__t.closeS();__t.oyunAc(t)}",t);olana(lambda:dur(a,"()=>!!__t.oyun"),t+' açılır');olana(lambda:dur(a,"()=>__t.oyun&&__t.oyun.g>=0"),t+' başlar',7);k=a.locator('#oyc').bounding_box()
@@ -67,9 +68,14 @@ try:
      kapat(a);dur(a,"()=>__t.oyunAc('hasat')");a.locator('#oyx').click();tamam(dur(a,"()=>!__t.oyun"),'oyundan çıkılır')
      for i in range(6):bekle(1.1);kapat(a)
     # köydeki bütün dokunma noktaları
-    for ad,pt,sh in[('pazar',[910,1040],'kpazar'),('pano',[610,1010],'kpano'),('şenlik',[868,640],'ksenlik'),('konak',[400,1240],'kyer')]:
-        dur(a,"()=>__t.closeS()");dokun(a,pt);olana(lambda:dur(a,"()=>__t.sheet")==sh,'haritada açılır: '+ad)
-    dur(a,"()=>__t.closeS()");dokun(a,[600,1440]);olana(lambda:dur(a,"()=>__t.sahne")=='ciftlik','duraktan çiftliğe dönülür');bekle(.8);tamam(dur(a,"()=>__t.sureR('un')<__t.DATA().RC.un.t"),'değirmen unu çabuklaştırır')
+    for ad,pt,sh in[('pazar',[3700,1872],'kpazar'),('pano',[3552,1734],'kpano'),('şenlik',[3872,1740],'ksenlik'),('konak',[3272,1690],'kyer')]:
+        # önünden köylü geçiyorsa dokunuşu o alır (kdost), geçince yinelenir
+        for i in range(8):
+            dur(a,"()=>__t.closeS()");dokun(a,pt)
+            if dur(a,"()=>__t.sheet")!='kdost':break
+            bekle(5.5)
+        olana(lambda:dur(a,"()=>__t.sheet")==sh,'haritada açılır: '+ad)
+    dur(a,"()=>__t.closeS()");tamam(dur(a,"()=>__t.sureR('un')<__t.DATA().RC.un.t"),'değirmen unu çabuklaştırır')
     a.reload();a.wait_for_function('window.__t&&__t.S');kapat(a);tamam(dur(a,"()=>__t.koyCan()===24&&Object.keys(__t.S.ko.y).length===%d"%(16 if '2' in PAR else 0)),'yeniden açınca köy durur');bekle(3);tamam(not dur(a,"()=>__t.acik()"),'görülen kutlama yinelenmez')
     tamam(not hatalar,'konsolda hata yok '+str(hatalar[:3]));print(len(gecen),'geçti');b.close()
 finally:sun.kill()

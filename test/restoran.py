@@ -34,7 +34,7 @@ try:
     a.reload();a.wait_for_function('window.__t&&__t.S');bekle(1);kapat(a);tamam(a.evaluate("()=>__t.ks.rsHesap(__t.S,Date.now()).altin")>0,'kapatıp açınca kasa durur')
     dokun_bina();tamam(S(a,'ks.rs.r').__len__()==0,'tükenen raflar boşalır');a.evaluate("()=>__t.closeS()")
     # malzemeye dokununca üretildiği yere gidilir
-    a.evaluate("()=>__t.sahneye('koy')");olana(lambda:a.evaluate("()=>__t.sahne")=='koy','köy',25);bekle(1);kapat(a);cek('koy');yer=a.evaluate("()=>Object.keys(__t.KOY).find(y=>Object.keys(__t.ihtiyac(y,0)).some(k=>__t.DATA().CR[k]&&__t.DATA().CR[k].lv<24))");a.evaluate("y=>{__t.S.plots.fill(null);__t.openS('kyer',y)}",yer);bekle(.8);cek('malzeme')
+    a.evaluate("()=>__t.AX.git('koy')");olana(lambda:a.evaluate("()=>__t.ks.koydeMi()"),'köy',25);bekle(1);kapat(a);cek('koy');yer=a.evaluate("()=>Object.keys(__t.KOY).find(y=>Object.keys(__t.ihtiyac(y,0)).some(k=>__t.DATA().CR[k]&&__t.DATA().CR[k].lv<24))");a.evaluate("y=>{__t.S.plots.fill(null);__t.openS('kyer',y)}",yer);bekle(.8);cek('malzeme')
     ek=a.evaluate("y=>Object.keys(__t.ihtiyac(y,0)).find(k=>__t.DATA().CR[k])",yer);a.locator(f'.kayb[data-v={ek}]').last.click();olana(lambda:a.evaluate("()=>__t.sahne")=='ciftlik',f'{ek}: tarlaya gidildi');bekle(1);tamam(a.evaluate("()=>__t.seed()")==ek and a.locator('#seeds').is_visible(),'tohum seçili geldi');cek('tarlaya');a.evaluate('()=>__t.seedbar(0)')
     for u,s in(('ekmek','cook'),('levrek',None),('elma',None),('sut',None)):
         a.evaluate("k=>__t.ks.kaynagaGit(k)",u);bekle(1.3);tamam(a.evaluate("()=>__t.sheet")==s,u+' kaynağına gidildi');cek('git_'+u);a.evaluate("()=>{__t.closeS();__t.kapa()}")

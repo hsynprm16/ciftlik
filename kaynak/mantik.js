@@ -1,7 +1,7 @@
 /* ---------- Kayıt ---------- */
 const KEY='ciftlik1',NP=100,NP1=20;let S,okSave=true,_sv;
 const landC=n=>Math.round((30*(n-5)**1.35)/10)*10,/* ambar 2000 üründen başlar, her büyütmede CAP_A artar */CAP0=2000,CAP_A=100,CAP_M=9000,capC=()=>S.cap>=CAP_M?0:10500+750*Math.round(Math.max(0,S.cap-CAP0)/CAP_A),slotC=b=>SIRA_F[S.bl[b].s-3]||0,tzC=()=>RAF_F[S.tz.length-4]||0;
-const W=3200,H=2240;
+const W=4400,H=2240;
 const now=()=>Date.now();
 const fresh=()=>({v:1,u:4,ts:0,name:"Ahsen'in Çiftliği",coin:5000,inci:3,xp:0,lv:1,tur:0,store:{bugday:3},cap:80,land:6,
  plots:Array.from({length:NP},(_,i)=>i<3?{c:'bugday',s:0,e:1,w:1}:null),an:{},bl:{mutfak:{s:3,q:[]},firin:{s:3,q:[]}},orders:[],tz:[null,null,null,null],te:null,ol:{n:6},ca:'',pet:{},env:{},yer:{},ar:{},kr:KR0(),gar:{},gub:1,tg:0,yp:{},us:{},mk:{d:'',s:{}},bo:{x:0,a:0},notes:[],dz:1,kg:1,ag:2,so:1,sd:0,su:SU_K[0],kz:[700,700],gun:{d:'',g:[],b:0},st:{},ac:{},
@@ -27,7 +27,7 @@ function clean(o){const f=fresh();if(!o||typeof o!=='object'||o.v!==1)return f;c
  else{const g=num(o.goal)|0;for(let i=0;i<Math.min(21,g);i++)f.gd['e'+i]=1;f.gi=g<21?'e'+g:'';f.nord=g;f.sev={kedi:num(o.cat)};f.inci=5;f.yeni=1}
  f.decor=arr(o.decor).filter(d=>DE[d?.k]).slice(0,1000).map(d=>({k:d.k,x:num(d.x,700,W),y:num(d.y,1100,H),i:d.i}));
  f.gift={d:String(o.gift?.d||'').slice(0,12),n:num(o.gift?.n)|0};f.set={};for(const k of['snd','amb','night','kar','yol','el','muz','sessiz'])f.set[k]=o.set?.[k]===0?0:1;
- for(const k in obj(o.yer))if(P0(k)&&Array.isArray(o.yer[k]))f.yer[k]=[num(o.yer[k][0],700,W),num(o.yer[k][1],1100,H)];for(const k in AR)if(o.ar?.[k])f.ar[k]=1;
+ for(const k in obj(o.yer))if(P0(k)&&!BI[k.slice(2)]?.sabit&&Array.isArray(o.yer[k]))f.yer[k]=[num(o.yer[k][0],700,W),num(o.yer[k][1],1100,H)];for(const k in AR)if(o.ar?.[k])f.ar[k]=1;
  const kr=obj(o.kr);if(kr.tip==='e')f.kr=KR0E();for(const[k,A]of[['ten',TEN],['goz',GOZ],['kas',KAS],['dudak',DUDAK]])if(A[kr[k]|0])f.kr[k]=kr[k]|0;for(const t in DOLAP){for(const k in DOLAP[t])if(o.gar?.[t+':'+k])f.gar[t+':'+k]=1;if(t in f.kr&&Object.hasOwn(DOLAP[t],kr[t])&&(f.gar[t+':'+kr[t]]||!DOLAP[t][kr[t]][FI[t]]))f.kr[t]=kr[t]}
  f.gub=num(o.gub,1,999)|0;f.tg=num(o.tg,0,TG_M)|0;f.mk={d:String(o.mk?.d||'').slice(0,12),s:{}};for(const k in obj(o.mk?.s))if(IT[k])f.mk.s[k]=num(o.mk.s[k],0,99)|0;f.bo={x:num(o.bo?.x),a:num(o.bo?.a)};
  f.notes=arr(o.notes).slice(-400).filter(q=>Array.isArray(q)&&notT(q[1])).map(q=>[String(q[0]).slice(0,12),typeof q[1]==='number'?q[1]:String(q[1])]);
@@ -37,7 +37,7 @@ function clean(o){const f=fresh();if(!o||typeof o!=='object'||o.v!==1)return f;c
  {const H=arr(o.hd).filter(q=>Object.hasOwn(HEDIYE,q?.k)&&(q.b===1||q.b===2)).map(q=>({i:q.i,k:q.k,b:q.b,m:String(q.m||'').slice(0,140),t:num(q.t),a:num(q.a)}));kimlikVer(H,q=>q.k+':'+q.t);const eski=new Set(H.filter(q=>q.a).sort((a,b)=>b.t-a.t||(a.i<b.i?1:-1)).slice(200));f.hd=H.filter(q=>!eski.has(q))}
  for(const b of[1,2])for(const k of KIMS){const n=num(o.kim?.[b]?.[k]);if(n)f.kim[b][k]=n}
  {const h=o.hf,w=want(h?.w);if(gunNo(h?.d)&&HAFTA[h.h]&&Object.keys(w).length){f.hf={d:h.d,h:h.h,w,p:{1:{},2:{}},o:h.o?1:0};for(const b of[1,2])for(const k in w){const n=num(h.p?.[b]?.[k])|0;if(n)f.hf.p[b][k]=n}}}
- Object.assign(f,koyTemiz(o),ksTemiz(o));f.coin+=rsGeri(o)+clIade(o);if(o.yp&&typeof o.yp==='object')for(const k of GK){const n=num(o.yp[k])|0;if(n)f.yp[k]=n}else gecmis(f);if(o.us&&typeof o.us==='object')for(const k in RC){const n=num(o.us[k])|0;if(n)f.us[k]=n}else gecmisUs(f);
+ Object.assign(f,koyTemiz(o),ksTemiz(o));f.coin+=rsGeri(o)+clIade(o);takiciGecis(o,f);if(o.yp&&typeof o.yp==='object')for(const k of GK){const n=num(o.yp[k])|0;if(n)f.yp[k]=n}else gecmis(f);if(o.us&&typeof o.us==='object')for(const k in RC){const n=num(o.us[k])|0;if(n)f.us[k]=n}else gecmisUs(f);
  for(const b in f.bl)kimlikVer(f.bl[b].q,c=>c.r+':'+c.s);kimlikVer(f.decor,d=>d.k+':'+d.x+':'+d.y);
  f.so=o.so?1:0;eskiHatira(f);if(!(o.kg>=1))kareyeTasi(f);if(!(o.ag>=1))bahceTasi(f);suYer(f);if(f.lv>=YENI_LV)yeniYer(f);if(!(o.ag>=2))bahceDuz(f);f.ag=2;ekAgaclar(f);if(f.gi==='son'&&!f.gp||!f.gi)f.gi=sonraki(f);return f}
 /* eski kayıttaki kimliksiz öğeler her telefonda aynı kimliği alır */
@@ -46,7 +46,7 @@ const want=w=>Object.fromEntries(Object.entries(obj(w)).filter(([k])=>IT[k]).map
 /* sayacı S.yp'de tutulan görev işleri; STG: başarım sayacı olanlar (tezgâhın sayacı satışı sayar, görev ürün koymayı ister) */
 const STG=new Set(AC.map(a=>a[0]).filter(k=>k!=='tezgah'&&k!=='kazan')),GK=[...new Set(GO.map(g=>g[2]))].filter(k=>!STG.has(k)&&!/^(al|kur|insa|arsa)(:|$)/.test(k));
 /* S.yp'den önceki kayıt: ne yapıldığı kayıttaki izlerden okunur. İzi hiç tutulmamış tek seferlik işler, oyuncu o seviyeyi geçtiyse yapılmış sayılır. */
-function gecmis(f){const say=o=>Object.keys(o||{}).length,al=f.ks.al,iz={tekne:Math.floor((f.st.sandik||0)/9),kat:f.ks.md.k-1,alet:Object.keys(ALET).reduce((a,k)=>a+(+al[k]||0),0),taki:Object.keys(TAKI).reduce((a,k)=>a+(+f.ks.cv[k]||0),0),parca:say(f.mz),esya:Object.values(f.ko.v).reduce((a,v)=>a+(v&&typeof v==='object'?say(v):1),0),ise:say(f.ks.cl),tarla:f.land-6,giysi:say(f.gar)},kesin=['tekne','kat','alet','taki','parca','esya'];
+function gecmis(f){const say=o=>Object.keys(o||{}).length,al=f.ks.al,iz={tekne:Math.floor((f.st.sandik||0)/9),kat:f.ks.da.k-1,alet:Object.keys(ALET).reduce((a,k)=>a+(+al[k]||0),0),taki:Object.keys(RC).reduce((a,k)=>a+(takiMi(k)?+f.store[k]||0:0),0),parca:say(f.mz),esya:Object.values(f.ko.v).reduce((a,v)=>a+(v&&typeof v==='object'?say(v):1),0),ise:say(f.ks.cl),tarla:f.land-6,giysi:say(f.gar)},kesin=['tekne','kat','alet','taki','parca','esya'];
  for(const g of GO){const q=g[2];if(!GK.includes(q))continue;const b=q.split(':')[0];let n=Math.max(iz[q]||0,f.gd[g[0]]||!kesin.includes(q)&&f.lv>g[5]&&(b!=='pisir'||f.bl[RC[q.slice(6)].b])?g[3]:0,f.gi===g[0]?f.gp|0:0);if(b==='pisir'&&(f.store[q.slice(6)]||0)>0)n=Math.max(n,f.store[q.slice(6)]);if(n>(f.yp[q]||0))f.yp[q]=n}}
 /* S.us'tan önceki kayıt: bugüne dek yapılan toplam ürün, açık tariflere paylaştırılır (çabuk biten ve eski tarif çok pay alır). Tahmin olduğundan 3. yıldızı vermez. */
 function gecmisUs(f){const R=Object.keys(RC).filter(r=>r!=='yem'&&RC[r].d===undefined&&f.bl[RC[r].b]&&RC[r].lv<=f.lv),pay=r=>(f.lv-RC[r].lv+1)/(10+RC[r].t/DK),W=R.reduce((a,r)=>a+pay(r),0),n=num(f.st.pisir);
@@ -80,11 +80,11 @@ function snd(k){if(!S.set.snd)return;try{acSes();sesYukle();if(efekt(k))return;c
 /* ---------- Oyun mantığı ---------- */
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),nf=n=>Math.floor(n).toLocaleString('tr-TR'),kc=s=>s.toLocaleLowerCase('tr'),rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.random()*a.length|0];
 const fmt=ms=>{let s=Math.max(0,Math.ceil(ms/1e3));const h=s/3600|0,m=(s%3600)/60|0;s%=60;return h?`${h} sa${m?` ${m} dk`:''}`:m?`${m} dk${s?` ${s} sn`:''}`:`${s} sn`};
-const have=k=>S.store[k]||0,total=()=>Object.values(S.store).reduce((a,b)=>a+b,0),val=k=>IT[k][1];
+const malz=k=>IT[k]||CEVHER[k],have=k=>elde(S,k),total=()=>Object.values(S.store).reduce((a,b)=>a+b,0),val=k=>malz(k)[1];
 let _tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(_tt);_tt=setTimeout(()=>e.classList.remove('on'),2400)}
 const bad=t=>{snd('no');toast(t);return false},DOLU='Ambar dolu. Biraz ürün sat ya da ambarı büyüt.';
 function put(k,n){if(total()+n>S.cap)return bad(DOLU);S.store[k]=have(k)+n;return true}
-const take=(k,n)=>{S.store[k]=have(k)-n;if(S.store[k]<=0)delete S.store[k]};
+const take=(k,n)=>cik(S,k,n);
 const earn=c=>{S.coin+=c;say('kazan',c)},artis=c=>S.bo.a>now()?Math.round(c*1.25):c,say=(k,n)=>{S.st[k]=(S.st[k]||0)+n};
 function pay(c){if(S.coin<c)return bad(`${nf(c-S.coin)} altın daha lazım.`);S.coin-=c;return true}
 function payI(c){if(S.inci<c)return bad(`${c-S.inci} inci daha lazım. Seviye, tekne ve başarımlardan inci kazanırsın.`);S.inci-=c;return true}
@@ -94,16 +94,18 @@ function ev(k,n=1){const b=k.split(':')[0];if(AC.some(a=>a[0]===b)&&b!=='tezgah'
    Başarım sayacı olan işler S.st'den, ötekiler S.yp'den okunur. */
 const gorSay=(q,s=S)=>q==='siparis'?Math.max(s.nord||0,s.st.siparis||0):STG.has(q)?s.st[q]||0:s.yp[q]||0;
 /* satın alma görevleri: zaten sahipse tamam say */
-function gsync(){if(S.gi==='son')return;const g=goal(),[a,k]=g[2].split(':');S.gp=Math.min(g[3],gorSay(g[2]));if(a==='al'&&(S.an[k]?.length||S.pet[k])||a==='arsa'&&Object.keys(S.ar).length||a==='giysi'&&Object.keys(S.gar).length||a==='kur'&&S.bl[k]||a==='insa'&&S.ks.b[k]||a==='cark'&&S.ca===today())S.gp=g[3]}
+function gsync(){if(S.gi==='son')return;const g=goal(),[a,k]=g[2].split(':');S.gp=Math.min(g[3],gorSay(g[2]));if(a==='al'&&(S.an[k]?.length||S.pet[k])||a==='arsa'&&Object.keys(S.ar).length||a==='giysi'&&Object.keys(S.gar).length||a==='kur'&&S.bl[k]||a==='insa'&&(k==='maden'?dagVar():k==='atolye'?S.bl.takici:S.ks.b[k])||a==='cark'&&S.ca===today())S.gp=g[3]}
 /* seviye ödülü: altın, inci, hediye ve dolu bir su deposu */
 function seviyeVer(l){const h=seviyeHediye(l);S.coin+=seviyeAltin(l);S.inci+=seviyeInci(l);S.gub+=h.gub;S.ol.n+=h.yem;if(h.sus)S.env[h.sus]=(S.env[h.sus]||0)+1;if(h.mola)for(const k of['x','a'])S.bo[k]=Math.max(now(),S.bo[k])+h.mola*DK;S.su=suCap();ups.push(l)}
 const ups=[];function xp(n){if(S.bo.x>now())n=Math.round(n*1.5);if(kazanc('okul'))n=Math.floor(n*1.05+Math.random());S.xp+=n;while(S.xp>=need(S.lv)){S.xp-=need(S.lv);if(S.lv<SON_LV){S.lv++;if(S.lv>=YENI_LV&&yeniYer(S,S.lv))degisti()}else S.tur=(S.tur||0)+1;seviyeVer(derece(S))}if(ups.length)setTimeout(levelUp,350)}
 const ripe=p=>p&&now()>=p.e;
-function avail(k){if(k==='yem')return false;if(CR[k])return S.lv>=CR[k].lv;const r=RC[k];if(r)return S.lv>=r.lv&&dostTarif(k)&&!!S.bl[r.b]&&Object.keys(r.in).every(avail);if(FISH[k])return S.lv>=FISH[k]&&(S.st.balik||0)>0;return Object.keys(GR).some(g=>GR[g].out===k&&S.an[g]?.length)}
+function avail(k){if(k==='yem')return false;if(CEVHER[k])return cevherAcik(k);if(CR[k])return S.lv>=CR[k].lv;const r=RC[k];if(r)return S.lv>=r.lv&&dostTarif(k)&&!!S.bl[r.b]&&Object.keys(r.in).every(avail);if(FISH[k])return S.lv>=FISH[k]&&(S.st.balik||0)>0;return Object.keys(GR).some(g=>GR[g].out===k&&S.an[g]?.length)}
 const avs=()=>Object.keys(IT).filter(avail);
+/* başkalarının isteyebileceği ürünler: takı ancak elde varsa ya da cevheri yetiyorsa, bir seferde bir çeşit istenir */
+const takiMi=k=>RC[k]?.b==='takici',istenir=()=>{const A=avs(),T=A.filter(k=>takiMi(k)&&(have(k)||can(RC[k].in))),t=T.length&&Math.random()<.5?pick(T):'';return A.filter(k=>!takiMi(k)||k===t)};
 /* ambarda en çok birikenlerden biri; birikmiş bir şey yoksa null. Sipariş ve tekne bunları daha sık ister ki elde kalmasın */
 const bolSec=A=>{const B=A.filter(k=>have(k)>=12).sort((a,b)=>have(b)-have(a)).slice(0,6);return B.length?pick(B):null},hamAdet=(az=1)=>rint(az,Math.max(az,Math.min(6,2+(S.lv/6|0))));
-function newOrder(){const A=avs(),n=Math.min(A.length,1+(Math.random()*Math.min(3,1+S.lv/3)|0)),w={};let v=0,vy=0;
+function newOrder(){const A=istenir(),n=Math.min(A.length,1+(Math.random()*Math.min(3,1+S.lv/3)|0)),w={};let v=0,vy=0;
  for(let i=0;i<n;i++){const B=A.filter(k=>!w[k]).sort((a,b)=>val(a)-val(b)),bk=Math.random()<.35?bolSec(B):null,k=bk||(Math.random()<.45?B[Math.max(0,B.length-1-(Math.random()*7|0))]:pick(B)),q=RC[k]?1+(Math.random()*(S.lv>6?2:1.3)|0):CR[k]?2+(Math.random()*(3+S.lv/3)|0):hamAdet(bk?3:1);w[k]=q;v+=q*val(k);vy+=q*sFiy(k)}
  const used=S.orders.map(o=>o.f);let f;do f=Math.random()*8|0;while(used.includes(f));return{f,w,c:Math.round(vy*1.5+6),x:Math.round(v/9)+3}}
 const nOrd=()=>S.lv>=8?5:S.lv>=4?4:3;
@@ -111,7 +113,7 @@ function refill(){let ch=0;if(uretBekle())return ch;while(S.orders.length<nOrd()
  if(S.lv>=5){const t=S.te;if(!t||t.at&&now()>=t.at){newBoat();ch=1}else if(t.cr&&now()>=t.end){S.te={at:now()+20*DK};ch=1}}return ch}
 const can=w=>Object.entries(w).every(([k,n])=>have(k)>=n);
 const crate=c=>have(c.k)>=c.n;
-function newBoat(){const A=avs().sort((a,b)=>val(a)-val(b)),K=[];while(K.length<Math.min(3,A.length)){const k=Math.random()<.3&&bolSec(A)||(Math.random()<.5?A[Math.max(0,A.length-1-(Math.random()*9|0))]:pick(A));if(!K.includes(k))K.push(k)}
+function newBoat(){const A=istenir().sort((a,b)=>val(a)-val(b)),K=[];while(K.length<Math.min(3,A.length)){const k=Math.random()<.3&&bolSec(A)||(Math.random()<.5?A[Math.max(0,A.length-1-(Math.random()*9|0))]:pick(A));if(!K.includes(k))K.push(k)}
  const cr=[];for(const k of K){const n=RC[k]?rint(1,2):CR[k]?rint(4,6+(S.lv/3|0)):hamAdet(2);for(let i=0;i<(S.lv>=9?3:2);i++)cr.push({k,n,d:0,c:Math.round(n*sFiy(k)*1.6+8),x:Math.round(n*val(k)/8)+3})}S.te={cr,end:now()+14*SA};boatT=performance.now()}
 function plant(i,k){const c=CR[k];if(S.coin<c.c)return bad('Bu tohum için altının yetmiyor. Buğday bedava!');S.coin-=c.c;const t=now();S.plots[i]={c:k,s:t,e:t+c.t,w:0};snd('ek');ev('ek:'+k);const[x,y]=pc(i);puff(x,y,'#8a5126');dirty();return true}
 /* gübreli tarla üçte iki fazla verir: 2 yerine 3, her üç tarladan birinde 4 ürün */
@@ -134,7 +136,7 @@ function tend(g){const d=GR[g],A=S.an[g]||[];if(S.lv<d.lv&&!A.length)return bad(
 function buyAn(g){const d=GR[g],A=S.an[g]??=[];if(A.length>=hakki(g,S.lv)||S.lv<d.lv)return;{const k=d.pen?'p:'+g:`u:${g}:0`;if(yerYok(k)&&!(yeniYer(S)&&!yerYok(k)))return bad(YER_YOK)}let ek=0;if(d.at&&A.length>=3&&!(ek=yanYer(S,g,A.length)))return bad(YER_YOK);if(!pay(d.c*(1+A.length)))return;if(ek)yerYaz(S,yap(`u:${g}:${A.length}`,...ek));A.push({e:d.feed?0:now()+d.t});snd('ok');if(HS[cins(g)])setTimeout(()=>hayvan(g),250);degisti();ev('al:'+g);toast(d.feed?`Hoş geldin ${kc(d.n)}! Yemi için ağıla dokun.`:`${d.n} yerini aldı.`);const[x,y]=unit(g,A.length-1);puff(x,y,'#fff');dirty()}
 function buyPet(k){const p=PET[k];if(S.pet[k]||S.lv<p.lv||!pay(p.c))return;S.pet[k]=1;snd('ok');setTimeout(()=>hayvan(k),250);ev('al:'+k);toast(`${p.s} çiftliğe geldi! Dokunup sevebilirsin.`);dirty()}
 const YER_YOK='Çiftlikte boş yer kalmadı. Yeni bir arazi aç ya da eşyaları taşı.';
-function build(b){const d=BI[b];if(S.bl[b]||S.lv<d.lv)return;if(d.es&&!S.bl[d.es])return bad(`Önce ${kc(BI[d.es].n)} kurulmalı.`);if(yerYok('b:'+b)&&!(yeniYer(S)&&!yerYok('b:'+b)))return bad(YER_YOK);if(!pay(d.c))return;S.bl[b]={s:3,q:[]};degisti();const[x,y]=pos(BK(b));closeS();go(x,y-20,1);for(let i=0;i<4;i++)puff(x-50+i*30,y-10,'#e6cb98');snd('lv');ev('kur:'+b);xp(10);toast(`${d.n} kuruldu! Dokunup üretime başla.`);dirty()}
+function build(b){const d=BI[b];if(S.bl[b]||S.lv<d.lv)return;if(d.es&&!S.bl[d.es])return bad(`Önce ${kc(BI[d.es].n)} kurulmalı.`);if(yerYok('b:'+b)&&!(yeniYer(S)&&!yerYok('b:'+b)))return bad(YER_YOK);if(!pay(d.c))return;S.bl[b]={s:3,q:[]};degisti();const[x,y]=pos(BK(b));closeS();go(x,y-20,1);for(let i=0;i<4;i++)puff(x-50+i*30,y-10,'#e6cb98');snd('lv');ev('kur:'+b);if(b==='takici')ev('insa:atolye');xp(10);toast(`${d.n} kuruldu! Dokunup üretime başla.`);dirty()}
 /* atölye ya da gübrelik işi, simgesi ve adı */
 const TRF=r=>RC[r]||GBT[r],isIk=r=>GBT[r]?'gubre':r;
 const doneQ=b=>S.bl[b]?S.bl[b].q.filter(c=>now()>=c.e):[],waitQ=b=>S.bl[b]?S.bl[b].q.filter(c=>now()<c.e):[];
@@ -143,7 +145,7 @@ let usYeni=[];const usEkle=r=>{const e=uYil(r);S.us[r]=(S.us[r]||0)+1;if(uYil(r)
 const usNe=n=>n>2?'%20 daha çabuk, %20 daha pahalı':n>1?'%10 daha çabuk, %10 daha pahalı':'%10 daha çabuk';
 function usKutla(){if(!usYeni.length)return;const L=[...new Set(usYeni)];usYeni=[];snd('lv');modal('yildiz','Ustalık yıldızı!',L.length>1?'Bu ürünlerde ustalaştın.':'Bu üründe ustalaştın.',L.map(r=>`<li>${ic(r,56)}<span>${IT[r][0]}<br><b>${'★'.repeat(uYil(r))}</b> ${usNe(uYil(r))}</span></li>`).join(''))}
 /* bir binanın hazırları ambara: [toplanan, ambar doldu mu] */
-function binaTopla(b){const B=S.bl[b],[x,y]=pos(BK(b));let n=0,full=0;B.q=B.q.filter(c=>{if(now()<c.e)return true;if(GBT[c.r]){const q=GBT[c.r];S.gub+=q.g;xp(q.x);ev('pisir:gubre');fly('gubre',q.g,x-20+n*16,y-70-n*14);n++;return false}if(c.r==='yem'){S.ol.n+=4;xp(RC.yem.x);ev('pisir:yem');fly('yem',4,x-20+n*16,y-70-n*14);n++;return false}if(total()>=S.cap){full=1;return true}put(c.r,1);usEkle(c.r);xp(RC[c.r].x);ev('pisir:'+c.r);fly(c.r,1,x-20+n*16,y-70-n*14);arc(c.r,x-10,y-60);n++;return false});return[n,full]}
+function binaTopla(b){const B=S.bl[b],[x,y]=pos(BK(b));let n=0,full=0;B.q=B.q.filter(c=>{if(now()<c.e)return true;if(GBT[c.r]){const q=GBT[c.r];S.gub+=q.g;xp(q.x);ev('pisir:gubre');fly('gubre',q.g,x-20+n*16,y-70-n*14);n++;return false}if(c.r==='yem'){S.ol.n+=4;xp(RC.yem.x);ev('pisir:yem');fly('yem',4,x-20+n*16,y-70-n*14);n++;return false}if(total()>=S.cap){full=1;return true}put(c.r,1);usEkle(c.r);xp(RC[c.r].x);ev('pisir:'+c.r);if(takiMi(c.r))ev('taki');fly(c.r,1,x-20+n*16,y-70-n*14);arc(c.r,x-10,y-60);n++;return false});return[n,full]}
 function collect(b){const[x,y]=pos(BK(b));kzGit(x+20,y+22);const[n,full]=binaTopla(b);if(n)snd('ok');if(full)bad(DOLU);dirty();usKutla();return n}
 /* "Hepsini topla": açık binadan başlayıp hazır ürünü olan bütün binaları toplar */
 function hepsiTopla(b){const[x,y]=pos(BK(b));kzGit(x+20,y+22);let n=0,bn=0,full=0;for(const k of[b,...Object.keys(S.bl).filter(k=>k!==b)]){if(!doneQ(k).length)continue;const[m,f]=binaTopla(k);n+=m;bn+=m?1:0;full||=f}if(n)snd('ok');if(full)bad(DOLU);else if(bn>1)toast(`${bn} binadan ${n} ürün toplandı.`);dirty();usKutla();return n}
@@ -171,7 +173,7 @@ function gift(){if(S.gift.d===today())return openS('mail');const y=new Date();y.
 function love(k){const p=RT.pet[k],ad=k==='kedi'?'Pamuk':PET[k].s;for(const d of[[0,-26],[8,-20],[-8,-22]])heart(p.x+d[0],p.y+d[1]);hayvan(k);p.wait=2.5;p.b=.35;ev('sev');if(now()-(S.sev[k]||0)>10*DK){S.sev[k]=now();const c=5+S.lv;S.coin+=c;fly('para',c,p.x,p.y-34);toast(`${ad} çok sevindi ve ${c} altın buldu!`)}else toast({kedi:'Pamuk sevildiğine bayıldı.',kopek:'Karabaş kuyruk sallıyor!',tavsan:'Ponçik zıplıyor!',kuzu:'Pamukçuk sana sokuldu.',tospik:'Tospik ağır ağır gülümsedi.'}[k]);dirty()}
 /* misafirler */
 let GU=[],guT=12;const DURF=[[128,62],[48,74],[-24,56]],dur=i=>{const[x,y]=pos('ev');return[x+DURF[i][0],y+DURF[i][1]]},gyol=()=>{const[x,y]=pos('ev');return[[x+371,1188],[x+371,y+59]]};
-function newGuest(){const yer=DURF.map((_,i)=>i).filter(i=>!GU.some(g=>g.i===i));if(!yer.length||S.lv<3)return;const L1=avs().filter(have),A=L1.length&&Math.random()<.75?L1:avs(),k=pick(A);if(!k)return;const m=have(k),n=RC[k]?1:rint(1,Math.max(1,Math.min(4,m||3))),used=GU.map(g=>g.f);let f;do f=Math.random()*8|0;while(used.includes(f));
+function newGuest(){const yer=DURF.map((_,i)=>i).filter(i=>!GU.some(g=>g.i===i));if(!yer.length||S.lv<3)return;const L1=avs().filter(have),A=L1.length&&Math.random()<.75?L1:istenir(),k=pick(A);if(!k)return;const m=have(k),n=RC[k]?1:rint(1,Math.max(1,Math.min(4,m||3))),used=GU.map(g=>g.f);let f;do f=Math.random()*8|0;while(used.includes(f));
  GU.push({f,k,n,c:Math.max(3,Math.round(n*sFiy(k)*rnd(1.15,1.7))),i:pick(yer),x:pos('ev')[0]+96,y:1210,yol:gyol(),go:1,fx:1,b:0,sab:150})}
 function sellGuest(g){if(have(g.k)<g.n)return bad(`Ambarda ${g.n} ${kc(IT[g.k][0])} yok.`);take(g.k,g.n);g.c=artis(g.c);earn(g.c);xp(3+Math.round(g.c/25));dostArt(S,g.f,1);ev('misafir');snd('para');fly('para',g.c,g.x,g.y-60);heart(g.x,g.y-60);leave(g);toast(`${FO[g.f][0]}: Eline sağlık!`);dirty()}
 const leave=g=>{g.git=1;g.yol=[...gyol().reverse(),[pos('ev')[0]+620,1212]]};
@@ -181,7 +183,7 @@ const krDegis=()=>{for(const k in SP)if(k.startsWith('kz')||/^ic(karakter)§?$/.
 function giy(t,k){S.kr[t]=k;krDegis();snd('ok');heart(kz.x,kz.y-70);dirty()}
 function giysiAl(t,k){if(benim(t,k))return giy(t,k);if(S.lv<sev(t,k)||!pay(fiyat(t,k)))return;S.gar[t+':'+k]=1;ev('giysi');xp(8);giy(t,k);toast(`${DOLAP[t][k][0]} artık senin, çok yakıştı!`)}
 /* market: her gün başka ürünler */
-function market(){if(S.mk.d===today())return;S.mk={d:today(),s:{}};const A=avs().filter(k=>!RC[k]&&!FISH[k]).sort(()=>Math.random()-.5).slice(0,6),B=avs().filter(k=>RC[k]&&val(k)<500).sort(()=>Math.random()-.5).slice(0,2);for(const k of[...A,...B])S.mk.s[k]=RC[k]?2:rint(4,9);save()}
+function market(){if(S.mk.d===today())return;S.mk={d:today(),s:{}};const A=avs().filter(k=>!RC[k]&&!FISH[k]).sort(()=>Math.random()-.5).slice(0,6),B=avs().filter(k=>RC[k]&&val(k)<500&&!takiMi(k)).sort(()=>Math.random()-.5).slice(0,2);for(const k of[...A,...B])S.mk.s[k]=RC[k]?2:rint(4,9);save()}
 const mkF=k=>Math.ceil(val(k)*1.6);
 function mkAl(k){if(!(S.mk.s[k]>0)||total()+1>S.cap&&!bad(DOLU))return;if(!pay(mkF(k)))return;put(k,1);S.mk.s[k]--;snd('para');dirty()}
 const YEMF=[[1,20],[5,85]],GUBF=()=>60+S.lv*12;

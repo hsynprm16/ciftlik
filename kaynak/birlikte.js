@@ -59,7 +59,7 @@ function armaganTik(){if(BEN!==2||ortakDurum!=='bagli'||mesgulMu())return;const[
 
 /* ---- haftalık ortak hedef ---- */
 const hfVar=k=>(S.hf.p[1][k]||0)+(S.hf.p[2][k]||0),hfKalan=k=>Math.max(0,S.hf.w[k]-hfVar(k));
-function haftaTik(){const f=gunNo(haftaD())-gunNo(S.hf?.d);if(f>0&&ortakDurum==='bagli'&&!uretBekle()){const A=avs();if(A.length){S.hf=haftaUret(haftaD(),S.lv,A);dirty()}}
+function haftaTik(){const f=gunNo(haftaD())-gunNo(S.hf?.d);if(f>0&&ortakDurum==='bagli'&&!uretBekle()){const A=avs().filter(k=>!takiMi(k));if(A.length){S.hf=haftaUret(haftaD(),S.lv,A);dirty()}}
  if(!S.hf?.o||mesgulMu())return;let g='';try{g=localStorage.getItem('ciftlik_hafta')}catch{}if(g===S.hf.d)return;try{localStorage.setItem('ciftlik_hafta',S.hf.d);if(localStorage.getItem('ciftlik_hafta')!==S.hf.d)return}catch{return}
  const[n,,s]=HAFTA[S.hf.h];snd('lv');modal('d_'+s,`${n} tamam!`,'İkiniz birlikte başardınız. Hatıranız Dükkân, Süsler bölümünde sizi bekliyor.',`<li>${ic('d_'+s,56)}${DE[s][0]}</li><li>${ic('inci',56)}${HAFTA_INCI} inci</li>`)}
 /* katkının karşılığı hemen ödenir: bitmeyen hafta kimseye kaybettirmez */

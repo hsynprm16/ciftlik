@@ -1,15 +1,17 @@
 # Çizilmiş resimleri oyuna hazırlar: python paketle.py <png klasörü> <liste.json>
 # Çıktı: resim/ciftlik-<özet>.bin ile resim/koy-<özet>.bin (WebP'ler art arda) ve kaynak/resimler.js (hangi resim nerede)
 # Köy dosyası köye ilk gidişte iner; listedeki yedinci sayı (1) resmin orada olduğunu söyler
-import sys,io,json,hashlib,pathlib
+import sys,io,re,json,hashlib,pathlib
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image,ImageChops,ImageDraw
-D=pathlib.Path(sys.argv[1]);T=json.load(open(sys.argv[2]));K=pathlib.Path(__file__).resolve().parents[1];BINA=['ev','ambar','firin','kumes','degirmen','sut','recel','dokuma','sabun','tatlici','serbetci','kuruyemis','gubrelik','kahveci','pastane','firin2','mutfak2','sut2','recel2','dokuma2']
+D=pathlib.Path(sys.argv[1]);T=json.load(open(sys.argv[2]));K=pathlib.Path(__file__).resolve().parents[1];BINA=['ev','ambar','firin','kumes','degirmen','sut','recel','dokuma','sabun','tatlici','serbetci','kuruyemis','gubrelik','kahveci','takici','pastane','firin2','mutfak2','sut2','recel2','dokuma2']
 DOKU=['zcim','ztop','zkum','ztarla','zmeydan','zyol','zdeniz','zufuk']
 KOY=('koy_','oda_','es_','sn_','ks_') # köy dosyasına girenler
 O,IK=2.6,4 # haritadaki resimlerin ve simgelerin sıklığı
 def ac(ad):return Image.open(D/(ad+'.png')).convert('RGBA')
 def webp(i,q):b=io.BytesIO();i.save(b,'WEBP',quality=q,alpha_quality=90,method=6);return b.getvalue()
+# oyundan kalkan sahnelerin (maden, usta atölyesi, eski restoran salonu) resimleri pakete girmez
+DISI=re.compile(r'(ks_(atolye|maden\d|kaya\d|tas\d|toprak\d|z\d|mduvar|merdiven|mesale|sandik|odarest|restoran|(bahce|bar|hali|kose|lamba|masa|tablo)_[abc])|icmc_\w+|icenerji|icatolye|icmaden)\+?$')
 def oyunAdi(k):
     if k in BINA:return'b'+k
     if k in('yuv0','yuv1','cam'):return'agc'+k
@@ -42,15 +44,16 @@ def kucuk(ad,k,kar=''):
 AN=['tavuk','inek','koyun','keci','kopek','kedi','tavsan','tiftik','manda','kuzu','tospik','tavuk2','inek2','koyun2','keci2','kaz','alpaka','ipekbocegi'];AG=['zeytin','seftali','elma','kiraz','nar','limon','ceviz','findik','incir','ayva','dut','badem']
 I=[]
 for k,v in T.items():
+    if DISI.match(k):continue
     if k.startswith('ic'):I.append((yuz if k.startswith('icyz') else simge,k));continue
     if k in DOKU:[I.append((doku,k,x)) for x in(['','+'] if v[6] else[''])];continue
     I.append((dunya,k,''));v[6] and I.append((dunya,k,'+'))
 def ek(ad,k):I.append((kucuk,ad,k));T[k][6] and I.append((kucuk,ad,k,'+'))
 for k in AN:ek('a_'+k,'an'+k+'0')
 for k in AG:ek('a_'+k,'ag'+k+'1')
-ek('a_ari','kovan');ek('ev','ev');ek('b_mutfak','ev')
+ek('a_ari','kovan');ek('ev','ev');ek('dag','dag');ek('b_mutfak','ev')
 for k in BINA:k not in('ev','kumes') and ek('b_'+k,k)
-for k in T:k[0]=='d' and not k.startswith('duk') and ek('d_'+k[1:],k)
+for k in T:k[0]=='d' and not k.startswith(('duk','dag')) and ek('d_'+k[1:],k)
 with ThreadPoolExecutor(8) as p:R=list(p.map(lambda a:a[0](*a[1:]),I))
 Y={};DO=K.parent/'resim';DO.mkdir(exist_ok=True);C=[]
 for no,on in enumerate(('ciftlik','koy')):

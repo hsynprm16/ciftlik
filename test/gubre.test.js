@@ -1,6 +1,6 @@
 // Gübrelik, düzenli bahçe, canlı armağanı ve yeni fiyatlar
 const test=require('node:test'),assert=require('node:assert/strict'),yukle=require('./yukle');
-const O=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy','kasaba','restoran','mantik','yer','dunya','birlikte'],['fresh','clean','birlestir','nesne','aralik','GR','BI','GBT','TGB','TG_M','IT','IC','BL','ISIK','canliVer','bahceDuz','yanYer','yerYaz','yap','pos','BAHCE','AGSIRA','CAP0','CAP_A','SIRA_F','RAF_F','YOLLAR','serpT']);
+const O=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy','kasaba','dag','restoran','mantik','yer','dunya','birlikte'],['fresh','clean','birlestir','nesne','aralik','GR','BI','GBT','TGB','TG_M','IT','IC','BL','ISIK','canliVer','bahceDuz','yanYer','yerYaz','yap','pos','BAHCE','AGSIRA','CAP0','CAP_A','SIRA_F','RAF_F','YOLLAR','serpT']);
 const kop=o=>JSON.parse(JSON.stringify(o)),T0=1.8e12,kayit=(d={})=>O.clean(Object.assign(kop(O.fresh()),{coin:1e5,yeni:0,lv:30},d));
 const cakisan=s=>{const L=O.nesne(s),r=[];for(let i=0;i<L.length;i++)for(let j=0;j<i;j++)if((/^u:/.test(L[i].k)||/^u:/.test(L[j].k)||[L[i].k,L[j].k].includes('b:gubrelik'))&&O.aralik(L[i].x,L[i].y,L[i].i,L[j])<-1)r.push(L[i].k+' '+L[j].k);return r};
 const ilk=Object.keys(O.GR).filter(g=>O.GR[g].lv<30&&!O.GR[g].es),cok=g=>O.GR[g].at?5:O.GR[g].max,agaclar=ilk.filter(g=>O.GR[g].at),yer=(s,g)=>[0,1,2,3,4].map(i=>kop(O.pos(`u:${g}:${i}`,s)));

@@ -1,6 +1,6 @@
 // Kendi işleyen lokantanın kural, kayıt ve birleştirme testleri
 const test=require('node:test'),assert=require('node:assert/strict'),yukle=require('./yukle');
-const O=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy','kasaba','restoran','mantik','yer','dunya'],['birlestir','fresh','clean','KSB','ksKurF','RSG','RSE','RS_SAAT','rsKad','rsVal','rsFiyat','rsSure','rsSatilan','rsBiter','rsHesap','kasaF','rsYer','rsKoyF','rsAlF','rsDoldurF','rsGelF','rsGeri','rafaGirer','yemekMi','CALISAN','GUNMS','IT','CR','GR','RC','FISH','IC','aletF','ALET']);
+const O=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy','kasaba','dag','restoran','mantik','yer','dunya'],['birlestir','fresh','clean','KSB','ksKurF','RSG','RSE','RS_SAAT','rsKad','rsVal','rsFiyat','rsSure','rsSatilan','rsBiter','rsHesap','kasaF','rsYer','rsKoyF','rsAlF','rsDoldurF','rsGelF','rsGeri','rafaGirer','yemekMi','CALISAN','GUNMS','IT','CR','GR','RC','FISH','IC','aletF','ALET']);
 const kop=o=>JSON.parse(JSON.stringify(o)),T0=1.8e12,SA=36e5;
 const kurulu=(d={})=>{const s=Object.assign(kop(O.fresh()),{coin:1e6,inci:5,yeni:0,lv:30,cap:90000},d);O.ksKurF(s,'restoran',T0);s.ks.rs.r=[];for(const k in O.IT)s.store[k]=200;return s};
 const uc=s=>[kop(s),kop(s),kop(s)],bir=(t,y,u)=>kop(O.birlestir(t,y,u,T0)),ayni=(t,y,u)=>{const a=bir(t,y,u),b=bir(t,u,y);assert.equal(a.coin,b.coin);assert.deepEqual(a.ks.rs,b.ks.rs);assert.deepEqual(a.store,b.store);return a};

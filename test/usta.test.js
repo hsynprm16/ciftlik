@@ -1,6 +1,6 @@
 // Ustalık yıldızları ve göldeki balıkların dağılımı
 const test=require('node:test'),assert=require('node:assert/strict'),yukle=require('./yukle');
-const O=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy','kasaba','restoran','mantik','yer','dunya'],['fresh','clean','birlestir','RC','IT','FISH','uYil','uEsik','sFiy','balikSec','mkF']);
+const O=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy','kasaba','dag','restoran','mantik','yer','dunya'],['fresh','clean','birlestir','RC','IT','FISH','uYil','uEsik','sFiy','balikSec','mkF']);
 const kop=o=>JSON.parse(JSON.stringify(o));
 test('eşikler artar, uzun işte düşüktür; yem yıldız almaz',()=>{for(const r in O.RC){const e=O.uEsik(r);assert.ok(e[0]<e[1]&&e[1]<e[2],r)}assert.deepEqual([...O.uEsik('ekmek')],[25,100,300]);assert.ok(O.uEsik('sepet')[2]<O.uEsik('ekmek')[2]);assert.equal(O.uYil('yem',{us:{yem:999}}),0)});
 test('yıldız fiyatı artırır ama marketten alıp satmak kazandırmaz',()=>{for(const r in O.RC){if(r==='yem')continue;const e=O.uEsik(r),f=n=>O.sFiy(r,{us:{[r]:n}}),v=O.IT[r][1];assert.equal(f(0),v);assert.equal(f(e[0]),v);assert.equal(f(e[1]),Math.round(v*1.1));assert.equal(f(e[2]),Math.round(v*1.2));assert.ok(f(e[2])<O.mkF(r),r)}assert.equal(O.sFiy('bugday',{us:{}}),O.IT.bugday[1])});

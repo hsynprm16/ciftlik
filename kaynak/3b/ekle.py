@@ -10,6 +10,7 @@ ham=g['ac'];g['ac']=temizAc
 f=K/'resimler.js';t=f.read_text(encoding='utf-8');Y=json.loads('{'+t.split('RES={',1)[1].rsplit('}',1)[0]+'}')
 yol,boy,kyol,kboy=re.search(r'RESIM_D="([^"]+)",RESIM_B=(\d+),KOY_D="([^"]+)",KOY_B=(\d+)',t).groups();P=[yol,kyol];H=[(K.parent/p).read_bytes() for p in P];assert [len(h) for h in H]==[int(boy),int(kboy)]
 hangi=lambda ad:int(ad.startswith(KOY)) # 1: köy dosyasına girer
+Y={k:v for k,v in Y.items() if not DISI.match(k)}
 C={k:H[len(v)>6][v[0]:v[0]+v[1]] for k,v in Y.items()}
 def koy(ad,b,o):C[ad]=b;Y[ad]=[0,0]+o+[1]*hangi(ad)
 for k in A[3].split(','):

@@ -1,6 +1,6 @@
 // Görevler önceden yapılanı sayar; gübre verimi artırır
 const test=require('node:test'),assert=require('node:assert/strict'),yukle=require('./yukle');
-const O=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy','kasaba','restoran','mantik','yer','dunya'],['fresh','clean','birlestir','GO','GK','STG','gorSay','verim','CR','IT']);
+const O=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy','kasaba','dag','restoran','mantik','yer','dunya'],['fresh','clean','birlestir','GO','GK','STG','gorSay','verim','CR','IT']);
 const kop=o=>JSON.parse(JSON.stringify(o)),eski=(d={})=>{const o=Object.assign(kop(O.fresh()),{lv:20,yeni:0},d);delete o.yp;return o},gor=i=>O.GO.find(g=>g[0]===i);
 test('her görevin sayacı ya da sahiplik denetimi vardır',()=>{for(const g of O.GO)assert.ok(O.STG.has(g[2])||O.GK.includes(g[2])||/^(al|kur|insa|arsa)(:|$)/.test(g[2]),g[2])});
 test('eski kayıtta geçilmiş seviyelerin işleri yapılmış sayılır, ilerideki işler sayılmaz',()=>{const c=O.clean(eski({bl:{mutfak:{s:3,q:[]},firin:{s:3,q:[]},sut:{s:3,q:[]}}}));for(const i of['e6','e10','e13','z5','y2','v6']){const g=gor(i);assert.ok(O.gorSay(g[2],c)>=g[3],i)}for(const i of['e15','g15','z12','g13','y11','k3'])assert.ok(O.gorSay(gor(i)[2],c)<gor(i)[3],i)});

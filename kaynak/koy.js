@@ -3,14 +3,14 @@
    Kayıt: kt onarıma verilenler, kk oyuncu katkısı, do dostluk puanı, dg günlük haklar, tr tren, pz pazar, sn şenlik, mz müze, ko konak, kb alınmış ödüller */
 const KOY_LV=5;
 const KOY={ // seviye, haritadaki yer, üç aşamanın malzemesi, canlanınca gelen kalıcı kazanç
-cesme:{n:'Köy çeşmesi',lv:5,at:[750,830],m:[{bugday:20,havuc:10},{domates:12,ekmek:4},{peynir:3,kurabiye:4}],oz:'Suladığın ekinler daha çabuk büyür.',h:'Köyün suyu yıllardır akmıyor. Önce buradan başlayalım.'},
-okul:{n:'Köy okulu',lv:7,at:[1130,560],m:[{ekmek:6,yumurta:12},{kazak:2,patates:12},{un:6,kurabiye:6,aycicegi:8}],oz:'Kazandığın puan yüzde 5 artar.',h:'Elif Öğretmen çatısı akan sınıfta ders anlatıyor.'},
-degirmen:{n:'Yel değirmeni',lv:9,at:[330,640],m:[{bugday:60,tereyagi:2},{un:12,misir:25},{aycicekyagi:3,seker:3,pogaca:3}],oz:'Un, şeker ve yağ üçte bir daha çabuk hazır olur.',h:'Kanatları kırık, ama taşı hâlâ sağlam.'},
-iskele:{n:'Balıkçı iskelesi',lv:11,at:[1110,1230],m:[{alabalik:5,zeytinyagi:2},{balik:5,kilim:2},{corba:5,levrek:4,mum:2}],oz:'Tuttuğun balık bazen bir tane fazla gelir.',h:'Balıkçı Rıza teknesini bağlayacak yer arıyor.'},
-cay:{n:'Çay bahçesi',lv:13,at:[1160,910],m:[{komposto:6,atki:3},{sutlac:5,pasta:3},{kahvalti:5,sabun:3,gomlek:3}],oz:'Her gün bir bardak çay ikramı: 15 dakika puanlar 1,5 kat.',h:'Çınarın altındaki masalar boş kalmasın.'},
-istasyon:{n:'Tren istasyonu',lv:15,at:[640,440],m:[{kilim:6,gomlek:3},{manti:6,yastik:3},{gulsuyu:2,lokum:3,kahvalti:8}],oz:'Köye tren gelir, yolcular iyi para verir.',h:'Son tren geçeli on yıl olmuş.'},
-muze:{n:'Köy müzesi',lv:17,at:[340,960],m:[{pekmez:3,atki:6},{asure:6,gulrecel:2},{demlicay:6,uzumsuyu:6,gulsuyu:3}],oz:'Tarlada, gölde ve trende eski eşyalar bulunur.',h:'Toprağın altında kim bilir neler saklı.'},
-konak:{n:'Eski konak',lv:20,at:[400,1270],m:[{limonata:5,yorgan:2},{kunefe:3,tart:5},{baklava:6,kunefe:3,kaymak:5}],oz:'Kapısı açılır, odalarını birlikte döşersiniz.',h:'Göle bakan bu ev bir gün sizin olabilir.'}};
+cesme:{n:'Köy çeşmesi',lv:5,at:[3700,1722],m:[{bugday:20,havuc:10},{domates:12,ekmek:4},{peynir:3,kurabiye:4}],oz:'Suladığın ekinler daha çabuk büyür.',h:'Köyün suyu yıllardır akmıyor. Önce buradan başlayalım.'},
+okul:{n:'Köy okulu',lv:7,at:[3262,1462],m:[{ekmek:6,yumurta:12},{kazak:2,patates:12},{un:6,kurabiye:6,aycicegi:8}],oz:'Kazandığın puan yüzde 5 artar.',h:'Elif Öğretmen çatısı akan sınıfta ders anlatıyor.'},
+degirmen:{n:'Yel değirmeni',lv:9,at:[4252,1580],m:[{bugday:60,tereyagi:2},{un:12,misir:25},{aycicekyagi:3,seker:3,pogaca:3}],oz:'Un, şeker ve yağ üçte bir daha çabuk hazır olur.',h:'Kanatları kırık, ama taşı hâlâ sağlam.'},
+iskele:{n:'Balıkçı iskelesi',lv:11,at:[3852,1990],m:[{alabalik:5,zeytinyagi:2},{balik:5,kilim:2},{corba:5,levrek:4,mum:2}],oz:'Tuttuğun balık bazen bir tane fazla gelir.',h:'Balıkçı Rıza teknesini bağlayacak yer arıyor.'},
+cay:{n:'Çay bahçesi',lv:13,at:[3275,1968],m:[{komposto:6,atki:3},{sutlac:5,pasta:3},{kahvalti:5,sabun:3,gomlek:3}],oz:'Her gün bir bardak çay ikramı: 15 dakika puanlar 1,5 kat.',h:'Çınarın altındaki masalar boş kalmasın.'},
+istasyon:{n:'Tren istasyonu',lv:15,at:[3735,1372],m:[{kilim:6,gomlek:3},{manti:6,yastik:3},{gulsuyu:2,lokum:3,kahvalti:8}],oz:'Köye tren gelir, yolcular iyi para verir.',h:'Son tren geçeli on yıl olmuş.'},
+muze:{n:'Köy müzesi',lv:17,at:[4000,1596],m:[{pekmez:3,atki:6},{asure:6,gulrecel:2},{demlicay:6,uzumsuyu:6,gulsuyu:3}],oz:'Tarlada, gölde ve trende eski eşyalar bulunur.',h:'Toprağın altında kim bilir neler saklı.'},
+konak:{n:'Eski konak',lv:20,at:[3272,1712],m:[{limonata:5,yorgan:2},{kunefe:3,tart:5},{baklava:6,kunefe:3,kaymak:5}],oz:'Kapısı açılır, odalarını birlikte döşersiniz.',h:'Göle bakan bu ev bir gün sizin olabilir.'}};
 const ASAMA_INCI=[3,5,10];
 /* köylüler FO ile aynı sırada. sev: sevdikleri, dg: doğum günü, tarif: 3. kalpte öğretilen, sus: 5. kalpte gelen hatıra */
 const DOST=[
@@ -39,10 +39,10 @@ m_ocak:_es('Ocak','mutfak',[110,246],'Kuzine soba','Turkuaz ocak','Kırmızı oc
 t_salincak:_es('Salıncak','teras',[155,270],'Tahta salıncak','Hasır salıncak','Gelin salıncağı',2600),t_masa:_es('Çay masası','teras',[355,350],'Fıçı masa','Çini masa','Beyaz masa',1300),t_cicek:_es('Çiçeklik','teras',[490,240],'Lavantalık','Gül tarhı','Begonvil',900),t_fener:_es('Işıklar','teras',[300,72],'Gemici feneri','Ampul dizisi','Yıldız fenerler',1000)};
 
 /* ---- yardımcılar ---- */
-const degeri=k=>IT[k][1],elde=(s,k)=>s.store[k]||0,cik=(s,k,n)=>{s.store[k]=elde(s,k)-n;if(!(s.store[k]>0))delete s.store[k]};
+const degeri=k=>IT[k][1],elde=(s,k)=>(CEVHER[k]?s.ks.cv:s.store)[k]||0,cik=(s,k,n)=>{if(CEVHER[k])return cvVer(s,k,-n);s.store[k]=elde(s,k)-n;if(!(s.store[k]>0))delete s.store[k]};
 /* bir ürünün elde edilebildiği ilk seviye */
-const sevAc=k=>CR[k]?CR[k].lv:RC[k]?Math.max(RC[k].lv,BI[RC[k].b].lv,...Object.keys(RC[k].in).map(sevAc)):FISH[k]||Object.values(GR).find(g=>g.out===k)?.lv||99;
-const acikUrun=s=>s===S?avs():Object.keys(IT).filter(k=>k!=='yem'&&RC[k]?.d===undefined&&sevAc(k)<=s.lv);
+const sevAc=k=>CEVHER[k]?DAG_LV:CR[k]?CR[k].lv:RC[k]?Math.max(RC[k].lv,BI[RC[k].b].lv,...Object.keys(RC[k].in).map(sevAc)):FISH[k]||Object.values(GR).find(g=>g.out===k)?.lv||99;
+const acikUrun=s=>s===S?istenir():Object.keys(IT).filter(k=>k!=='yem'&&RC[k]?.b!=='takici'&&RC[k]?.d===undefined&&sevAc(k)<=s.lv);
 /* günlük hak yenilendi mi: geri alınan saat hak kazandırmaz, çok ileri kalmış tarih de kilitlemez */
 const yeniGun=(eski,g)=>{const f=gunNo(g)-gunNo(eski);return!eski||f>0||f<-2};
 const koyBos=()=>({kt:{},kk:{1:{},2:{}},do:{},dg:{},tr:null,pz:{h:'',u:[],d:'',n:0},sn:{a:'',d:'',n:0,p:{1:0,2:0}},mz:{},ko:{v:{},y:{}},kb:{}});

@@ -12,7 +12,7 @@ try:
     # her pencerenin her düğmesi
     n=0
     for v in D['V']:
-      args={'shop':[0,1,2,3],'cook':D['BI'],'ach':[0,1],'dolap':['esarp','kiyafet','ayakkabi','canta','gozluk','sapka','yuz'],'arsa':['guney'],'koy':[1],'ekin':[2],'decor':[None],'misafir':[None],'kpano':[0,1,2],'kyer':['okul','cesme','cay','konak'],'kdost':list(range(8)),'kesya':['s_hali','t_fener'],'kkur':['maden','atolye','restoran','buro','pansiyon'],'kalet':[0,1,2],'krd':['masa','lamba','kose','tablo','bar','hali','bahce'],'kmenu':[0,1,2,3],'koda':[0,1,4]}.get(v,[0])
+      args={'shop':[0,1,2,3],'cook':D['BI'],'ach':[0,1],'dolap':['esarp','kiyafet','ayakkabi','canta','gozluk','sapka','yuz'],'arsa':['guney'],'koy':[1],'ekin':[2],'decor':[None],'misafir':[None],'kpano':[0,1,2],'kyer':['okul','cesme','cay','konak'],'kdost':list(range(8)),'kesya':['s_hali','t_fener'],'kkur':['maden','atolye','restoran','buro','pansiyon'],'kalet':[0,1,2],'kmenu':[0,1],'koda':[0,1,4]}.get(v,[0])
       for a in args:
         ac_=lambda:s.evaluate("""([v,a])=>{const S=__t.S;S.coin=9e6;S.plots[2]={c:'bugday',s:0,e:Date.now()+9e6,w:1};S.te??=null;if(v==='decor'){if(!S.decor.length)S.decor.push({k:'lale',x:548,y:752,i:'d'+Math.random()});a=S.decor[0]}if(v==='misafir')a={f:0,k:'bugday',n:1,c:9,i:2,x:0,y:0,yol:[],go:0,fx:1,b:0,sab:150};__t.closeS();for(let i=0;i<9&&__t.acik();i++)__t.kapa();__t.openS(v,a)}""",[v,a])
         ac_();dug=s.evaluate("()=>[...document.querySelectorAll('#shb [data-a]')].filter(b=>!b.disabled).map(b=>[b.dataset.a,b.dataset.v??null])")

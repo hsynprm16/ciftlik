@@ -1,12 +1,12 @@
-/* ---------- İş kasabası: maden, usta atölyesi, pansiyon, çalışanlar. Restoran çiftliktedir, kuralları restoran.js içinde ----------
+/* ---------- İş kasabası: maden, usta atölyesi, pansiyon, çalışanlar. Lokanta çiftliktedir, kuralları restoran.js içinde ----------
    Kurallar burada, sayfaya dokunmaz: adı F ile biten işlevler verilen kaydı (s) değiştirir, sonucu döndürür.
    Kayıt s.ks: b kurulan binalar, cv cevher ve takılar, md maden (k kat, r açılan kareler, e oyuncu enerjisi, a azık hakkı),
-   al alet kademeleri, rs restoran (restoran.js), pn pansiyon (o oda, s ağırlanan tur), cl çalışanlar */
+   al alet kademeleri, rs lokanta (restoran.js), pn pansiyon (o oda, s ağırlanan tur), cl çalışanlar */
 const KSB={ // seviye, fiyat, haritadaki yer
 maden:{n:'Maden',lv:10,c:4000,at:[2030,770],h:'Eski madenin ağzı yıllar önce tahtayla kapatılmış. İçeride kömür, altın ve kristal var; indikçe değerlenir.'},
 atolye:{n:'Usta atölyesi',lv:12,c:8000,at:[1660,800],h:'Madenden çıkanlarla burada alet dövülür. Her alet çiftlikte bir işi gözle görülür kolaylaştırır.'},
-restoran:{n:'Restoran',lv:14,c:15000,h:'Çiftliğinin kendi restoranı. Sofraları sen hazırlarsın, misafirler sürekli gelir, sen yokken de ekibin servis eder.'},
-buro:{n:'İş bürosu',lv:16,c:12000,at:[2060,1140],h:'Çiftçi, bakıcı, aşçı, madenci ve garson burada iş arıyor. Çalıştıkça ustalaşırlar.'},
+restoran:{n:'Lokanta',lv:14,c:15000,h:'Çiftliğinin kendi lokantası. Raflara yiyecek koyarsın, kendiliğinden satılır, para kasada birikir. Acele yok, kimse küsmez.'},
+buro:{n:'İş bürosu',lv:16,c:12000,at:[2060,1140],h:'Bakıcı, aşçı ve madenci burada iş arıyor. Çalıştıkça ustalaşırlar.'},
 pansiyon:{n:'Göl pansiyonu',lv:18,c:25000,at:[1900,1490],h:'Göl kenarında altı odalı bir ev. Odaları tek tek aç, misafirleri kendi ürünlerinle ağırla.'}};
 /* köy haritasındakiler */
 const KSK=Object.keys(KSB).filter(b=>KSB[b].at);
@@ -14,7 +14,7 @@ const ksBos=()=>({ks:{b:{},cv:{},md:{k:1,r:[],e:{1:[30,0],2:[30,0]},a:{1:['',0],
 const ksVar=(b,s=S)=>!!s.ks.b[b];
 /* aynı sayılarla her telefonda aynı sonucu veren karışık sayı, 0-1 */
 const ksH=(...n)=>{let h=2166136261;for(const x of n){h=Math.imul(h^(x|0),16777619);h^=h>>>13}h=Math.imul(h^h>>>16,0x5bd1e995);h^=h>>>15;return(h>>>0)/4294967296};
-function ksKurF(s,b){const d=KSB[b];if(!d||s.ks.b[b]||s.lv<d.lv||s.coin<d.c)return false;s.coin-=d.c;s.ks.b[b]=1;if(b==='pansiyon')s.ks.pn.o[0]=Math.max(1,s.ks.pn.o[0]||0);/* açılış ikramı: iki tepsi kahvaltı */if(b==='restoran')s.ks.rs.st.mn_serpme=(s.ks.rs.st.mn_serpme||0)+2*MN_AD;return true}
+function ksKurF(s,b,t=now()){const d=KSB[b];if(!d||s.ks.b[b]||s.lv<d.lv||s.coin<d.c)return false;s.coin-=d.c;s.ks.b[b]=1;if(b==='pansiyon')s.ks.pn.o[0]=Math.max(1,s.ks.pn.o[0]||0);/* açılış ikramı */if(b==='restoran')rsIkram(s,t);return true}
 
 /* ---- maden: 5 sütun 10 sıra; en üst sıradan başlanır, açılan karenin komşusu kazılır ---- */
 const MSUT=5,MSAT=10,MKARE=50,SERT={toprak:1,tas:2,kaya:4},ENDK=4*DK,AZIK_HAK=3,AZIK_EN=10;
@@ -49,7 +49,7 @@ orak:{ad:['Keskin orak','Gümüş orak','Hızlı orak'],oz:['Tek dokunuş 3 olgu
 tencere:{ad:['Bakır tencere','Çelik tencere','Altın tencere'],oz:['Yemekler yüzde 10 daha çabuk pişer.','Yemekler yüzde 18 daha çabuk pişer.','Yemekler yüzde 25 daha çabuk pişer.'],m:[{bakir:12},{demir:16,komur:16},{altinc:12,zumrut:3}]},
 terazi:{ad:['Bakır terazi','Gümüş terazi','Altın terazi'],oz:['Siparişler yüzde 3 fazla öder.','Siparişler yüzde 6 fazla öder.','Siparişler yüzde 10 fazla öder.'],m:[{bakir:10,demir:4},{gumus:12,demir:8},{altinc:14,elmas:1}]},
 olta:{ad:['Sağlam olta','Gümüş olta','Altın olta'],oz:['Üç balıktan biri çift gelir.','Üç balıktan ikisi çift gelir.','Her balık çift gelir.'],m:[{demir:5,bakir:5},{gumus:8,ametist:2},{altinc:8,yakut:2}]},
-semaver:{ad:['Bakır semaver','Gümüş semaver','Altın semaver'],oz:['Restoran ve pansiyon bahşişi yüzde 6 artar.','Restoran ve pansiyon bahşişi yüzde 12 artar.','Restoran ve pansiyon bahşişi yüzde 20 artar.'],m:[{bakir:14,komur:10},{gumus:12,bakir:16},{altinc:14,zumrut:4}]},
+semaver:{ad:['Bakır semaver','Gümüş semaver','Altın semaver'],oz:['Lokantanın fiyatı ve pansiyonun ücreti yüzde 6 artar.','Lokantanın fiyatı ve pansiyonun ücreti yüzde 12 artar.','Lokantanın fiyatı ve pansiyonun ücreti yüzde 20 artar.'],m:[{bakir:14,komur:10},{gumus:12,bakir:16},{altinc:14,zumrut:4}]},
 fener:{ad:['Bakır fener','Gümüş fener','Kristal fener'],oz:['Madende 10 enerji fazlası ve daha geniş ışık.','Madende 20 enerji fazlası ve daha geniş ışık.','Madende 30 enerji fazlası ve daha geniş ışık.'],m:[{bakir:5,komur:8},{gumus:6,ametist:3},{ametist:8,elmas:1}]}};
 const aletSev=(k,s=S)=>s.ks.al[k]||0,ALN={sulama:[0,4,12,60],orak:[0,3,10,60]};
 const aletKat=(k,s=S)=>({terazi:[1,1.03,1.06,1.1],tencere:[1,.9,.82,.75],semaver:[0,.06,.12,.2],olta:[0,.34,.67,1]})[k][aletSev(k,s)];
@@ -61,10 +61,10 @@ function cvSatF(s,k,n){n=Math.min(n,cvElde(s,k));if(!cvBilgi(k)||!(n>0))return 0
 
 /* ---- çalışanlar: bugünün ücreti, ustalık (çalışılan gün) ve toplanmayı bekleyen sepet ---- */
 const GUNMS=24*SA,USTA_AD=['Çırak','Kalfa','Usta'],USTA_GUN=[0,2,7],SEPET_SA=[8,12,16];
-const CALISAN={bakici:{n:'Bakıcı Gül',f:9,u:l=>200+l*25,oz:'Her saat sepete süt, yumurta gibi hayvan ürünü koyar.'},asci:{n:'Aşçı Emre',f:10,u:l=>150+l*20,oz:'Yemeklerin pişme süresini kısaltır.'},madenci:{n:'Madenci Kadir',f:11,u:l=>250+l*30,oz:'Her saat sepete cevher koyar. Maden açık olmalı.'},garson:{n:'Garson Melis',f:12,u:l=>150+l*20,oz:'Restoranın bahşişini artırır.'}};
+const CALISAN={bakici:{n:'Bakıcı Gül',f:9,u:l=>200+l*25,oz:'Her saat sepete süt, yumurta gibi hayvan ürünü koyar.'},asci:{n:'Aşçı Emre',f:10,u:l=>150+l*20,oz:'Yemeklerin pişme süresini kısaltır.'},madenci:{n:'Madenci Kadir',f:11,u:l=>250+l*30,oz:'Her saat sepete cevher koyar. Maden açık olmalı.'}};
 const SEPETLI=['bakici','madenci'],clVar=(k,s,t)=>!!s.ks.cl[k]&&s.ks.cl[k].b>t,clGun=(k,s,t)=>{const c=s.ks.cl[k];return c?Math.max(0,c.g-Math.max(0,c.b-t)/GUNMS):0};
-const clUsta=(k,s,t)=>{const g=clGun(k,s,t);return g>=USTA_GUN[2]?2:g>=USTA_GUN[1]?1:0},clEtki=(k,s,t)=>clVar(k,s,t)?({asci:[.1,.15,.2],garson:[.08,.14,.2]})[k][clUsta(k,s,t)]:0;
-const clUcret=(k,gun,s)=>Math.round(CALISAN[k].u(s.lv)*gun*(gun>=7?.85:gun>=3?.95:1)/10)*10,clOlur=(k,s)=>k==='madenci'?ksVar('maden',s):k==='garson'?ksVar('restoran',s):true;
+const clUsta=(k,s,t)=>{const g=clGun(k,s,t);return g>=USTA_GUN[2]?2:g>=USTA_GUN[1]?1:0},clEtki=(k,s,t)=>clVar(k,s,t)?({asci:[.1,.15,.2]})[k][clUsta(k,s,t)]:0;
+const clUcret=(k,gun,s)=>Math.round(CALISAN[k].u(s.lv)*gun*(gun>=7?.85:gun>=3?.95:1)/10)*10,clOlur=(k,s)=>k==='madenci'?ksVar('maden',s):true;
 function clHavuz(k,s){const v=CALISAN[k].u(s.lv)/9,A=k==='madenci'?Object.keys(CEVHER).filter(c=>CEVHER[c][2]<=s.ks.md.k).map(c=>[c,CEVHER[c][1]]):Object.keys(GR).filter(g=>GR[g].lv<=s.lv&&!GR[g].at&&!GR[g].es).map(g=>[GR[g].out,degeri(GR[g].out)]);const B=A.filter(q=>q[1]<=v*1.6&&q[1]>=v/4);return B.length?B:[A.sort((a,b)=>Math.abs(a[1]-v)-Math.abs(b[1]-v))[0]]}
 /* sepette biriken tam saat; en: ustalığın izin verdiği en çok saat */
 function sepetSaat(k,s,t){const c=s.ks.cl[k];if(!c||!SEPETLI.includes(k))return{n:0,en:0};const son=Math.min(t,c.b),en=SEPET_SA[clUsta(k,s,son)];return{n:Math.max(0,Math.min(en,Math.floor((son-c.t)/SA))),en}}
@@ -73,8 +73,8 @@ function sepet(k,s,t,az=99){const c=s.ks.cl[k];if(!c||!SEPETLI.includes(k))retur
 /* Ambara sığan saatlerin ürünü alınır, kalanı sepette bekler. Başlamış saat silinmez; sepet dolup taştıysa fazlası gider. */
 function sepetF(s,k,t){const say=o=>Object.values(o).reduce((a,b)=>a+b,0),c=s.ks.cl[k],{n:sa,en}=sepetSaat(k,s,t);if(!sa)return null;let h=sa,o=sepet(k,s,t);if(k!=='madenci'){const bos=s.cap-say(s.store);while(h>0&&say(o)>bos)o=sepet(k,s,t,--h);if(!h)return{dolu:say(sepet(k,s,t))};for(const i in o)s.store[i]=elde(s,i)+o[i]}else for(const i in o)cvVer(s,i,o[i]);
  c.t=sa>=en?Math.min(t,c.b)-(sa-h)*SA:c.t+h*SA;return{o,n:say(o),kalan:sa-h}}
-/* Çiftçi 2026-12'de oyundan kalktı: toplanmamış sepetiyle kalan günlerinin ücreti bir kez geri verilir. Kayıt temizlenince çiftçi silindiğinden ikinci kez verilmez. */
-const clIade=o=>{const c=o.ks?.cl?.ciftci,g=c?(num(c.b)-num(c.t))/GUNMS:0;return g>0?Math.round(Math.min(14,g)*(200+Math.max(1,num(o.lv,1,99))*25)/10)*10:0};
+/* Çiftçi ve garson Aralık 2026'da oyundan kalktı: kalan günlerinin ücreti (çiftçinin toplanmamış sepetiyle) bir kez geri verilir. Kayıt temizlenince silindiklerinden ikinci kez verilmez. */
+const CL_KALKTI=Date.UTC(2026,11,30,12),clIade=o=>[['ciftci',0,200,25],['garson',CL_KALKTI,150,20]].reduce((a,[k,en,x,y])=>{const c=o.ks?.cl?.[k],g=c?(num(c.b)-Math.max(en,num(c.t)))/GUNMS:0;return a+(g>0?Math.round(Math.min(14,g)*(x+Math.max(1,num(o.lv,1,99))*y)/10)*10:0)},0);
 function iseF(s,k,gun,t){if(!CALISAN[k]||![1,3,7].includes(gun)||!ksVar('buro',s)||!clOlur(k,s))return false;const u=clUcret(k,gun,s),c=s.ks.cl[k];if(s.coin<u||c&&c.b-t>14*GUNMS)return false;s.coin-=u;s.ks.cl[k]=c&&c.b>t?{...c,b:c.b+gun*GUNMS,g:c.g+gun}:{b:t+gun*GUNMS,g:(c?.g||0)+gun,t};return true}
 
 /* ---- pansiyon: altı oda, beş saatte bir yeni misafir ---- */
@@ -92,11 +92,11 @@ function ksTemiz(o){const F=ksBos(),f=F.ks,k=obj(o.ks),tarih=d=>typeof d==='stri
  for(const b in KSB)if(k.b?.[b])f.b[b]=1;for(const c of[...Object.keys(CEVHER),...Object.keys(TAKI)]){const n=num(k.cv?.[c],0,1e6)|0;if(n)f.cv[c]=n}
  {const m=obj(k.md);f.md.k=Math.max(1,num(m.k,1,9999)|0);f.md.r=[...new Set(arr(m.r).filter(i=>Number.isInteger(i)&&i>=0&&i<MKARE))].sort((a,b)=>a-b);for(const b of[1,2]){const e=m.e?.[b],a=m.a?.[b];if(Array.isArray(e))f.md.e[b]=[num(e[0],0,60)|0,num(e[1])];if(Array.isArray(a)&&tarih(a[0]))f.md.a[b]=[a[0],num(a[1],0,99)|0]}}
  for(const a in ALET){const n=num(k.al?.[a],0,3)|0;if(n)f.al[a]=n}
- f.rs=rsTemiz(k.rs,!!f.b.restoran,tarih);
+ f.rs=rsTemiz(k.rs);
  for(let i=0;i<PNO;i++){const n=num(k.pn?.o?.[i],0,3)|0,c=num(k.pn?.s?.[i]);if(n)f.pn.o[i]=n;if(c)f.pn.s[i]=c}
  for(const c in CALISAN){const q=k.cl?.[c];if(q&&num(q.b))f.cl[c]={b:num(q.b),g:num(q.g,0,9999)|0,t:num(q.t)}}return F}
 /* M: coin birleşmiş kayıt. İki tarafın da ödediği şeyin parası bir kez geri verilir. */
-function ksBirlestir(T,Y,U,M){const B=ksBos().ks,b=o=>{const k=o.ks||{},f={};for(const a in B)f[a]=k[a]??B[a];f.md={...B.md,...f.md};f.rs=rsGecis(f.rs,!!f.b.restoran);f.pn={...B.pn,...f.pn};return f},t=b(T),y=b(Y),u=b(U),m=M.ks={};
+function ksBirlestir(T,Y,U,M){const B=ksBos().ks,b=o=>{const k=o.ks||{},f={};for(const a in B)f[a]=k[a]??B[a];f.md={...B.md,...f.md};f.rs=rsGecis(f.rs);f.pn={...B.pn,...f.pn};return f},t=b(T),y=b(Y),u=b(U),m=M.ks={};
  m.b={...u.b,...y.b};for(const k in y.b)if(u.b[k]&&!t.b[k])M.coin+=KSB[k].c;m.cv=farkMap(t.cv,y.cv,u.cv);
  m.md={k:Math.max(y.md.k,u.md.k),r:y.md.k===u.md.k?[...new Set([...u.md.r,...y.md.r])].sort((a,b)=>a-b):y.md.k>u.md.k?y.md.r:u.md.r,e:tekMap(t.md.e,y.md.e,u.md.e),a:tekMap(t.md.a,y.md.a,u.md.a)};
  m.al=enMap(y.al,u.al);for(const k in m.al)for(let i=t.al[k]||0;i<Math.min(y.al[k]||0,u.al[k]||0);i++){M.coin+=ALC[i];for(const c in ALET[k].m[i])m.cv[c]=(m.cv[c]||0)+ALET[k].m[i][c]}

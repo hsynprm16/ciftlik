@@ -5,9 +5,9 @@ try:
   with sync_playwright() as p:
     b=p.webkit.launch();a=ac(b,'/?db=yok');kapat(a);d=a.evaluate
     d("""()=>{const S=__t.S,t=Date.now();Object.assign(S,{lv:26,cap:2000,coin:90000,yeni:0,land:40});S.ks.md.k=12;for(const b in __t.ks.KSB)S.ks.b[b]=1;for(let i=0;i<40;i++)S.plots[i]={c:'gul',s:t,e:t+4*36e5,w:0};__t.dirty()}""");bekle(.3)
-    n0=d("()=>__t.sureR('menemen')");d("()=>__t.openS('kburo')");bekle(.3);tamam(a.locator('[data-a=kis]').count()==12,'dört çalışan için üçer süre var');c=S(a,'coin')
-    for k in('bakici','asci','madenci','garson'):d("k=>__t.AX.kis(k+':1')",k)
-    tamam(d("()=>Object.keys(__t.S.ks.cl).length")==4 and S(a,'coin')<c,'dördü de ücretle işe başlar');tamam(d("()=>__t.sureR('menemen')")<n0*.91,'aşçı pişirmeyi kısaltır');cek('buro')
+    n0=d("()=>__t.sureR('menemen')");d("()=>__t.openS('kburo')");bekle(.3);tamam(a.locator('[data-a=kis]').count()==9,'üç çalışan için üçer süre var');c=S(a,'coin')
+    for k in('bakici','asci','madenci'):d("k=>__t.AX.kis(k+':1')",k)
+    tamam(d("()=>Object.keys(__t.S.ks.cl).length")==3 and S(a,'coin')<c,'üçü de ücretle işe başlar');tamam(d("()=>__t.sureR('menemen')")<n0*.91,'aşçı pişirmeyi kısaltır');cek('buro')
     # on saat geçmiş gibi: oyun kapalıyken olanlar açılışta işlenir
     d("()=>{const S=__t.S,g=10*36e5;for(const k in S.ks.cl){S.ks.cl[k].t-=g;S.ks.cl[k].b-=g}for(let i=0;i<40;i++)Object.assign(S.plots[i],{s:S.plots[i].s-2*36e5,e:S.plots[i].e-2*36e5,w:0});__t.closeS();__t.flush()}");a.reload();a.wait_for_function('window.__t&&__t.S');kapat(a)
     bekle(2.5);tamam(d("()=>__t.S.plots.filter(p=>p?.w).length")==0,'tarlaları kimse kendiliğinden sulamaz')

@@ -22,7 +22,7 @@ const ksAc=b=>!ksVar(b)||b==='atolye'||b==='buro'?openS(ksVar(b)?b==='atolye'?'k
 /* ---- iç mekânlar ortak ---- */
 const KSIC={maden:{gir(){kz.x=300;kz.y=318;cx=300;cy=mdKam();Z=vw/600;mdKir={}},ciz:cizMaden,tap:tapMaden},pansiyon:{gir(){kz.x=300;kz.y=1046;cx=300;cy=1200;Z=vw/600},ciz:cizPans,tap:tapPans}};
 const icMi=s=>s==='konak'||Object.hasOwn(KSIC,s);
-const ksAdlar=s=>s==='maden'?[...[0,1,2,3].filter(i=>i===mdTema(S.ks.md.k)||i===mdTema(S.ks.md.k+1)).flatMap(i=>['z','toprak','tas','kaya'].map(k=>'ks_'+k+i)),'ks_merdiven','ks_mduvar','ks_sandik']:s==='restoran'?['ks_odarest','ks_masa_b',...Object.keys(RSD).map(y=>rdNe(y)&&`ks_${y}_${rdNe(y)}`).filter(Boolean)]:['ks_lobi','ks_catip','ks_pn0','ks_pn1','ks_pn2','ks_pn3'];
+const ksAdlar=s=>s==='maden'?[...[0,1,2,3].filter(i=>i===mdTema(S.ks.md.k)||i===mdTema(S.ks.md.k+1)).flatMap(i=>['z','toprak','tas','kaya'].map(k=>'ks_'+k+i)),'ks_merdiven','ks_mduvar','ks_sandik']:['ks_lobi','ks_catip','ks_pn0','ks_pn1','ks_pn2','ks_pn3'];
 const ksGir=s=>{resBirak(['koy_','oda_','es_','sn_','ks_'+(s==='maden'?'oda':'z')]);KSIC[s].gir();ev(s+'gir')};
 /* ekranın üstünde sabit duran bilgi şeridi (ekran ölçüsüyle) */
 function ksSerit(yz,dolu,renk){const s=1/Z,w=Math.min(vw-110,300)*s,x=wx(Math.min(vw/2,(vw-62)/2))-w/2,y=wy(188);X.fillStyle='#12393de6';X.beginPath();X.roundRect(x,y,w,38*s,19*s);X.fill();if(dolu!==null){X.fillStyle='#ffffff26';X.beginPath();X.roundRect(x+12*s,y+27*s,w-24*s,5*s,2.5*s);X.fill();X.fillStyle=renk;X.beginPath();X.roundRect(x+12*s,y+27*s,Math.max(5*s,(w-24*s)*dolu),5*s,2.5*s);X.fill()}

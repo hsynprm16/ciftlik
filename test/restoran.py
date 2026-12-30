@@ -1,4 +1,4 @@
-# Çiftlikteki restoran, meyve bahçesi, yollar, malzemeye gitme ve tezgâhın Min/Max düğmeleri: python test/restoran.py [klasör]
+# Çiftlikteki lokanta, meyve bahçesi, yollar, malzemeye gitme ve tezgâhın Min/Max düğmeleri: python test/restoran.py [klasör]
 from ortam import *
 cek=lambda ad:CIK and a.screenshot(path=CIK/(ad+'.png'))
 def bak(x,y,z,ad=None):a.evaluate("([x,y,z])=>{__t.kamDur();__t.bak(x,y);__t.zum(z)}",[x,y,z]);bekle(.5);ad and cek(ad)
@@ -17,28 +17,22 @@ try:
     # yollar: her hazır yol ana yola ya da başka bir yola değer
     tamam(a.evaluate("""()=>{const Y=__t.ks.yollar(),uz=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)};
       const bag=new Set(Y.map((l,i)=>l.some(q=>q[1]>1190&&q[1]<1262)?i:-1).filter(i=>i>=0));for(let n=0;n<Y.length;n++)Y.forEach((l,i)=>{if(!bag.has(i)&&[...bag].some(j=>l.some(q=>Y[j].some((r,s)=>s&&uz(q,Y[j][s-1],r)<4))||Y[j].some(q=>l.some((r,s)=>s&&uz(q,l[s-1],r)<4))))bag.add(i)});return Y.length-bag.size}""")==0,'bütün toprak yollar ana yola bağlanır')
-    # restorana dokununca içeri girilir
-    a.evaluate("()=>__t.ks.geriSar(3)");bak(384,1060,1.1);c0=S(a,'coin');dokun("()=>{const p=__t.pos('restoran');return[195,422-20]}");olana(lambda:a.evaluate("()=>__t.sahne")=='restoran','dokununca restorana girilir',20);bekle(1.2);cek('giris');kapat(a)
-    tamam(S(a,'coin')>c0,f"sen yokken kazanılan altın kasadan alındı: {S(a,'coin')-c0}")
-    a.evaluate("()=>__t.openS('kmenu')");bekle(.6);cek('mutfak0');a.locator('[data-a=rsyap][data-v^="mn_serpme"]').last.click();a.locator('[data-a=rsac][data-v=mn_balik]').click();bekle(.3);a.locator('[data-a=rsyap][data-v^="mn_balik"]').last.click();a.locator('[data-a=rsyap][data-v^="mn_esnaf"]').last.click();bekle(.3);cek('mutfak1');tamam(a.evaluate("()=>__t.ks.rsStok()")>=60,'sofralar hazırlandı')
-    a.locator('#shb .tabs button').nth(1).click();bekle(.3);cek('yemekler');a.locator('[data-a=rskoy][data-v^="kunefe"]').last.click()
-    a.locator('#shb .tabs button').nth(2).click();bekle(.3);[a.locator('[data-a=rsgel][data-v=masa]').click() for _ in range(6)];a.locator('[data-a=rsgel][data-v=ekip]').click();bekle(.3);cek('gelistir');a.locator('#shb .tabs button').nth(3).click();bekle(1);cek('susle')
-    for y,v in(('hali','b'),('bahce','a'),('kose','b'),('bar','a'),('tablo','a')):a.evaluate("([y,v])=>{__t.openS('krd',y);__t.AX.krs(v)}",[y,v]);kapat(a)
-    a.evaluate("()=>__t.closeS()");bekle(7);cek('salon');tamam(a.evaluate("()=>__t.ks.rsMasa()")>=11,'masa sayısı arttı')
-    # hızlı servis: bekleyen masalara art arda dokunulur
-    n0=S(a,'ks.rs.p');c0=S(a,'coin')
-    for _ in range(9):
-        q=a.evaluate("()=>{const i=__t.ks.misafir().findIndex(m=>m.d==='iste');return i<0?null:__t.ks.RSX[i]}")
-        if q:
-            a.evaluate("q=>__t.bak(300,q[1])",q);a.evaluate("()=>__t.zum(.65)");e=a.evaluate("q=>{const c=document.getElementById('cv').getBoundingClientRect();return __t.ekran?__t.ekran(q[0],q[1]-30):null}",q);a.touchscreen.tap(*e)
-        bekle(.12)
-    cek('servis');bekle(.6);cek('servis2');n=S(a,'ks.rs.p')-n0;tamam(n>=7,f'dokunarak hızlı servis: {n} tabak, {S(a,"coin")-c0} altın');kapat(a)
-    a.evaluate("()=>__t.closeS()")
-    for t in range(4):
-        bekle(3);n0=S(a,'ks.rs.p')
-        if a.locator('#servb').is_visible():a.locator('#servb').click();bekle(2);break
-    tamam(S(a,'ks.rs.p')-n0>=3,'hepsine servis düğmesi');cek('hepsi');a.evaluate("()=>__t.openS('kyldz')");bekle(.4);cek('yildiz');a.evaluate("()=>__t.closeS()")
-    git('ciftlik');bekle(.6)
+    # eski restorandan geçiş: dekorun parası döner, bina kurulu kalır
+    tamam(S(a,'ks.rs.v3')==1 and S(a,'ks.b.restoran')==1 and S(a,'coin')>=2000000+3500+1500,'eski dekorun parası geri verildi')
+    # binaya dokununca pencere açılır, sofra yok, salon yok
+    a.evaluate("()=>{__t.S.store.elma=70;__t.S.store.kiraz=40}");dokun_bina=lambda:(bak(384,1060,1.1),kapat(a),dokun("()=>[195,422-20]"),olana(lambda:a.evaluate("()=>__t.sheet")=='kmenu','binaya dokununca lokanta penceresi açılır',12),bekle(.5))
+    dokun_bina();cek('raflar0');tamam(a.locator('.bosr').count()==4,'dört boş raf var');n0=S(a,'store.elma')
+    a.locator('[data-a=rskoy][data-v="kunefe:10"]').click();bekle(.2);tamam(S(a,'store.kunefe')==50,'Max ile raf dolar, ambardan düşer');a.locator('[data-a=rsdol]').click();bekle(.3);cek('raflar1');tamam(a.locator('.bosr').count()==0 and S(a,'store.elma')==n0-10,'boş raflar en çok birikenle dolar');tamam(a.locator('[data-a=rskoy]').count()==0,'yer kalmayınca konmaz')
+    k0=S(a,'store.kunefe');a.locator('.raf:has-text("Künefe") [data-a=rsal]').click();bekle(.2);tamam(S(a,'store.kunefe')==k0+10 and a.locator('.bosr').count()==1,'raftan geri alınır')
+    a.evaluate("()=>__t.closeS()");c0=S(a,'coin');a.evaluate("()=>__t.ks.geriSar(4)");bekle(1.2);bak(384,1060,1.1,'bina-altin');h=a.evaluate("()=>__t.ks.rsHesap(__t.S,Date.now())");tamam(h['altin']>200 and S(a,'coin')==c0,f"sen yokken satıldı, kasada {h['altin']} altın birikti")
+    dokun_bina();tamam(S(a,'coin')-c0>=h['altin'],'dokununca kasadaki para bir kez alınır');c1=S(a,'coin');a.evaluate("()=>__t.closeS()");dokun_bina();tamam(S(a,'coin')-c1<200,'ikinci dokunuş aynı parayı vermez')
+    a.locator('#shb .tabs button').nth(1).click();bekle(.3);cek('gelistir')
+    for k in('raf','raf','adet','hiz'):a.locator(f'[data-a=rsgel][data-v={k}]').click();bekle(.2)
+    tamam(a.evaluate("()=>['raf','adet','hiz'].map(k=>__t.ks.rsVal(k)).join()")=='6,15,1.25','raf, tepsi ve tabela gelişir');a.locator('#shb .tabs button').nth(0).click();bekle(.3);tamam(a.locator('.raf').count()==6,'altı raf görünür');a.locator('[data-a=rsdol]').click();bekle(.3);cek('raflar2')
+    # hepsi bitince uyarı ve pusula listesi
+    a.evaluate("()=>{__t.closeS();__t.ks.geriSar(900)}");bekle(1.3);bak(384,1060,1.1,'bitti');tamam(a.evaluate("()=>__t.ks.rsHesap(__t.S,Date.now()).dolu")==0 and any('Lokanta' in q[1] for q in a.evaluate("()=>__t.hazirlar().map(q=>q.slice(0,3))")),'raflar bitince "Bugün ne hazır" söyler')
+    a.reload();a.wait_for_function('window.__t&&__t.S');bekle(1);kapat(a);tamam(a.evaluate("()=>__t.ks.rsHesap(__t.S,Date.now()).altin")>0,'kapatıp açınca kasa durur')
+    dokun_bina();tamam(S(a,'ks.rs.r').__len__()==0,'tükenen raflar boşalır');a.evaluate("()=>__t.closeS()")
     # malzemeye dokununca üretildiği yere gidilir
     a.evaluate("()=>__t.sahneye('koy')");olana(lambda:a.evaluate("()=>__t.sahne")=='koy','köy',25);bekle(1);kapat(a);cek('koy');yer=a.evaluate("()=>Object.keys(__t.KOY).find(y=>Object.keys(__t.ihtiyac(y,0)).some(k=>__t.DATA().CR[k]&&__t.DATA().CR[k].lv<24))");a.evaluate("y=>{__t.S.plots.fill(null);__t.openS('kyer',y)}",yer);bekle(.8);cek('malzeme')
     ek=a.evaluate("y=>Object.keys(__t.ihtiyac(y,0)).find(k=>__t.DATA().CR[k])",yer);a.locator(f'.kayb[data-v={ek}]').last.click();olana(lambda:a.evaluate("()=>__t.sahne")=='ciftlik',f'{ek}: tarlaya gidildi');bekle(1);tamam(a.evaluate("()=>__t.seed()")==ek and a.locator('#seeds').is_visible(),'tohum seçili geldi');cek('tarlaya');a.evaluate('()=>__t.seedbar(0)')

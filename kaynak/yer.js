@@ -27,7 +27,8 @@ let tut=null,duz=false;const pos=(k,s=S)=>tut&&tut.k===k&&s===S?[tut.x,tut.y]:s.
 const YENI_YER=['b:kahveci','b:kuruyemis',...['findik','incir'].flatMap(g=>[0,1,2].map(i=>`u:${g}:${i}`)),'p:tavuk2','p:kaz','b:firin2',...['ayva'].flatMap(g=>[0,1,2].map(i=>`u:${g}:${i}`)),'p:inek2','p:alpaka','b:mutfak2','p:koyun2',...[0,1,2].map(i=>'u:dut:'+i),'b:sut2','p:ipekbocegi','p:keci2','b:recel2',...[0,1,2].map(i=>'u:badem:'+i),'b:pastane','b:dokuma2'],_yeniK=new Set(YENI_YER);
 /* boş yer bulamayan yeni nesnenin yeri [0,0] yazılır: yer açılana kadar haritada görünmez, dükkân da satmaz */
 const yerYok=(k,s=S)=>_yeniK.has(k)&&s.yer[k]?.[0]===0,sahipMi=(k,s)=>k[0]==='b'?!!s.bl[k.slice(2)]:!!s.an[k.split(':')[1]]?.length;
-const gizli=(k,s=S)=>_yeniK.has(k)&&(s.lv<yeniLv(k)||yerYok(k,s))&&!sahipMi(k,s);
+/* yeni ağıllar ilk hayvanı alınana kadar haritada yoktur ve yer kaplamaz */
+const gizli=(k,s=S)=>_yeniK.has(k)&&!sahipMi(k,s)&&(k[0]==='p'||s.lv<yeniLv(k)||yerYok(k,s));
 /* s kaydındaki bütün nesneler */
 function nesne(s=S){const L=[];for(const k of[...D0,...Object.keys(BI).filter(b=>b!=='mutfak'&&!BI[b].sabit).map(b=>'b:'+b)])L.push({k});for(const g in GR){if(GR[g].pen)L.push({k:'p:'+g});else for(let i=0;i<Math.max(3,s.an?.[g]?.length||0);i++)L.push({k:`u:${g}:${i}`})}for(let i=L.length;i--;)if(gizli(L[i].k,s))L.splice(i,1);for(let i=0;i<s.land;i++)L.push({k:'t:'+i});for(const o of L){[o.x,o.y]=pos(o.k,s);o.i=iz(o.k)}for(const d of s.decor)L.push({k:'d',d,x:d.x,y:d.y,i:iz('d',d.k)});return L}
 /* sabit binalar (takıcı) burada sayılmaz: yerleri haritanın parçasıdır, taşınmaz */
@@ -132,11 +133,13 @@ function kareyeTasi(f){const E=f.yer,sus=f.decor,L=[],K=nesne({...f,yer:{},decor
  const D=nesne(f);for(const d of[...sus].sort((a,b)=>duzY(b.k)-duzY(a.k))){const b=enBos('d',d.k,d.x,d.y,f,D);if(b){[d.x,d.y]=b;D.push({...yap('d',...b,d.k),d})}else{d.sil=1;f.env[d.k]=(f.env[d.k]||0)+1}}
  f.decor=sus.filter(d=>!d.sil);f.dz=1}
 /* Sonradan eklenen bina, ağaç, kuyu ve deponun hazır yeri doluysa ya da arazisi kapalıysa en yakın boş kareyi seçer. Aynı kayıt her telefonda aynı yeri verir. */
-function yeniYer(f,ilk){let d=0;for(const k of YENI_YER){const bek=yerYok(k,f);if(f.lv<yeniLv(k)&&!sahipMi(k,f)||f.yer[k]&&!bek&&yeniLv(k)!==ilk)continue;
+function yeniYer(f,ilk){let d=0;for(const k of YENI_YER){const bek=yerYok(k,f);if(k[0]==='p'&&!sahipMi(k,f)||f.lv<yeniLv(k)&&!sahipMi(k,f)||f.yer[k]&&!bek&&yeniLv(k)!==ilk)continue;
   const p=!bek&&f.yer[k]||P0(k),L=nesne(f).filter(o=>o.k!==k);if(!bek&&bos(k,...p,null,f,0,L))continue;
   // üç ağacın yeri yan yana aranır ki yeni cins bir arada dursun
   if(k[0]==='u'&&k.endsWith(':0')&&yeniLv(k)>YENI_LV&&!sahipMi(k,f)){const u=ucYer(f,k.slice(2,-2),L);if(u){for(const o of u)yerYaz(f,o);d=1;continue}}
   const b=enBos(k,0,...p,f,L);if(b){yerYaz(f,yap(k,...b));d=1}else if(!sahipMi(k,f)&&!bek){f.yer[k]=[0,0];d=1}else if(bek&&sahipMi(k,f)){delete f.yer[k];d=1}}return d}
+/* ilk hayvanı alınan yeni ağılı kurar: hazır yeri doluysa en yakın boş kareye. Yer yoksa 0. */
+function agilYer(f,g){const k='p:'+g,p=!yerYok(k,f)&&f.yer[k]||P0(k),L=nesne(f).filter(o=>o.k!==k);if(bos(k,...p,null,f,0,L)){if(yerYok(k,f))delete f.yer[k];return 1}const b=enBos(k,0,...p,f,L);if(!b)return 0;yerYaz(f,yap(k,...b));return 1}
 function ucYer(f,g,L0){const L=L0.filter(o=>!o.k.startsWith(`u:${g}:`)),k=`u:${g}:0`,m={},V=(x,y)=>m[x*4096+y]??=bos(k,x,y,null,f,0,L)&&!yolda(x,y,24,YOLVAR)?1:0,[a,b]=P0(k);let en=1e9,r=null;
  for(let x=a-Math.floor((a-GX)/KR)*KR;x<SAG(f);x+=KR)for(let y=b-Math.floor((b-GY)/KR)*KR;y<2140;y+=KR){const u=Math.hypot(x-a,y-b);if(u>=en-.01||!V(x,y))continue;for(const[p,q]of[[0,72],[72,0]])if(V(x+p,y+q)&&V(x+2*p,y+2*q)){en=u;r=[0,1,2].map(i=>yap(`u:${g}:${i}`,x+i*p,y+i*q));break}}return r}
 /* 4. ve 5. ağaçlar: kendi yeri boşsa orası, değilse en yakın boş kare. İki telefon aynı anda alınca üst üste gelenler de burada ayrılır; aynı kayıt her telefonda aynı sonucu verir. */

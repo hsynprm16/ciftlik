@@ -29,7 +29,7 @@ img{display:block;pointer-events:none}
 .coin{display:inline-flex;vertical-align:middle;align-items:center;gap:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #dock,#seeds,#place,#duzen{background:linear-gradient(#17a3a4,#0f8b8d 38%,#0b7577)!important;box-shadow:0 -3px 0 #0a6163,0 -10px 26px rgba(10,50,55,.28),inset 0 2px 0 rgba(255,255,255,.35)!important}
 #goal{background:linear-gradient(#1aa9aa,#0f8b8d)!important;box-shadow:0 3px 0 var(--tqd),0 6px 14px rgba(10,50,55,.25),inset 0 2px 0 rgba(255,255,255,.35)!important}#goal.ok{background:linear-gradient(#ffdc6b,#ffc32e)!important;box-shadow:0 3px 0 #c48d06,0 6px 14px rgba(10,50,55,.25),inset 0 2px 0 rgba(255,255,255,.6)!important}
-.pill,.rnd,#lvb span{background:linear-gradient(#fff,#e9f4f3)!important;box-shadow:0 3px 0 rgba(10,60,62,.38),0 6px 14px rgba(10,50,55,.2)!important}#lvb b{background:radial-gradient(circle at 35% 28%,#ffe796,#ffc32e 58%,#eda30f)!important;text-shadow:0 1px 0 #ffffff80}#lvb u::before{background:linear-gradient(#3fc6c1,#0f8b8d)!important}
+.pill,.rnd,#lvb span{background:linear-gradient(#fff,#e9f4f3)!important;box-shadow:0 3px 0 rgba(10,60,62,.38),0 6px 14px rgba(10,50,55,.2)!important}#lvb b{background:radial-gradient(circle at 35% 28%,#ffe796,#ffc32e 58%,#eda30f)!important;text-shadow:0 1px 0 #ffffff80}#lvb u::before{background:linear-gradient(#7fe3dc,#3fbdb9)!important}
 .go{background:linear-gradient(#f0566a,#d8344a 55%,#c62a40)!important;box-shadow:0 3px 0 #9d1f33,inset 0 2px 0 rgba(255,255,255,.35)!important}.go.t{background:linear-gradient(#22b0b0,#0f8b8d 60%,#0c7d7f)!important;box-shadow:0 3px 0 var(--tqd),inset 0 2px 0 rgba(255,255,255,.35)!important}.go.i{background:linear-gradient(#9c7dd6,#7a5bb5 60%,#6b4da5)!important;box-shadow:0 3px 0 #543b86,inset 0 2px 0 rgba(255,255,255,.35)!important}.go:disabled{background:#c3cfd0!important;box-shadow:0 3px 0 #a5b4b5!important}
 #sheet>header{box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}.cells button,.giysi button,.ord,.gez button,.sira>*{box-shadow:0 2px 0 #b9d9d5}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -46,10 +46,10 @@ img{display:block;pointer-events:none}
 #hud button{pointer-events:auto}
 #lvb{display:flex;align-items:center;filter:drop-shadow(0 3px 0 rgba(10,60,62,.35))}
 #lvb b{width:48px;height:48px;border-radius:50%;background:var(--sun);border:4px solid #fff;display:grid;place-items:center;font-size:21px;font-weight:800;z-index:1;flex:none}
-#lvb span{background:#fff;border-radius:0 16px 16px 0;margin-left:-12px;padding:4px 14px 5px 18px;display:block;text-align:left;width:min(38vw,210px)}
+#lvb span{background:#fff;border-radius:0 16px 16px 0;margin-left:-12px;padding:3px 12px 5px 18px;display:block;text-align:left;width:min(38vw,210px)}
 #lvb i{font-style:normal;font-weight:700;font-size:15px;line-height:1.2;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#lvb u{display:block;height:8px;border-radius:4px;background:#d5e4e4;overflow:hidden;margin-top:2px}
-#lvb u::before{content:"";display:block;height:100%;width:var(--p,0%);background:var(--tq);border-radius:4px;transition:width .4s}
+#lvb u{display:block;position:relative;height:15px;border-radius:8px;background:#d5e4e4;overflow:hidden;margin-top:1px;text-decoration:none}#lvb em{position:absolute;inset:0;font:800 11px/15px "Baloo 2",sans-serif;text-align:center;white-space:nowrap;color:#12393d;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff}
+#lvb u::before{content:"";display:block;height:100%;width:var(--p,0%);background:var(--tq);border-radius:8px;transition:width .4s}
 .pill{background:#fff;border-radius:22px;min-height:44px;padding:0 11px 0 7px;font-weight:800;font-size:17px;box-shadow:0 3px 0 rgba(10,60,62,.35)}
 .rnd{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 3px 0 rgba(10,60,62,.35);flex:none}
 #hud .yan{position:absolute;right:12px;top:calc(var(--st) + 58px);display:grid;gap:9px;justify-items:end}.rnd{position:relative}.rnd s{position:absolute;top:-4px;right:-4px;background:var(--red);border:2px solid #fff;color:#fff;border-radius:12px;min-width:21px;height:21px;font-size:12px;line-height:18px;text-decoration:none;text-align:center;padding:0 3px}
@@ -63,7 +63,7 @@ img{display:block;pointer-events:none}
 <canvas id="cv" aria-label="Çiftlik haritası"></canvas>
 <div id="hud">
  <div>
-  <button id="lvb" aria-label="Seviye"><b id="lv">1</b><span><i id="fname"></i><u id="xpb"></u></span></button>
+  <button id="lvb" aria-label="Seviye"><b id="lv">1</b><span><i id="fname"></i><u id="xpb"><em id="xpn"></em></u></span></button>
   <div style="display:flex;gap:6px"><button class="pill coin" id="coinb" aria-label="Para"></button><button class="pill coin" id="incib" aria-label="İnci"></button></div>
  </div>
  <div style="justify-content:flex-start"><button id="goal"></button></div>

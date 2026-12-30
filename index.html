@@ -2203,7 +2203,7 @@ function birlestir(T,Y,U,simdi){[T,Y,U]=JSON.parse(JSON.stringify([T,Y,U]));[T,Y
  M.store=farkMap(T.store,Y.store,U.store);M.env=farkMap(T.env,Y.env,U.env);M.st=farkMap(T.st,Y.st,U.st,1);M.yp=farkMap(T.yp,Y.yp,U.yp);M.us=farkMap(T.us,Y.us,U.us);M.ol={n:farkTop(T.ol?.n,Y.ol?.n,U.ol?.n)};
  for(const k of['ac','sev','bo'])M[k]=enMap(Y[k],U[k]);
  for(const k of['plots','orders','tz'])M[k]=Array.from({length:Math.max(Y[k].length,U[k].length)},(_,i)=>i>=U[k].length?Y[k][i]:i>=Y[k].length?U[k][i]:tekSec(T[k][i],Y[k][i],U[k][i])??null);
- M.dz=Math.max(+Y.dz||0,+U.dz||0);M.ag=Math.max(+Y.ag||0,+U.ag||0);M.yer=tekMap(T.yer,Y.yer,U.yer);M.decor=kimlikListe(T.decor,Y.decor,U.decor);
+ M.dz=Math.max(+Y.dz||0,+U.dz||0);M.ag=Math.max(+Y.ag||0,+U.ag||0);M.bd=Math.max(+Y.bd||0,+U.bd||0);M.yer=tekMap(T.yer,Y.yer,U.yer);M.decor=kimlikListe(T.decor,Y.decor,U.decor);
  M.sd=Math.max(Y.sd||0,U.sd||0);altin+=ortakBasamak(T.sd||0,Y.sd||0,U.sd||0,n=>SU_F[n]||0);M.su=Math.min(SU_K[M.sd],T.su==null?Math.max(Y.su||0,U.su||0):farkTop(T.su,Y.su,U.su));
  // satın alınanlar: aynı şeyi iki taraf da aldıysa ikinci ödeme geri verilir
  const alinan=(k,fiyat)=>{M[k]={...U[k],...Y[k]};for(const a in Y[k])if(U[k]?.[a]&&!T[k]?.[a])altin+=fiyat(a)};
@@ -2550,7 +2550,7 @@ const landC=n=>Math.round((30*(n-5)**1.35)/10)*10,/* ambar 2000 üründen başla
 const W=4400,H=2240;
 const now=()=>Date.now();
 const fresh=()=>({v:1,u:4,ts:0,name:"Ahsen'in Çiftliği",coin:5000,inci:3,xp:0,lv:1,tur:0,store:{bugday:3},cap:80,land:6,
- plots:Array.from({length:NP},(_,i)=>i<3?{c:'bugday',s:0,e:1,w:1}:null),an:{},bl:{mutfak:{s:3,q:[]},firin:{s:3,q:[]}},orders:[],tz:[null,null,null,null],te:null,ol:{n:6},ca:'',pet:{},env:{},yer:{},ar:{},kr:KR0(),gar:{},gub:1,tg:0,yp:{},us:{},mk:{d:'',s:{}},bo:{x:0,a:0},notes:[],dz:1,kg:1,ag:2,so:1,sd:0,su:SU_K[0],kz:[700,700],gun:{d:'',g:[],b:0},st:{},ac:{},
+ plots:Array.from({length:NP},(_,i)=>i<3?{c:'bugday',s:0,e:1,w:1}:null),an:{},bl:{mutfak:{s:3,q:[]},firin:{s:3,q:[]}},orders:[],tz:[null,null,null,null],te:null,ol:{n:6},ca:'',pet:{},env:{},yer:{},ar:{},kr:KR0(),gar:{},gub:1,tg:0,yp:{},us:{},mk:{d:'',s:{}},bo:{x:0,a:0},notes:[],dz:1,kg:1,ag:2,bd:1,so:1,sd:0,su:SU_K[0],kz:[700,700],gun:{d:'',g:[],b:0},st:{},ac:{},
  decor:[{k:'lale',x:456,y:750,i:'ilk0'},{k:'lale',x:888,y:750,i:'ilk1'},{k:'kalpcali',x:900,y:894,i:'ilk2'},{k:'bank',x:456,y:846,i:'ilk3'}],gd:{},gi:'e0',gp:0,nord:0,gift:{d:'',n:0},hd:[],kim:{1:{},2:{}},hf:null,sev:{},yeni:0,...koyBos(),...ksBos(),set:{snd:1,amb:1,night:1,kar:1,yol:1,el:1,muz:1,sessiz:1}});
 const num=(v,d=0,m=1e15)=>Number.isFinite(+v)?Math.min(m,Math.max(0,+v)):d,arr=a=>Array.isArray(a)?a:[],obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};
 /* Kayıt temizliği ve eski sürümden geçiş: hiçbir ürün, hayvan, altın kaybolmaz */
@@ -2585,7 +2585,7 @@ function clean(o){const f=fresh();if(!o||typeof o!=='object'||o.v!==1)return f;c
  {const h=o.hf,w=want(h?.w);if(gunNo(h?.d)&&HAFTA[h.h]&&Object.keys(w).length){f.hf={d:h.d,h:h.h,w,p:{1:{},2:{}},o:h.o?1:0};for(const b of[1,2])for(const k in w){const n=num(h.p?.[b]?.[k])|0;if(n)f.hf.p[b][k]=n}}}
  Object.assign(f,koyTemiz(o),ksTemiz(o));f.coin+=rsGeri(o)+clIade(o);takiciGecis(o,f);if(o.yp&&typeof o.yp==='object')for(const k of GK){const n=num(o.yp[k])|0;if(n)f.yp[k]=n}else gecmis(f);if(o.us&&typeof o.us==='object')for(const k in RC){const n=num(o.us[k])|0;if(n)f.us[k]=n}else gecmisUs(f);
  for(const b in f.bl)kimlikVer(f.bl[b].q,c=>c.r+':'+c.s);kimlikVer(f.decor,d=>d.k+':'+d.x+':'+d.y);
- f.so=o.so?1:0;eskiHatira(f);if(!(o.kg>=1))kareyeTasi(f);if(!(o.ag>=1))bahceTasi(f);suYer(f);if(f.lv>=YENI_LV)yeniYer(f);if(!(o.ag>=2))bahceDuz(f);f.ag=2;ekAgaclar(f);if(f.gi==='son'&&!f.gp||!f.gi)f.gi=sonraki(f);return f}
+ f.so=o.so?1:0;eskiHatira(f);if(!(o.kg>=1))kareyeTasi(f);if(!(o.ag>=1))bahceTasi(f);suYer(f);if(f.lv>=YENI_LV)yeniYer(f);if(!(o.ag>=2))bahceDuz(f);f.ag=2;if(!(o.bd>=1))binaDiz(f);f.bd=1;ekAgaclar(f);if(f.gi==='son'&&!f.gp||!f.gi)f.gi=sonraki(f);return f}
 /* eski kayıttaki kimliksiz öğeler her telefonda aynı kimliği alır */
 function kimlikVer(L,ad){const v=new Set();L.forEach((q,n)=>{let i=q.i?String(q.i).slice(0,60):ad(q)+':'+n;while(v.has(i))i+='+';v.add(i);q.i=i})}
 const want=w=>Object.fromEntries(Object.entries(obj(w)).filter(([k])=>IT[k]).map(([k,v])=>[k,Math.max(1,num(v)|0)]));
@@ -2718,11 +2718,11 @@ const letter=k=>`<div class="mek">${notT(k)}<b>Hüseyin</b></div>`;
 function gift(){if(S.gift.d===today())return openS('mail');const y=new Date();y.setDate(y.getDate()-1);S.gift.n=S.gift.d===`${y.getFullYear()}-${y.getMonth()+1}-${y.getDate()}`?S.gift.n%7+1:1;S.gift.d=today();const k=nextNote();S.notes.push([today(),k]);const c=25+S.gift.n*15+S.lv*5+S.lv*S.lv,i=S.gift.n===7?3:S.gift.n>=3?1:0;S.coin+=c;S.inci+=i;snd('lv');flush();modal('mektup','Sana bir not var',letter(k),`<li>${ic('para',50)}<b>${nf(c)} altın</b></li>${i?`<li>${ic('inci',50)}<b>${i} inci</b></li>`:''}`,'Kalbime koydum');dirty()}
 function love(k){const p=RT.pet[k],ad=k==='kedi'?'Pamuk':PET[k].s;for(const d of[[0,-26],[8,-20],[-8,-22]])heart(p.x+d[0],p.y+d[1]);hayvan(k);p.wait=2.5;p.b=.35;ev('sev');if(now()-(S.sev[k]||0)>10*DK){S.sev[k]=now();const c=5+S.lv;S.coin+=c;fly('para',c,p.x,p.y-34);toast(`${ad} çok sevindi ve ${c} altın buldu!`)}else toast({kedi:'Pamuk sevildiğine bayıldı.',kopek:'Karabaş kuyruk sallıyor!',tavsan:'Ponçik zıplıyor!',kuzu:'Pamukçuk sana sokuldu.',tospik:'Tospik ağır ağır gülümsedi.'}[k]);dirty()}
 /* misafirler */
-let GU=[],guT=12;const DURF=[[128,62],[48,74],[-24,56]],dur=i=>{const[x,y]=pos('ev');return[x+DURF[i][0],y+DURF[i][1]]},gyol=()=>{const[x,y]=pos('ev');return[[x+371,1188],[x+371,y+59]]};
+let GU=[],guT=12;const DURF=[[128,62],[48,74],[-24,56]],dur=i=>{const[x,y]=pos('ev');return[x+DURF[i][0],y+DURF[i][1]]},gyol=()=>[[984,1188],[984,pos('ev')[1]+59]];
 function newGuest(){const yer=DURF.map((_,i)=>i).filter(i=>!GU.some(g=>g.i===i));if(!yer.length||S.lv<3)return;const L1=avs().filter(have),A=L1.length&&Math.random()<.75?L1:istenir(),k=pick(A);if(!k)return;const m=have(k),n=RC[k]?1:rint(1,Math.max(1,Math.min(4,m||3))),used=GU.map(g=>g.f);let f;do f=Math.random()*8|0;while(used.includes(f));
- GU.push({f,k,n,c:Math.max(3,Math.round(n*sFiy(k)*rnd(1.15,1.7))),i:pick(yer),x:pos('ev')[0]+96,y:1210,yol:gyol(),go:1,fx:1,b:0,sab:150})}
+ GU.push({f,k,n,c:Math.max(3,Math.round(n*sFiy(k)*rnd(1.15,1.7))),i:pick(yer),x:725,y:1210,yol:gyol(),go:1,fx:1,b:0,sab:150})}
 function sellGuest(g){if(have(g.k)<g.n)return bad(`Ambarda ${g.n} ${kc(IT[g.k][0])} yok.`);take(g.k,g.n);g.c=artis(g.c);earn(g.c);xp(3+Math.round(g.c/25));dostArt(S,g.f,1);ev('misafir');snd('para');fly('para',g.c,g.x,g.y-60);heart(g.x,g.y-60);leave(g);toast(`${FO[g.f][0]}: Eline sağlık!`);dirty()}
-const leave=g=>{g.git=1;g.yol=[...gyol().reverse(),[pos('ev')[0]+620,1212]]};
+const leave=g=>{g.git=1;g.yol=[...gyol().reverse(),[1249,1212]]};
 /* ---------- Karakter, çarşı, arazi ---------- */
 const fiyat=(t,k)=>DOLAP[t][k][FI[t]],sev=(t,k)=>DOLAP[t][k][FI[t]+1],benim=(t,k)=>!fiyat(t,k)||!!S.gar[t+':'+k];
 const krDegis=()=>{for(const k in SP)if(k.startsWith('kz')||/^ic(karakter)§?$/.test(k))delete SP[k];delete _u.karakter};
@@ -2780,10 +2780,12 @@ function mzAdim(){if(!_yuk||!AU)return;const ad=mzSec();if(ad===mzAd)return;if(a
 const KR=24,GX=240,GY=448,TK=2*KR;
 const BK=b=>b==='mutfak'?'ev':'b:'+b,D0=['ev','ambar','posta','pano','tezgah','cark','tabela','kuyu','depo','restoran'];
 /* hazır yerler: ayak izinin ortası */
-const YER0={ev:[600,484],ambar:[816,484],posta:[708,556],pano:[660,1156],tezgah:[1080,1144],cark:[1200,1156],tabela:[792,1156],kuyu:[564,760],depo:[564,856],restoran:[384,1084],
- 'b:firin':[1116,616],'b:sut':[1308,616],'b:recel':[1500,616],'b:tatlici':[1692,616],'b:degirmen':[1116,832],'b:dokuma':[1308,832],'b:sabun':[1500,832],'b:serbetci':[1692,832],'b:kuruyemis':[1116,1744],'b:kahveci':[1308,1744],'b:gubrelik':[1692,1048],
- 'p:tavuk':[504,664],'p:inek':[888,664],'p:koyun':[888,1072],'p:keci':[1104,976],'p:tiftik':[1296,976],'p:manda':[1488,976],
- 'b:takici':[3690,1069],'b:pastane':[1500,1744],'b:firin2':[1692,1744],'b:mutfak2':[1116,1864],'b:sut2':[1308,1864],'b:recel2':[1500,1864],'b:dokuma2':[1692,1864],
+/* atölyeler açılış sırasıyla: üç sıra ana yolun kuzeyinde, 30. seviyeden sonrakiler güneyde. Ev mutfaktır, onlarla durur. */
+const BSIRA=['b:firin','ev','b:sut','b:recel','b:dokuma','b:gubrelik','b:degirmen','b:sabun','b:tatlici','b:serbetci','b:kuruyemis'],BSIRA2=['b:firin2','b:mutfak2','b:kahveci','b:sut2','b:recel2','b:pastane','b:dokuma2'];
+const YER0={ambar:[600,484],posta:[708,556],pano:[660,1156],tezgah:[1080,1144],cark:[1200,1156],tabela:[792,1156],kuyu:[564,760],depo:[564,856],restoran:[384,1084],
+ 'b:firin':[1116,616],ev:[1308,616],'b:sut':[1500,616],'b:recel':[1692,616],'b:dokuma':[1116,832],'b:gubrelik':[1308,832],'b:degirmen':[1500,832],'b:sabun':[1692,832],'b:tatlici':[1308,1048],'b:serbetci':[1500,1048],'b:kuruyemis':[1692,1048],
+ 'p:tavuk':[504,664],'p:inek':[888,664],'p:koyun':[888,1072],'p:keci':[1104,976],'p:tiftik':[336,664],'p:manda':[816,496],
+ 'b:takici':[3690,1069],'b:firin2':[1116,1744],'b:mutfak2':[1308,1744],'b:kahveci':[1500,1744],'b:sut2':[1692,1744],'b:recel2':[1116,1864],'b:pastane':[1308,1864],'b:dokuma2':[1500,1864],
  'p:tavuk2':[336,1624],'p:kaz':[504,1624],'p:inek2':[672,1624],'p:alpaka':[840,1624],'p:koyun2':[336,1768],'p:ipekbocegi':[504,1768],'p:keci2':[672,1768]};
 /* meyve bahçesi gölün sağında: üç sütun, dört sıra; ilk sütunun sağından toprak yol iner. Her ağacın kendi yeri var, son iki yer boş. */
 const BAHCE=[1324,1396,1468,1540].flatMap(y=>[1224,1464,1680].map(x=>[x,y])),AGSIRA=['elma','zeytin','seftali','kiraz','limon','nar','ceviz','findik','incir','ari','ayva','dut','badem'],ESKI_AG=10;
@@ -2795,7 +2797,7 @@ AGSIRA.slice(0,ESKI_AG).forEach((g,j)=>{for(let i=3;i<5;i++)YER0[`u:${g}:${i}`]=
 AGSIRA.forEach((g,j)=>{for(let i=j<ESKI_AG?5:0;i<8;i++)YER0[`u:${g}:${i}`]=j<ESKI_AG?[1224+j*72,1324+i*72]:[1896+(j-ESKI_AG)*72,1324+i*72]});
 const pc0=i=>i<NP1?[648+i%4*TK,736+(i/4|0)*TK]:[288+(i-NP1)%10*TK,1360+((i-NP1)/10|0)*TK];
 /* ayak izi: yarı en, yarı boy, çapaya göre ortası */
-const OLC={ev:[6,3,-13,-41],ambar:[6,3,2,-38],posta:[1,1,0,-2],pano:[3,1,0,-4],tezgah:[4,2,0,-6],cark:[2,1,0,-4],tabela:[4,1,0,-2],kuyu:[3,2,0,-4],depo:[3,2,0,-4],restoran:[8,3,0,10],b:[7,4,0,-27],p:[6,4,0,0],u:[2,1,0,-2],t:[2,2,0,0]};
+const OLC={ev:[7,4,-13,-53],ambar:[6,3,2,-38],posta:[1,1,0,-2],pano:[3,1,0,-4],tezgah:[4,2,0,-6],cark:[2,1,0,-4],tabela:[4,1,0,-2],kuyu:[3,2,0,-4],depo:[3,2,0,-4],restoran:[8,3,0,10],b:[7,4,0,-27],p:[6,4,0,0],u:[2,1,0,-2],t:[2,2,0,0]};
 const DW={cit:20,piknik:30,kameriye:38,cesme:31,kuyu:21,gulkemer:25,salincak:28,hamak:34,bank:24,lale:20,ortanca:19,balya:27,araba:38,traktor:38,balon:18,s_horoz:24,s_taht:24,s_kugu:44,s_agacev:32,s_donme:38,s_gokkusagi:54,s_inek:30,s_saat:25,s_tavus:38,s_anit:36},duzY=k=>k==='toprakyol'||k==='tasyol';
 const iz=(k,dk)=>{let o;if(k==='d'){const n=duzY(dk)?2:Math.max(1,Math.ceil(2*(DW[dk]||16)/KR-.35));o=[n,duzY(dk)?2:Math.ceil(n/2),0,duzY(dk)?0:-2]}else o=OLC[k]||OLC[k[0]];return[o[0]*KR/2,o[1]*KR/2,o[2],o[3]]};
 const _p0={};function P0(k){if(_p0[k])return _p0[k];const t=k.startsWith('t:')?+k.slice(2):-1,m=t>=0&&t<NP?pc0(t):YER0[k];if(!m)return null;const[,,ox,oy]=iz(k);return _p0[k]=[m[0]-ox,m[1]-oy]}
@@ -2862,6 +2864,18 @@ function bahceTasi(f){const agac=k=>/^u:/.test(k),agil=k=>/^p:/.test(k);for(cons
  const engel=[...H,...agaclar],p=P0('restoran'),ceza=(x,y)=>engel.reduce((c,o)=>c+(TMI(o.k)&&y>o.y&&y-o.y<140&&Math.abs(o.x-x)<120?60:0),0),r=bos('restoran',...p,null,f,0,H.filter(o=>!o.d).concat(agaclar))?p:enBos('restoran',0,...p,f,[...engel,...ileri],ceza)||enBos('restoran',0,...p,f,engel)||p,R=yap('restoran',...r);
  const yeni=[...agaclar,R],D=[...sabit,...yeni],sus=[],kay=[];for(const o of yeni)yerYaz(f,o);for(const o of H){if(!o.d&&!agil(o.k))continue;if(yeni.every(n=>aralik(n.x,n.y,n.i,o)>=-1))D.push(o);else(o.d?sus:kay).push(o)}
  for(const o of kay){const b=enBos(o.k,0,o.x,o.y,f,[...D,...ileri])||enBos(o.k,0,o.x,o.y,f,D);if(b){f.yer[o.k]=b;D.push(yap(o.k,...b))}}susKay(f,D,sus)}
+
+/* 31 Aralık 2026 düzeni, her çiftlikte bir kez: ambar evin eski yerine geçer, ev (mutfak) atölyelerin yanına gelir, atölyeler açılış sırasıyla dizilir.
+   Yeni yerde duran ne varsa en yakın boş yere kayar, süs sığmazsa depoya girer. Aynı kayıt her telefonda aynı sonucu verir. */
+function binaDiz(f){const ON=['ambar',...BSIRA];for(const k of ON)delete f.yer[k];const H=nesne(f),D=[],kay=[],sus=[],ileri=[],oncelik=o=>ON.includes(o.k)?0:TMI(o.k)?1:f.yer[o.k]?2:3;for(let i=f.land;i<NP;i++)ileri.push(yap('t:'+i,...pc0(i)));
+ // atölyenin arkasında kalana dokunmak zordur: o da kayar
+ const arka=(x,y,w)=>D.some(n=>ON.includes(n.k)&&Math.abs(n.x+n.i[2]-x)<n.i[0]+w*.5&&n.y+n.i[3]>y&&n.y+n.i[3]-y<120);
+ for(const o of H.filter(o=>!o.d).sort((a,b)=>oncelik(a)-oncelik(b)))(bos(o.k,o.x,o.y,null,f,0,D)&&!(o.k[0]!=='u'&&!ON.includes(o.k)&&arka(o.x+o.i[2],o.y+o.i[3],o.i[0]))?D:kay).push(o);
+ const ceza=(x,y)=>(yolda(x,y,40,YOLVAR)?400:0)+(arka(x,y,40)?400:0),sD=H.filter(o=>o.d&&!duzY(o.d.k));
+ for(const o of kay){const b=enBos(o.k,0,o.x,o.y,f,[...D,...kay.filter(q=>q!==o&&!D.some(z=>z.k===q.k)),...ileri,...sD],ceza)||enBos(o.k,0,o.x,o.y,f,D);if(b){const n=yap(o.k,...b);yerYaz(f,n);D.push(n)}}
+ // güneydeki yeni atölyeler kendi yerlerini aralarında sıraya göre paylaşır
+ const G=D.filter(o=>BSIRA2.includes(o.k)),Y=G.map(o=>[o.x,o.y]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);G.sort((a,b)=>BSIRA2.indexOf(a.k)-BSIRA2.indexOf(b.k)).forEach((o,i)=>{[o.x,o.y]=Y[i];yerYaz(f,o)});
+ for(const o of H)if(o.d)(D.every(n=>n.d||aralik(n.x,n.y,n.i,o)>=-1)?D:sus).push(o);susKay(f,D,sus)}
 
 /* ---- derleme: tarlalar ve binalar yerinde kalır; ağaçlar gölün sağındaki bahçede, ağıllar bir arada düz sıraya girer.
    Rastgelelik yok: aynı çiftlik her telefonda aynı biçimde derlenir. ---- */
@@ -2940,9 +2954,11 @@ const ay=()=>new Date().getMonth()+1,kisMi=()=>S.set.kar&&[12,1,2].includes(ay()
 function hava(){const d=new Date(),t=d.getDate()*24+d.getHours()+d.getMonth()*744,q=Math.abs((Math.sin(t*127.1)*43758.5)%1);if(kisMi())return q<.6?'kar':'';if(!S.set.kar)return'';return q<.13&&d.getMinutes()<25?'yagmur':''}
 const kiyi=x=>262+Math.sin(x*.0105)*11+Math.sin(x*.027+1)*5;
 /* hazır toprak yollar: hepsi birbirine ve ana yola bağlanır. Restoranın yolu, restoran yerinden oynatılınca kalkar. */
-const YP0=[[[600,540],[600,584],[984,584]],[[816,540],[816,584]],[[720,584],[720,706]],[[720,960],[720,1215]],[[720,985],[984,985]],[[984,345],[984,1200]],[[984,724],[1806,724],[1806,1215]],[[984,904],[1806,904]],[[800,1240],[800,1404],[860,1404]],[[1416,1240],[1416,1556]]],YPR=[[384,1124],[384,1215]];
+const YP0=[[[600,540],[600,584],[984,584]],[[720,584],[720,706]],[[720,960],[720,1215]],[[720,985],[984,985]],[[984,345],[984,1200]],[[984,724],[1806,724],[1806,1215]],[[984,904],[1806,904]],[[800,1240],[800,1404],[860,1404]],[[1416,1556],[1416,1120]],[[1356,1120],[1806,1120]]],YPR=[[384,1124],[384,1215]];
 /* güney çayırı açılınca bahçenin yolu son sıraya kadar uzar */
-const YPB=[[1416,1540],[1416,1700]],YOLLAR=(s=S)=>[...YP0,...(s?.yer?.restoran?[]:[YPR]),...(s?.ar?.guney?[YPB]:[])];
+const YPB=[[1416,1540],[1416,1700]],/* atölyelerin kapısından sokağa inen kısa yollar: bina yerinden oynatılınca kalkar */
+ YPK=BSIRA.filter(k=>k!=='b:tatlici').map(k=>{const[x,y]=YER0[k];return[k,[[x,y+34],[x,y===616?724:y===832?904:1120]]]}),ypkVar=(k,s)=>!s?.yer?.[k]&&!(k==='b:kuruyemis'&&s?.lv<YENI_LV),yolImza=(s=S)=>YPK.map(q=>ypkVar(q[0],s)?1:0).join('')+(s.yer.restoran?0:1)+(s.ar.guney?1:0),
+ YOLLAR=(s=S)=>[...YP0,...YPK.filter(q=>ypkVar(q[0],s)).map(q=>q[1]),...(s?.yer?.restoran?[]:[YPR]),...(s?.ar?.guney?[YPB]:[])];
 const yolda=(x,y,q=27,s=S)=>y>1182&&y<1272||s.set.yol&&YOLLAR(s).some(l=>l.some((b,i)=>{if(!i)return 0;const a=l[i-1],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.min(1,Math.max(0,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)<q}));
 let AG=[];
 /* çiftliğin iki yanındaki komşu tarlalar: yalnız görüntü */
@@ -2989,7 +3005,7 @@ function meydan(){const R=(x,y,w,h,r)=>{const p=new Path2D();p.roundRect(x,y,w,h
  const tas=(x,y)=>ser('ztas'+(sr()*3&2),x,y+2,.62+sr()*.12);{const T2=[];for(let x=268;x<=792;x+=13)T2.push([x,266]),(x<466||x>594)&&T2.push([x,1231]);for(let y=324;y<=1172;y+=11)T2.push([208,y],[852,y]);for(const[x,y,a]of[[268,324,Math.PI],[792,324,1.5*Math.PI],[792,1172,0],[268,1172,.5*Math.PI]])for(let i=1;i<7;i++){const b=a+i/7*Math.PI/2;T2.push([x+Math.cos(b)*60,y+Math.sin(b)*(y<700?58:59)])}for(let y=1238;y<1262;y+=11)T2.push([466,y],[594,y]);T2.sort((a,b)=>a[1]-b[1]).forEach(p=>tas(...p))}
  serit('zyol',1252,CW);
  for(let i=0;i<240;i++){const x=sr()*CW,y=230+sr()*1180;if(x>190&&x<870&&y>246&&y<1262||y>1246&&y<1358)continue;const q=sr();q<.6?ser('zot'+(sr()*3|0),x,y,.55+sr()*.4):!KIS?ser('zcic'+(sr()*4|0),x,y,.55+sr()*.25):q<.75&&ser('zkar'+i%3,x,y,.4+sr()*.4)}}
-function mkGround(){_yolN=YOLLAR().length;_s=7;KIS=kisMi()?1:0;for(const k in SP)delete SP[k];for(const k in _u)if(/^(b_|n_barn|d_|a_|ev|tezgah|tekne|arazi)/.test(k))delete _u[k];carsiG=null;mkGlow();ormanKur();
+function mkGround(){_yolN=yolImza();_s=7;KIS=kisMi()?1:0;for(const k in SP)delete SP[k];for(const k in _u)if(/^(b_|n_barn|d_|a_|ev|tezgah|tekne|arazi)/.test(k))delete _u[k];carsiG=null;mkGlow();ormanKur();
  const s=gS,c=document.createElement('canvas');c.width=W*s;c.height=H*s;G=c.getContext('2d');G.scale(s,s);const kara=d=>{let p=`M0 ${kiyi(0)+d}`;for(let x=40;x<=W;x+=40)p+=`L${x} ${kiyi(x)+d}`;return p+`V${H}H0Z`};
  if(zeminVar()){arazi();ground=c;degisti();return}
  G.fillStyle=LG(0,0,0,120,'#8fd9f0','#dff5f3');G.fillRect(0,0,W,130);E(1010,58,30,30,'#fff3c4');
@@ -3077,12 +3093,12 @@ const kzCiz=(t,kz,a)=>{const f=!a&&kz.go&&!still.matches?1+(kz.t*8|0)%4:0,kr=!kz
 
 /* oyuncunun döşediği yol karoları: aralarında ya da hazır yolla aralarında küçük boşluk kalırsa ara karoyla birleşir. Yalnız çizimdir, kayda girmez */
 let _ybK='',_ybL=[];
-function yolBag(){const L=S.decor.filter(d=>duzY(d.k)),h=L.map(d=>d.k[0]+d.x+','+d.y).join()+YOLLAR().length+S.set.yol;if(h===_ybK)return _ybL;_ybK=h;_ybL=[];const u=(a,b)=>[Math.abs(a.x-b.x),Math.abs(a.y-b.y)],deg=(a,b)=>{const[x,y]=u(a,b);return x<=50&&y<=50&&(x<40||y<40)};
+function yolBag(){const L=S.decor.filter(d=>duzY(d.k)),h=L.map(d=>d.k[0]+d.x+','+d.y).join()+yolImza()+S.set.yol;if(h===_ybK)return _ybL;_ybK=h;_ybL=[];const u=(a,b)=>[Math.abs(a.x-b.x),Math.abs(a.y-b.y)],deg=(a,b)=>{const[x,y]=u(a,b);return x<=50&&y<=50&&(x<40||y<40)};
  for(let i=0;i<L.length;i++)for(let j=0;j<i;j++){const a=L[i],b=L[j],[x,y]=u(a,b);if(x>74||y>74||x>50&&y>50||deg(a,b)||L.some(c=>c!==a&&c!==b&&deg(a,c)&&deg(b,c)))continue;_ybL.push({k:a.k,x:(a.x+b.x)/2,y:(a.y+b.y)/2})}
  for(const d of L){const e=(px,py,yari)=>{const x=px-d.x,y=py-d.y,m=Math.hypot(x,y),b=m-24-yari;if(b>0&&b<=26)_ybL.push({k:d.k,x:d.x+x/m*(b+4),y:d.y+y/m*(b+4)})};e(d.x,1227,37);
   if(S.set.yol)for(const l of YOLLAR())for(let i=1;i<l.length;i++){const[a,b]=[l[i-1],l[i]],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((d.x-a[0])*dx+(d.y-a[1])*dy)/(dx*dx+dy*dy)));e(a[0]+t*dx,a[1]+t*dy,15)}}
  return _ybL}
-let _yolN=0;function cizAna(ms){if((_yolN!==YOLLAR().length||koyGk!==koyCan()+'_'+KIS)&&!tut)mkGround();const t=ms/1000,q=still.matches?0:1,T=now(),x0=wx(0),y0=wy(0),x1=wx(vw),y1=wy(vh);
+let _yolN=0;function cizAna(ms){if((_yolN!==yolImza()||koyGk!==koyCan()+'_'+KIS)&&!tut)mkGround();const t=ms/1000,q=still.matches?0:1,T=now(),x0=wx(0),y0=wy(0),x1=wx(vw),y1=wy(vh);
  X.drawImage(ground,0,0,W,H);
  if(q&&y0<290){X.strokeStyle='rgba(255,255,255,.55)';X.lineWidth=1.8;X.lineCap='round';X.beginPath();for(let i=0;i<54;i++){const x=(i*211+t*(5+i%4)*2)%W,y=142+(i*37)%104,w=(10+(i%5)*5)*(.55+.45*Math.sin(t*1.3+i));if(x>x0-40&&x<x1){X.moveTo(x,y);X.lineTo(x+Math.max(2,w),y)}}X.stroke();X.strokeStyle='rgba(255,255,255,.75)';X.lineWidth=3;X.beginPath();for(let x=Math.max(0,x0-20),i=0;x<Math.min(W,x1+20);x+=14,i++){const y=kiyi(x)-6+Math.sin(t*1.1+x*.01)*4;i?X.lineTo(x,y):X.moveTo(x,y)}X.stroke()}
  if(q&&(y0<250||y1>1330&&y0<1480)){X.fillStyle='#fff';for(let i=0;i<40;i++){const a=Math.sin(t*1.7+i*1.9);if(a<.55)continue;const g2=i%4===0,x=g2?1010+Math.cos(i*2.1)*120:(i*337)%W,y=g2?1406+Math.sin(i*2.1)*44:150+(i*53)%90,z=(a-.55)*8;X.globalAlpha=(a-.55)*2;X.beginPath();X.moveTo(x,y-z);X.quadraticCurveTo(x,y,x+z,y);X.quadraticCurveTo(x,y,x,y+z);X.quadraticCurveTo(x,y,x-z,y);X.quadraticCurveTo(x,y,x,y-z);X.fill()}X.globalAlpha=1}
@@ -3433,7 +3449,7 @@ const dagGit=()=>go(DAG_YER[0],DAG_YER[1]-120);
    st = {k kod, t taban, n tabanın sıra numarası, b gönderilmekte olan yazma}. Taban, S'nin türediği hâldir.
    st her zaman S ile AYNI yazmada saklanır (sakla); ikisi ayrı düşerse fark yanlış hesaplanır ve emek silinir.
    Oyun S'yi yerinde değiştirir; gönderilen hâl bu yüzden gerçek kopyadır. */
-const ORTAK_SURUM=21; // ürün, hayvan, kıyafet, tarif gibi içerik ya da kayıt biçimi değişince artır: eski sürümlü telefon yazmayı bırakır
+const ORTAK_SURUM=22; // ürün, hayvan, kıyafet, tarif gibi içerik ya da kayıt biçimi değişince artır: eski sürümlü telefon yazmayı bırakır
 function kimlikOku(m){const q=new URLSearchParams((/#(\S+)/.exec(String(m||''))||[])[1]||''),k=q.get('c')||'',b=q.get('ben');return/^[\w-]{20,80}$/.test(k)&&/^[12]$/.test(b||'')?{k,ben:+b}:null}
 function esitleyici({db,kimlik,cihaz,ilk,al,sakla,koy,temiz=o=>o,yedek=()=>true,mesgul=()=>false,katil=()=>true,oyuncuGeldi=()=>{},durum=()=>{},getir=(...a)=>fetch(...a),Kaynak=globalThis.EventSource,gecikme=1000,ara=1000,tekrar=4000,sure=15000,sessiz=75000}){
  const YOL=db+'/c/'+kimlik.k,BOS={k:kimlik.k,t:null,n:0,b:null},kopya=o=>JSON.parse(JSON.stringify(o)),yid=()=>yeniKimlik()+yeniKimlik(),puan=o=>toplamPuan(derece(o),o.xp);
@@ -3654,8 +3670,8 @@ function geriEkle(h){GERI.push(h);if(GERI.length>30)GERI.shift();geriDugme()}
 function geriDugme(){const b=$('duzg');if(b)b.disabled=!GERI.length}
 function geriAl(){const h=GERI.pop();geriDugme();if(!h)return;const o=JSON.parse(h);S.yer=o.y;for(const[i,k,x,y]of o.d){const d=S.decor.find(d=>d.i===i);if(d){d.x=x;d.y=y}else if(S.env[k]>0){if(!--S.env[k])delete S.env[k];S.decor.push({k,x,y,i})}}degisti();snd('ek');save();hud()}
 
-function derle(){const h=yerHali();if(!tertiple(S))return bad('Bu kadar eşyaya yer yetmedi. Yeni bir arazi açıp tekrar dene.');degisti();if(yerHali()===h)return toast('Çiftliğin zaten derli toplu.');geriEkle(h);try{localStorage.setItem('ciftlik_yer2',h)}catch{}snd('ok');flush();hud();const[x,y]=pos('u:seftali:1');go(x-80,y+40,Math.max(.7,zmin));return true}
-try{const h=localStorage.getItem('ciftlik_yer2');if(h)GERI.push(h)}catch{}
+function derle(){const h=yerHali();if(!tertiple(S))return bad('Bu kadar eşyaya yer yetmedi. Yeni bir arazi açıp tekrar dene.');degisti();if(yerHali()===h)return toast('Çiftliğin zaten derli toplu.');geriEkle(h);try{localStorage.setItem('ciftlik_yer3',h)}catch{}snd('ok');flush();hud();const[x,y]=pos('u:seftali:1');go(x-80,y+40,Math.max(.7,zmin));return true}
+try{const h=localStorage.getItem('ciftlik_yer3');if(h)GERI.push(h)}catch{}
 $('duzg').onclick=()=>{birak(1);geriAl()};$('duzd').onclick=()=>{birak(1);if(derle())toast('Derlendi. Beğenmezsen Geri al’a bas.')};
 /* ---------- Arayüz ---------- */
 function dirty(){save();gsync();hud();if(sheet)render();if(!$('seeds').hidden)seedlist()}

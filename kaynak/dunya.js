@@ -11,9 +11,11 @@ const ay=()=>new Date().getMonth()+1,kisMi=()=>S.set.kar&&[12,1,2].includes(ay()
 function hava(){const d=new Date(),t=d.getDate()*24+d.getHours()+d.getMonth()*744,q=Math.abs((Math.sin(t*127.1)*43758.5)%1);if(kisMi())return q<.6?'kar':'';if(!S.set.kar)return'';return q<.13&&d.getMinutes()<25?'yagmur':''}
 const kiyi=x=>262+Math.sin(x*.0105)*11+Math.sin(x*.027+1)*5;
 /* hazır toprak yollar: hepsi birbirine ve ana yola bağlanır. Restoranın yolu, restoran yerinden oynatılınca kalkar. */
-const YP0=[[[600,540],[600,584],[984,584]],[[816,540],[816,584]],[[720,584],[720,706]],[[720,960],[720,1215]],[[720,985],[984,985]],[[984,345],[984,1200]],[[984,724],[1806,724],[1806,1215]],[[984,904],[1806,904]],[[800,1240],[800,1404],[860,1404]],[[1416,1240],[1416,1556]]],YPR=[[384,1124],[384,1215]];
+const YP0=[[[600,540],[600,584],[984,584]],[[720,584],[720,706]],[[720,960],[720,1215]],[[720,985],[984,985]],[[984,345],[984,1200]],[[984,724],[1806,724],[1806,1215]],[[984,904],[1806,904]],[[800,1240],[800,1404],[860,1404]],[[1416,1556],[1416,1120]],[[1356,1120],[1806,1120]]],YPR=[[384,1124],[384,1215]];
 /* güney çayırı açılınca bahçenin yolu son sıraya kadar uzar */
-const YPB=[[1416,1540],[1416,1700]],YOLLAR=(s=S)=>[...YP0,...(s?.yer?.restoran?[]:[YPR]),...(s?.ar?.guney?[YPB]:[])];
+const YPB=[[1416,1540],[1416,1700]],/* atölyelerin kapısından sokağa inen kısa yollar: bina yerinden oynatılınca kalkar */
+ YPK=BSIRA.filter(k=>k!=='b:tatlici').map(k=>{const[x,y]=YER0[k];return[k,[[x,y+34],[x,y===616?724:y===832?904:1120]]]}),ypkVar=(k,s)=>!s?.yer?.[k]&&!(k==='b:kuruyemis'&&s?.lv<YENI_LV),yolImza=(s=S)=>YPK.map(q=>ypkVar(q[0],s)?1:0).join('')+(s.yer.restoran?0:1)+(s.ar.guney?1:0),
+ YOLLAR=(s=S)=>[...YP0,...YPK.filter(q=>ypkVar(q[0],s)).map(q=>q[1]),...(s?.yer?.restoran?[]:[YPR]),...(s?.ar?.guney?[YPB]:[])];
 const yolda=(x,y,q=27,s=S)=>y>1182&&y<1272||s.set.yol&&YOLLAR(s).some(l=>l.some((b,i)=>{if(!i)return 0;const a=l[i-1],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.min(1,Math.max(0,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)<q}));
 let AG=[];
 /* çiftliğin iki yanındaki komşu tarlalar: yalnız görüntü */
@@ -60,7 +62,7 @@ function meydan(){const R=(x,y,w,h,r)=>{const p=new Path2D();p.roundRect(x,y,w,h
  const tas=(x,y)=>ser('ztas'+(sr()*3&2),x,y+2,.62+sr()*.12);{const T2=[];for(let x=268;x<=792;x+=13)T2.push([x,266]),(x<466||x>594)&&T2.push([x,1231]);for(let y=324;y<=1172;y+=11)T2.push([208,y],[852,y]);for(const[x,y,a]of[[268,324,Math.PI],[792,324,1.5*Math.PI],[792,1172,0],[268,1172,.5*Math.PI]])for(let i=1;i<7;i++){const b=a+i/7*Math.PI/2;T2.push([x+Math.cos(b)*60,y+Math.sin(b)*(y<700?58:59)])}for(let y=1238;y<1262;y+=11)T2.push([466,y],[594,y]);T2.sort((a,b)=>a[1]-b[1]).forEach(p=>tas(...p))}
  serit('zyol',1252,CW);
  for(let i=0;i<240;i++){const x=sr()*CW,y=230+sr()*1180;if(x>190&&x<870&&y>246&&y<1262||y>1246&&y<1358)continue;const q=sr();q<.6?ser('zot'+(sr()*3|0),x,y,.55+sr()*.4):!KIS?ser('zcic'+(sr()*4|0),x,y,.55+sr()*.25):q<.75&&ser('zkar'+i%3,x,y,.4+sr()*.4)}}
-function mkGround(){_yolN=YOLLAR().length;_s=7;KIS=kisMi()?1:0;for(const k in SP)delete SP[k];for(const k in _u)if(/^(b_|n_barn|d_|a_|ev|tezgah|tekne|arazi)/.test(k))delete _u[k];carsiG=null;mkGlow();ormanKur();
+function mkGround(){_yolN=yolImza();_s=7;KIS=kisMi()?1:0;for(const k in SP)delete SP[k];for(const k in _u)if(/^(b_|n_barn|d_|a_|ev|tezgah|tekne|arazi)/.test(k))delete _u[k];carsiG=null;mkGlow();ormanKur();
  const s=gS,c=document.createElement('canvas');c.width=W*s;c.height=H*s;G=c.getContext('2d');G.scale(s,s);const kara=d=>{let p=`M0 ${kiyi(0)+d}`;for(let x=40;x<=W;x+=40)p+=`L${x} ${kiyi(x)+d}`;return p+`V${H}H0Z`};
  if(zeminVar()){arazi();ground=c;degisti();return}
  G.fillStyle=LG(0,0,0,120,'#8fd9f0','#dff5f3');G.fillRect(0,0,W,130);E(1010,58,30,30,'#fff3c4');
@@ -148,12 +150,12 @@ const kzCiz=(t,kz,a)=>{const f=!a&&kz.go&&!still.matches?1+(kz.t*8|0)%4:0,kr=!kz
 
 /* oyuncunun döşediği yol karoları: aralarında ya da hazır yolla aralarında küçük boşluk kalırsa ara karoyla birleşir. Yalnız çizimdir, kayda girmez */
 let _ybK='',_ybL=[];
-function yolBag(){const L=S.decor.filter(d=>duzY(d.k)),h=L.map(d=>d.k[0]+d.x+','+d.y).join()+YOLLAR().length+S.set.yol;if(h===_ybK)return _ybL;_ybK=h;_ybL=[];const u=(a,b)=>[Math.abs(a.x-b.x),Math.abs(a.y-b.y)],deg=(a,b)=>{const[x,y]=u(a,b);return x<=50&&y<=50&&(x<40||y<40)};
+function yolBag(){const L=S.decor.filter(d=>duzY(d.k)),h=L.map(d=>d.k[0]+d.x+','+d.y).join()+yolImza()+S.set.yol;if(h===_ybK)return _ybL;_ybK=h;_ybL=[];const u=(a,b)=>[Math.abs(a.x-b.x),Math.abs(a.y-b.y)],deg=(a,b)=>{const[x,y]=u(a,b);return x<=50&&y<=50&&(x<40||y<40)};
  for(let i=0;i<L.length;i++)for(let j=0;j<i;j++){const a=L[i],b=L[j],[x,y]=u(a,b);if(x>74||y>74||x>50&&y>50||deg(a,b)||L.some(c=>c!==a&&c!==b&&deg(a,c)&&deg(b,c)))continue;_ybL.push({k:a.k,x:(a.x+b.x)/2,y:(a.y+b.y)/2})}
  for(const d of L){const e=(px,py,yari)=>{const x=px-d.x,y=py-d.y,m=Math.hypot(x,y),b=m-24-yari;if(b>0&&b<=26)_ybL.push({k:d.k,x:d.x+x/m*(b+4),y:d.y+y/m*(b+4)})};e(d.x,1227,37);
   if(S.set.yol)for(const l of YOLLAR())for(let i=1;i<l.length;i++){const[a,b]=[l[i-1],l[i]],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((d.x-a[0])*dx+(d.y-a[1])*dy)/(dx*dx+dy*dy)));e(a[0]+t*dx,a[1]+t*dy,15)}}
  return _ybL}
-let _yolN=0;function cizAna(ms){if((_yolN!==YOLLAR().length||koyGk!==koyCan()+'_'+KIS)&&!tut)mkGround();const t=ms/1000,q=still.matches?0:1,T=now(),x0=wx(0),y0=wy(0),x1=wx(vw),y1=wy(vh);
+let _yolN=0;function cizAna(ms){if((_yolN!==yolImza()||koyGk!==koyCan()+'_'+KIS)&&!tut)mkGround();const t=ms/1000,q=still.matches?0:1,T=now(),x0=wx(0),y0=wy(0),x1=wx(vw),y1=wy(vh);
  X.drawImage(ground,0,0,W,H);
  if(q&&y0<290){X.strokeStyle='rgba(255,255,255,.55)';X.lineWidth=1.8;X.lineCap='round';X.beginPath();for(let i=0;i<54;i++){const x=(i*211+t*(5+i%4)*2)%W,y=142+(i*37)%104,w=(10+(i%5)*5)*(.55+.45*Math.sin(t*1.3+i));if(x>x0-40&&x<x1){X.moveTo(x,y);X.lineTo(x+Math.max(2,w),y)}}X.stroke();X.strokeStyle='rgba(255,255,255,.75)';X.lineWidth=3;X.beginPath();for(let x=Math.max(0,x0-20),i=0;x<Math.min(W,x1+20);x+=14,i++){const y=kiyi(x)-6+Math.sin(t*1.1+x*.01)*4;i?X.lineTo(x,y):X.moveTo(x,y)}X.stroke()}
  if(q&&(y0<250||y1>1330&&y0<1480)){X.fillStyle='#fff';for(let i=0;i<40;i++){const a=Math.sin(t*1.7+i*1.9);if(a<.55)continue;const g2=i%4===0,x=g2?1010+Math.cos(i*2.1)*120:(i*337)%W,y=g2?1406+Math.sin(i*2.1)*44:150+(i*53)%90,z=(a-.55)*8;X.globalAlpha=(a-.55)*2;X.beginPath();X.moveTo(x,y-z);X.quadraticCurveTo(x,y,x+z,y);X.quadraticCurveTo(x,y,x,y+z);X.quadraticCurveTo(x,y,x-z,y);X.quadraticCurveTo(x,y,x,y-z);X.fill()}X.globalAlpha=1}

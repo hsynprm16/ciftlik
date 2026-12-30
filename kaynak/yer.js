@@ -3,10 +3,12 @@
 const KR=24,GX=240,GY=448,TK=2*KR;
 const BK=b=>b==='mutfak'?'ev':'b:'+b,D0=['ev','ambar','posta','pano','tezgah','cark','tabela','kuyu','depo','restoran'];
 /* hazır yerler: ayak izinin ortası */
-const YER0={ev:[600,484],ambar:[816,484],posta:[708,556],pano:[660,1156],tezgah:[1080,1144],cark:[1200,1156],tabela:[792,1156],kuyu:[564,760],depo:[564,856],restoran:[384,1084],
- 'b:firin':[1116,616],'b:sut':[1308,616],'b:recel':[1500,616],'b:tatlici':[1692,616],'b:degirmen':[1116,832],'b:dokuma':[1308,832],'b:sabun':[1500,832],'b:serbetci':[1692,832],'b:kuruyemis':[1116,1744],'b:kahveci':[1308,1744],'b:gubrelik':[1692,1048],
- 'p:tavuk':[504,664],'p:inek':[888,664],'p:koyun':[888,1072],'p:keci':[1104,976],'p:tiftik':[1296,976],'p:manda':[1488,976],
- 'b:takici':[3690,1069],'b:pastane':[1500,1744],'b:firin2':[1692,1744],'b:mutfak2':[1116,1864],'b:sut2':[1308,1864],'b:recel2':[1500,1864],'b:dokuma2':[1692,1864],
+/* atölyeler açılış sırasıyla: üç sıra ana yolun kuzeyinde, 30. seviyeden sonrakiler güneyde. Ev mutfaktır, onlarla durur. */
+const BSIRA=['b:firin','ev','b:sut','b:recel','b:dokuma','b:gubrelik','b:degirmen','b:sabun','b:tatlici','b:serbetci','b:kuruyemis'],BSIRA2=['b:firin2','b:mutfak2','b:kahveci','b:sut2','b:recel2','b:pastane','b:dokuma2'];
+const YER0={ambar:[600,484],posta:[708,556],pano:[660,1156],tezgah:[1080,1144],cark:[1200,1156],tabela:[792,1156],kuyu:[564,760],depo:[564,856],restoran:[384,1084],
+ 'b:firin':[1116,616],ev:[1308,616],'b:sut':[1500,616],'b:recel':[1692,616],'b:dokuma':[1116,832],'b:gubrelik':[1308,832],'b:degirmen':[1500,832],'b:sabun':[1692,832],'b:tatlici':[1308,1048],'b:serbetci':[1500,1048],'b:kuruyemis':[1692,1048],
+ 'p:tavuk':[504,664],'p:inek':[888,664],'p:koyun':[888,1072],'p:keci':[1104,976],'p:tiftik':[336,664],'p:manda':[816,496],
+ 'b:takici':[3690,1069],'b:firin2':[1116,1744],'b:mutfak2':[1308,1744],'b:kahveci':[1500,1744],'b:sut2':[1692,1744],'b:recel2':[1116,1864],'b:pastane':[1308,1864],'b:dokuma2':[1500,1864],
  'p:tavuk2':[336,1624],'p:kaz':[504,1624],'p:inek2':[672,1624],'p:alpaka':[840,1624],'p:koyun2':[336,1768],'p:ipekbocegi':[504,1768],'p:keci2':[672,1768]};
 /* meyve bahçesi gölün sağında: üç sütun, dört sıra; ilk sütunun sağından toprak yol iner. Her ağacın kendi yeri var, son iki yer boş. */
 const BAHCE=[1324,1396,1468,1540].flatMap(y=>[1224,1464,1680].map(x=>[x,y])),AGSIRA=['elma','zeytin','seftali','kiraz','limon','nar','ceviz','findik','incir','ari','ayva','dut','badem'],ESKI_AG=10;
@@ -18,7 +20,7 @@ AGSIRA.slice(0,ESKI_AG).forEach((g,j)=>{for(let i=3;i<5;i++)YER0[`u:${g}:${i}`]=
 AGSIRA.forEach((g,j)=>{for(let i=j<ESKI_AG?5:0;i<8;i++)YER0[`u:${g}:${i}`]=j<ESKI_AG?[1224+j*72,1324+i*72]:[1896+(j-ESKI_AG)*72,1324+i*72]});
 const pc0=i=>i<NP1?[648+i%4*TK,736+(i/4|0)*TK]:[288+(i-NP1)%10*TK,1360+((i-NP1)/10|0)*TK];
 /* ayak izi: yarı en, yarı boy, çapaya göre ortası */
-const OLC={ev:[6,3,-13,-41],ambar:[6,3,2,-38],posta:[1,1,0,-2],pano:[3,1,0,-4],tezgah:[4,2,0,-6],cark:[2,1,0,-4],tabela:[4,1,0,-2],kuyu:[3,2,0,-4],depo:[3,2,0,-4],restoran:[8,3,0,10],b:[7,4,0,-27],p:[6,4,0,0],u:[2,1,0,-2],t:[2,2,0,0]};
+const OLC={ev:[7,4,-13,-53],ambar:[6,3,2,-38],posta:[1,1,0,-2],pano:[3,1,0,-4],tezgah:[4,2,0,-6],cark:[2,1,0,-4],tabela:[4,1,0,-2],kuyu:[3,2,0,-4],depo:[3,2,0,-4],restoran:[8,3,0,10],b:[7,4,0,-27],p:[6,4,0,0],u:[2,1,0,-2],t:[2,2,0,0]};
 const DW={cit:20,piknik:30,kameriye:38,cesme:31,kuyu:21,gulkemer:25,salincak:28,hamak:34,bank:24,lale:20,ortanca:19,balya:27,araba:38,traktor:38,balon:18,s_horoz:24,s_taht:24,s_kugu:44,s_agacev:32,s_donme:38,s_gokkusagi:54,s_inek:30,s_saat:25,s_tavus:38,s_anit:36},duzY=k=>k==='toprakyol'||k==='tasyol';
 const iz=(k,dk)=>{let o;if(k==='d'){const n=duzY(dk)?2:Math.max(1,Math.ceil(2*(DW[dk]||16)/KR-.35));o=[n,duzY(dk)?2:Math.ceil(n/2),0,duzY(dk)?0:-2]}else o=OLC[k]||OLC[k[0]];return[o[0]*KR/2,o[1]*KR/2,o[2],o[3]]};
 const _p0={};function P0(k){if(_p0[k])return _p0[k];const t=k.startsWith('t:')?+k.slice(2):-1,m=t>=0&&t<NP?pc0(t):YER0[k];if(!m)return null;const[,,ox,oy]=iz(k);return _p0[k]=[m[0]-ox,m[1]-oy]}
@@ -85,6 +87,18 @@ function bahceTasi(f){const agac=k=>/^u:/.test(k),agil=k=>/^p:/.test(k);for(cons
  const engel=[...H,...agaclar],p=P0('restoran'),ceza=(x,y)=>engel.reduce((c,o)=>c+(TMI(o.k)&&y>o.y&&y-o.y<140&&Math.abs(o.x-x)<120?60:0),0),r=bos('restoran',...p,null,f,0,H.filter(o=>!o.d).concat(agaclar))?p:enBos('restoran',0,...p,f,[...engel,...ileri],ceza)||enBos('restoran',0,...p,f,engel)||p,R=yap('restoran',...r);
  const yeni=[...agaclar,R],D=[...sabit,...yeni],sus=[],kay=[];for(const o of yeni)yerYaz(f,o);for(const o of H){if(!o.d&&!agil(o.k))continue;if(yeni.every(n=>aralik(n.x,n.y,n.i,o)>=-1))D.push(o);else(o.d?sus:kay).push(o)}
  for(const o of kay){const b=enBos(o.k,0,o.x,o.y,f,[...D,...ileri])||enBos(o.k,0,o.x,o.y,f,D);if(b){f.yer[o.k]=b;D.push(yap(o.k,...b))}}susKay(f,D,sus)}
+
+/* 31 Aralık 2026 düzeni, her çiftlikte bir kez: ambar evin eski yerine geçer, ev (mutfak) atölyelerin yanına gelir, atölyeler açılış sırasıyla dizilir.
+   Yeni yerde duran ne varsa en yakın boş yere kayar, süs sığmazsa depoya girer. Aynı kayıt her telefonda aynı sonucu verir. */
+function binaDiz(f){const ON=['ambar',...BSIRA];for(const k of ON)delete f.yer[k];const H=nesne(f),D=[],kay=[],sus=[],ileri=[],oncelik=o=>ON.includes(o.k)?0:TMI(o.k)?1:f.yer[o.k]?2:3;for(let i=f.land;i<NP;i++)ileri.push(yap('t:'+i,...pc0(i)));
+ // atölyenin arkasında kalana dokunmak zordur: o da kayar
+ const arka=(x,y,w)=>D.some(n=>ON.includes(n.k)&&Math.abs(n.x+n.i[2]-x)<n.i[0]+w*.5&&n.y+n.i[3]>y&&n.y+n.i[3]-y<120);
+ for(const o of H.filter(o=>!o.d).sort((a,b)=>oncelik(a)-oncelik(b)))(bos(o.k,o.x,o.y,null,f,0,D)&&!(o.k[0]!=='u'&&!ON.includes(o.k)&&arka(o.x+o.i[2],o.y+o.i[3],o.i[0]))?D:kay).push(o);
+ const ceza=(x,y)=>(yolda(x,y,40,YOLVAR)?400:0)+(arka(x,y,40)?400:0),sD=H.filter(o=>o.d&&!duzY(o.d.k));
+ for(const o of kay){const b=enBos(o.k,0,o.x,o.y,f,[...D,...kay.filter(q=>q!==o&&!D.some(z=>z.k===q.k)),...ileri,...sD],ceza)||enBos(o.k,0,o.x,o.y,f,D);if(b){const n=yap(o.k,...b);yerYaz(f,n);D.push(n)}}
+ // güneydeki yeni atölyeler kendi yerlerini aralarında sıraya göre paylaşır
+ const G=D.filter(o=>BSIRA2.includes(o.k)),Y=G.map(o=>[o.x,o.y]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);G.sort((a,b)=>BSIRA2.indexOf(a.k)-BSIRA2.indexOf(b.k)).forEach((o,i)=>{[o.x,o.y]=Y[i];yerYaz(f,o)});
+ for(const o of H)if(o.d)(D.every(n=>n.d||aralik(n.x,n.y,n.i,o)>=-1)?D:sus).push(o);susKay(f,D,sus)}
 
 /* ---- derleme: tarlalar ve binalar yerinde kalır; ağaçlar gölün sağındaki bahçede, ağıllar bir arada düz sıraya girer.
    Rastgelelik yok: aynı çiftlik her telefonda aynı biçimde derlenir. ---- */

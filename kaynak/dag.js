@@ -1,7 +1,7 @@
 /* ---------- Dağ: haritanın en sağında kendiliğinden cevher çıkarır. Eski madenin yerine geçti; kazma, enerji ve kat inme geri gelmez ----------
    Kurallar burada, sayfaya dokunmaz. Kayıt s.ks.da: k kademe (0: açılmadı), t son toplanan saatin anı, s bugüne dek toplanan saat.
    Vagondaki cevher kayda yazılmaz: geçen saatlerin numarasından ksH ile bulunur, her telefonda aynıdır. */
-const DAG_LV=10,DAG_C=4000,DAG_K=5,DAG_YC=[9000,22000,45000,80000],DAG_DEG=[90,170,280,420,600],DAG_SA=8;
+const DAG_LV=10,DAG_C=4000,DAG_K=5,DAG_YC=[9000,20000,36000,56000],DAG_DEG=[90,170,280,420,600],DAG_SA=8;
 const dagVar=(s=S)=>s.ks.da.k>0,cevherAcik=(k,s=S)=>s.ks.da.k>=CEVHER[k][2],dagEn=(s=S)=>DAG_SA+2*aletSev('fener',s);
 /* bir saatte çıkan cevherin değeri: kazma her kademede yüzde 15 artırır */
 const dagDeger=(s=S,k=s.ks.da.k)=>k?DAG_DEG[k-1]*(1+.15*aletSev('kazma',s)):0;

@@ -13,7 +13,7 @@ const kiyi=x=>262+Math.sin(x*.0105)*11+Math.sin(x*.027+1)*5;
 /* hazır toprak yollar: hepsi birbirine ve ana yola bağlanır. Restoranın yolu, restoran yerinden oynatılınca kalkar. */
 const YP0=[[[600,540],[600,584],[984,584]],[[816,540],[816,584]],[[720,584],[720,706]],[[720,960],[720,1215]],[[720,985],[984,985]],[[984,345],[984,1200]],[[984,724],[1806,724],[1806,1215]],[[984,904],[1806,904]],[[800,1240],[800,1404],[860,1404]],[[1416,1240],[1416,1556]]],YPR=[[384,1124],[384,1215]];
 /* güney çayırı açılınca bahçenin yolu son sıraya kadar uzar */
-const YPB=[[1416,1540],[1416,1700]],YOLLAR=(s=S)=>[...YP0,...(s?.yer?.restoran?[]:[YPR]),...(s?.ar?.guney?[YPB]:[])];
+const YPB=[[1416,1540],[1416,1930]],YOLLAR=(s=S)=>[...YP0,...(s?.yer?.restoran?[]:[YPR]),...(s?.ar?.guney?[YPB]:[])];
 const yolda=(x,y,q=27,s=S)=>y>1182&&y<1272||s.set.yol&&YOLLAR(s).some(l=>l.some((b,i)=>{if(!i)return 0;const a=l[i-1],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.min(1,Math.max(0,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)<q}));
 let AG=[];
 /* çiftliğin iki yanındaki komşu tarlalar: yalnız görüntü */

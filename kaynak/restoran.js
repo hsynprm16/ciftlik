@@ -10,9 +10,9 @@ const rafaGirer=k=>!!IT[k]&&(RS_HAM.has(k)||!!FISH[k]||yemekMi(k)||['recel','sut
 const RS_KAT=1.3,RS_SAAT=100,RS_ESKN=30;
 /* geliştirmeler: v her kademedeki değer, c bir sonraki kademenin fiyatı */
 const RSG={
-raf:{n:'Raflar',ik:'yg_dolap',v:[4,5,6,7,8,9,10],c:[3000,7000,15000,30000,55000,90000],oz:v=>`Aynı anda ${v} çeşit satılır.`,so:v=>`${v} raf`},
-adet:{n:'Tepsiler',ik:'restoran',v:[10,15,20,30,40,50],c:[2500,6000,14000,30000,60000],oz:v=>`Her raf ${v} tane alır.`,so:v=>`${v} tane`},
-hiz:{n:'Işıklı tabela',ik:'yg_tabela',v:[1,1.25,1.5,1.8,2.1,2.5],c:[4000,10000,22000,45000,85000],oz:v=>v>1?`Müşteriler yüzde ${Math.round(v*100-100)} daha sık uğrar.`:'Müşteriler daha sık uğrar, raflar çabuk satılır.',so:v=>`yüzde ${Math.round(v*100-100)} hızlı`}};
+raf:{n:'Raflar',ik:'yg_dolap',v:[4,5,6,7,8,9,10],c:[3000,6000,11000,18000,26000,35000],oz:v=>`Aynı anda ${v} çeşit satılır.`,so:v=>`${v} raf`},
+adet:{n:'Tepsiler',ik:'restoran',v:[10,15,20,30,40,50],c:[2500,5000,10000,18000,28000],oz:v=>`Her raf ${v} tane alır.`,so:v=>`${v} tane`},
+hiz:{n:'Işıklı tabela',ik:'yg_tabela',v:[1,1.25,1.5,1.8,2.1,2.5],c:[4000,9000,17000,26000,38000],oz:v=>v>1?`Müşteriler yüzde ${Math.round(v*100-100)} daha sık uğrar.`:'Müşteriler daha sık uğrar, raflar çabuk satılır.',so:v=>`yüzde ${Math.round(v*100-100)} hızlı`}};
 const rsKad=(k,s=S)=>k==='hiz'?s.ks.rs.hz.length:s.ks.rs.g[k]||0,rsVal=(k,s=S)=>RSG[k].v[Math.min(rsKad(k,s),RSG[k].c.length)];
 const rsFiyat=(s,k)=>Math.max(1,Math.round(degeri(k)*RS_KAT*(1+aletKat('semaver',s)))),rsSure=k=>Math.max(1,Math.round(degeri(k)*RS_KAT/RS_SAAT*SA));
 /* a ile b arasında geçen süre, tabelanın o anki hızıyla çarpılmış */
@@ -66,4 +66,7 @@ function rsGeri(o){const r=o?.ks?.rs;if(!r||typeof r!=='object'||r.v3)return 0;l
  for(const k in RSE.mn)if(r.mn?.[k])a+=RSE.mn[k][0];for(const k in RSE.g){const C=!r.fy&&RSE.ge[k]||RSE.g[k];for(let i=0;i<Math.min(num(r.g?.[k])|0,C.length);i++)a+=C[i]}
  const yl=[0,150,600,2000,5000].filter(p=>num(r.p)+140*dek>=p).length,bah=1+.02*yl+.02*dek+.02*Math.min(5,num(r.g?.konfor)|0)+[0,.06,.12,.2][Math.min(3,num(o.ks.al?.semaver)|0)],M=Object.keys(RSE.mn);
  for(const k in obj(r.st)){const n=num(r.st[k],0,9999)|0,m=RSE.mn[k];if(n&&(m||IT[k]))a+=n*Math.round((m?Object.entries(m[1]).reduce((t,[i,c])=>t+degeri(i)*c,0)*.12*(1.67+.25*M.indexOf(k)/(M.length-1)):degeri(k)*1.7)*bah)}return a+Math.round(num(r.ka))}
+/* Ocak 2027'de lokanta ve dağ geliştirmeleri ucuzladı: daha önce alınanların farkı bir kez geri verilir (kayıtta fy). Madenden bedava gelen dağ için kayıt zaten o.ks.da'sızdır. */
+const FY_ESKI={raf:[3000,7000,15000,30000,55000,90000],adet:[2500,6000,14000,30000,60000],hiz:[4000,10000,22000,45000,85000],dag:[9000,22000,45000,80000]};
+function fiyatFark(o){if(!o||o.fy>=1)return 0;const r=o.ks?.rs,f=(E,Y,n)=>E.slice(0,num(n)|0).reduce((a,c,i)=>a+c-Y[i],0);return(r?.v3?f(FY_ESKI.raf,RSG.raf.c,r.g?.raf)+f(FY_ESKI.adet,RSG.adet.c,r.g?.adet)+f(FY_ESKI.hiz,RSG.hiz.c,arr(r.hz).length):0)+f(FY_ESKI.dag,DAG_YC,num(o.ks?.da?.k)-1)}
 for(const[k,b]of[['restoran','kahvalti'],...Object.keys(RSG).map(k=>[RSG[k].ik,'onar'])])IC[k]??=IC[b]||IC.hediye;

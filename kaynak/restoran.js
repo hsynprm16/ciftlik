@@ -7,14 +7,15 @@ const yemekMi=k=>/^(dondurma|kavundondurma|maras|vanilyadondurma)$/.test(k)||['f
 const RS_HAM=new Set(['havuc','domates','misir','cilek','kabak','patates','biber','karpuz','sogan','uzum','ahududu','enginar','patlican','kavun','yumurta','sut','kecisut','mandasut','bal','elma','zeytin','seftali','kiraz','nar','limon','ceviz','findik','incir','ayva','dut','badem']);
 /* rafa konabilen: yemekler, reçel ve süthane ürünleri, meyve, sebze, balık */
 const rafaGirer=k=>!!IT[k]&&(RS_HAM.has(k)||!!FISH[k]||yemekMi(k)||['recel','sut'].includes(RC[k]?.b));
-const RS_KAT=1.3,RS_SAAT=100,RS_ESKN=30;
+const RS_KAT=1.3,RS_SAAT=150,RS_US=.85,RS_ESKN=30;
 /* geliştirmeler: v her kademedeki değer, c bir sonraki kademenin fiyatı */
 const RSG={
 raf:{n:'Raflar',ik:'yg_dolap',v:[4,5,6,7,8,9,10],c:[3000,6000,11000,18000,26000,35000],oz:v=>`Aynı anda ${v} çeşit satılır.`,so:v=>`${v} raf`},
 adet:{n:'Tepsiler',ik:'restoran',v:[10,15,20,30,40,50],c:[2500,5000,10000,18000,28000],oz:v=>`Her raf ${v} tane alır.`,so:v=>`${v} tane`},
 hiz:{n:'Işıklı tabela',ik:'yg_tabela',v:[1,1.25,1.5,1.8,2.1,2.5],c:[4000,9000,17000,26000,38000],oz:v=>v>1?`Müşteriler yüzde ${Math.round(v*100-100)} daha sık uğrar.`:'Müşteriler daha sık uğrar, raflar çabuk satılır.',so:v=>`yüzde ${Math.round(v*100-100)} hızlı`}};
 const rsKad=(k,s=S)=>k==='hiz'?s.ks.rs.hz.length:s.ks.rs.g[k]||0,rsVal=(k,s=S)=>RSG[k].v[Math.min(rsKad(k,s),RSG[k].c.length)];
-const rsFiyat=(s,k)=>Math.max(1,Math.round(degeri(k)*RS_KAT*(1+aletKat('semaver',s)))),rsSure=k=>Math.max(1,Math.round(degeri(k)*RS_KAT/RS_SAAT*SA));
+const rsFiyat=(s,k)=>Math.max(1,Math.round(degeri(k)*RS_KAT*(1+aletKat('semaver',s)))),/* bir tanenin satış süresi: raf saatte 150 altın kazandırır; bir saatten uzun sürecek pahalı ürünün süresi kısaltılır */
+ rsSure=k=>{const h=degeri(k)*RS_KAT/RS_SAAT;return Math.max(1,Math.round((h>1?h**RS_US:h)*SA))};
 /* a ile b arasında geçen süre, tabelanın o anki hızıyla çarpılmış */
 const rsAkan=(r,a,b)=>{let w=0,p=a;for(let j=0;p<b;j++){const e=r.hz[j]??Infinity;if(e<=p)continue;const q=Math.min(b,e);w+=(q-p)*RSG.hiz.v[Math.min(j,RSG.hiz.c.length)];p=q}return w};
 const rsSatilan=(r,q,t)=>Math.min(q.n,Math.max(q.al,Math.floor((rsAkan(r,q.s,t)+1e-3)/q.d)));
@@ -39,7 +40,7 @@ function rsGelF(s,k,t){const d=RSG[k];if(!d||!ksVar('restoran',s))return false;c
 /* ---- kayıt ---- */
 const rsBosK=()=>({v3:1,r:[],esk:[],g:{},hz:[]}),rsGecis=r=>r?.v3?{...rsBosK(),...r}:rsBosK();
 const rsIkram=(s,t)=>{s.ks.rs.r=[{i:'ikram',k:'corba',n:10,s:t,d:rsSure('corba'),f:rsFiyat(s,'corba'),al:0}]};
-function rsTemiz(o){const r=rsGecis(o),f=rsBosK(),gor=new Set(),oku=(q,z)=>{if(!q||typeof q.i!=='string'||!q.i||q.i.length>20||gor.has(q.i)||!rafaGirer(q.k))return null;gor.add(q.i);const n=num(q.n,0,1e6)|0,p={i:q.i,k:q.k,n,al:Math.min(z?1e6:n,num(q.al,0,1e6)|0),f:num(q.f,1,1e6)|0};return z?{...p,z:num(q.z)}:{...p,s:num(q.s),d:Math.max(1,num(q.d,1,1e10))}};
+function rsTemiz(o){const r=rsGecis(o),f=rsBosK(),gor=new Set(),oku=(q,z)=>{if(!q||typeof q.i!=='string'||!q.i||q.i.length>20||gor.has(q.i)||!rafaGirer(q.k))return null;gor.add(q.i);const n=num(q.n,0,1e6)|0,p={i:q.i,k:q.k,n,al:Math.min(z?1e6:n,num(q.al,0,1e6)|0),f:num(q.f,1,1e6)|0};return z?{...p,z:num(q.z)}:{...p,s:num(q.s),d:Math.min(rsSure(q.k),Math.max(1,num(q.d,1,1e10)))}};
  for(const q of arr(r.r).slice(0,40)){const p=oku(q);if(p&&p.n>p.al)f.r.push(p)}for(const q of arr(r.esk).slice(-RS_ESKN)){const p=oku(q,1);if(p)f.esk.push(p)}
  for(const k of['raf','adet']){const n=num(r.g?.[k],0,RSG[k].c.length)|0;if(n)f.g[k]=n}f.hz=arr(r.hz).map(n=>num(n)).filter(n=>n>0).slice(0,RSG.hiz.c.length).sort((a,b)=>a-b);return f}
 /* T, Y, U: üç kaydın tamamı (ks'leri hazır). Ürünün sayısı korunur: ne satılan iki kez ödenir, ne geri alınan çoğalır. */

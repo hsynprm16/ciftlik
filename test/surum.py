@@ -2,7 +2,7 @@
 # Önce yayındaki index.html ve resim/*.bin bir klasöre konur: OYUN_ESKI=klasör/index.html python test/surum.py
 from ortam import *
 os.environ.pop('OYUN_ESKI',None) # yalnız sunucu eski sayfayı versin
-ALAN=['coin','inci','xp','lv','land','store','ar','an','bl','pet','gar','decor','env','plots','us','kt','do','ko','mz','cap','sd']
+ALAN=['coin','inci','xp','lv','land','store','ar','an','bl','pet','gar','plots','us','kt','do','ko','mz','cap','sd']
 al=lambda s:{k:s.evaluate("k=>JSON.parse(JSON.stringify(__t.S[k]??null))",k) for k in ALAN}
 no=lambda s:s.evaluate("()=>__t.surumNo")
 def hazir(s):s.wait_for_function('window.__t&&__t.S');kapat(s)
@@ -12,13 +12,14 @@ S.orders=[];S.te=null;S.tr=null;Object.assign(S.ks,{b:{maden:1,atolye:1,restoran
 try:
   with sync_playwright() as p:
     b=p.webkit.launch();a=ac(b,f'/#c={KOD}&ben=1',kayitYap(b,26,54321));eski=no(a);olana(lambda:a.locator('#orte').is_visible(),'kurma düğmesi görünür',20);a.locator('#orte').click(timeout=9000);olana(lambda:db()['kayit'],'yayındaki sürümde ortak çiftlik kurulur');kapat(a)
-    a.evaluate(KUR);olana(lambda:'dz1' in json.dumps(db()['kayit']),'dolu kayıt ortak çiftliğe yazılır');o=al(a);ESKI_RS=a.evaluate("()=>!__t.S.ks.rs.v3");ESKI_FY=a.evaluate("()=>__t.S.fy||0") # fy: lokanta ve dağ ucuzlamasının farkı verildi mi
+    a.evaluate(KUR);olana(lambda:'dz1' in json.dumps(db()['kayit']),'dolu kayıt ortak çiftliğe yazılır');o=al(a);SUS=a.evaluate("()=>__t.S.decor.length+Object.values(__t.S.env).reduce((x,y)=>x+y,0)");ESKI_RS=a.evaluate("()=>!__t.S.ks.rs.v3");ESKI_FY=a.evaluate("()=>__t.S.fy||0") # fy: lokanta ve dağ ucuzlamasının farkı verildi mi
     a.context.add_cookies([{'name':'yeni','value':'1','url':U}]);a.reload();hazir(a);tamam(no(a)>=eski,f'sürüm {eski} -> {no(a)}');n=al(a)
     iade=8000 if ESKI_RS else 3000 if not ESKI_FY else 0;o['coin']+=iade;tamam(a.evaluate("()=>__t.S.ks.rs.v3")==1 and S(a,'ks.b.restoran')==1,f'lokanta kurulu, eski restorana ödenen {iade} altın geri verildi')
     # madenli kayıt: usta atölyesi takıcıya, kesedeki takı ambara, inilen kat dağ kademesine döner
     if 'takici' not in o['bl']:
         tamam(bool(n['bl'].pop('takici',None)),'usta atölyesi olan oyuncunun takıcısı kurulu gelir');tamam(n['store'].pop('kolye',0)==1,'kesedeki takı ambara geçer');tamam(S(a,'ks.da.k')==2,'dokuzuncu kattaki maden ikinci kademe dağ olur')
     for k in ALAN:tamam(n[k]==o[k],k+' aynı kaldı'+('' if n[k]==o[k] else f' {str(o[k])[:200]} -> {str(n[k])[:200]}'))
+    tamam(a.evaluate("()=>__t.S.decor.length+Object.values(__t.S.env).reduce((x,y)=>x+y,0)")==SUS and 'dz1' in a.evaluate("()=>__t.S.decor.map(d=>d.i)"),'süsler kaybolmaz')
     k=a.evaluate("()=>JSON.parse(JSON.stringify(__t.S.ks))");tamam(k['cv']=={'bakir':14,'altinc':3} and k['al']=={'kazma':1,'sulama':2},'cevher ve aletler aynı kaldı')
     a.evaluate("()=>{__t.S.coin+=11;__t.dirty();__t.flush()}");olana(lambda:(json.loads(db()['kayit']['j']) if isinstance(db()['kayit'],dict) else {}).get('coin')==o['coin']+11,'yeni sürüm ortak kayda yazar')
     CIK and a.screenshot(path=CIK/'surum.png');tamam(not hatalar,'konsolda hata yok '+str(hatalar[:3]));print(len(gecen),'geçti');b.close()

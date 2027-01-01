@@ -2,7 +2,7 @@
    Kurallar burada, sayfaya dokunmaz: adı F ile biten işlevler verilen kaydı (s) değiştirir, sonucu döndürür.
    Kayıt s.ks: b kurulan binalar, cv cevherler, da dağ, al alet kademeleri, rs lokanta, pn pansiyon (o oda, s ağırlanan tur), cl çalışanlar */
 const KSB={ // seviye, fiyat, haritadaki yer
-restoran:{n:'Lokanta',lv:14,c:15000,h:'Çiftliğinin kendi lokantası. Raflara yiyecek koyarsın, kendiliğinden satılır, para kasada birikir. Acele yok, kimse küsmez.'},
+restoran:{n:'Marketin',lv:14,c:15000,h:'Çiftliğinin kendi marketi. Raflara yiyecek koyarsın, kendiliğinden satılır, para kasada birikir. Acele yok, kimse küsmez.'},
 buro:{n:'İş bürosu',lv:16,c:12000,at:[3490,1604],h:'Bakıcı ve aşçı burada iş arıyor. Çalıştıkça ustalaşırlar.'},
 pansiyon:{n:'Göl pansiyonu',lv:18,c:25000,at:[4255,1945],h:'Göl kenarında altı odalı bir ev. Odaları tek tek aç, misafirleri kendi ürünlerinle ağırla.'}};
 /* köy haritasındakiler */
@@ -24,7 +24,7 @@ orak:{ad:['Keskin orak','Gümüş orak','Hızlı orak'],oz:['Tek dokunuş 3 olgu
 tencere:{ad:['Bakır tencere','Çelik tencere','Altın tencere'],oz:['Yemekler yüzde 10 daha çabuk pişer.','Yemekler yüzde 18 daha çabuk pişer.','Yemekler yüzde 25 daha çabuk pişer.'],m:[{bakir:12},{demir:16,komur:16},{altinc:12,zumrut:3}]},
 terazi:{ad:['Bakır terazi','Gümüş terazi','Altın terazi'],oz:['Siparişler yüzde 3 fazla öder.','Siparişler yüzde 6 fazla öder.','Siparişler yüzde 10 fazla öder.'],m:[{bakir:10,demir:4},{gumus:12,demir:8},{altinc:14,elmas:1}]},
 olta:{ad:['Sağlam olta','Gümüş olta','Altın olta'],oz:['Üç balıktan biri çift gelir.','Üç balıktan ikisi çift gelir.','Her balık çift gelir.'],m:[{demir:5,bakir:5},{gumus:8,ametist:2},{altinc:8,yakut:2}]},
-semaver:{ad:['Bakır semaver','Gümüş semaver','Altın semaver'],oz:['Lokantanın fiyatı ve pansiyonun ücreti yüzde 6 artar.','Lokantanın fiyatı ve pansiyonun ücreti yüzde 12 artar.','Lokantanın fiyatı ve pansiyonun ücreti yüzde 20 artar.'],m:[{bakir:14,komur:10},{gumus:12,bakir:16},{altinc:14,zumrut:4}]},
+semaver:{ad:['Bakır semaver','Gümüş semaver','Altın semaver'],oz:['Marketinin fiyatı ve pansiyonun ücreti yüzde 6 artar.','Marketinin fiyatı ve pansiyonun ücreti yüzde 12 artar.','Marketinin fiyatı ve pansiyonun ücreti yüzde 20 artar.'],m:[{bakir:14,komur:10},{gumus:12,bakir:16},{altinc:14,zumrut:4}]},
 fener:{ad:['Bakır fener','Gümüş fener','Kristal fener'],oz:['Dağın vagonu 10 saatlik cevher alır.','Dağın vagonu 12 saatlik cevher alır.','Dağın vagonu 14 saatlik cevher alır.'],m:[{bakir:5,komur:8},{gumus:6,ametist:3},{ametist:8,elmas:1}]}};
 const aletSev=(k,s=S)=>s.ks.al[k]||0,ALN={sulama:[0,4,12,60],orak:[0,3,10,60]};
 const aletKat=(k,s=S)=>({terazi:[1,1.03,1.06,1.1],tencere:[1,.9,.82,.75],semaver:[0,.06,.12,.2],olta:[0,.34,.67,1]})[k][aletSev(k,s)];

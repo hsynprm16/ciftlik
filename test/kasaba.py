@@ -31,7 +31,7 @@ try:
      dur(a,"()=>{for(const c in __t.ks.CEVHER)__t.S.ks.cv[c]=60;__t.openS('cook','takici')}");bekle(.4);gor(a,'takilar');k0=S(a,'ks.cv.bakir');a.locator('[data-a=ck][data-v=bilezik]').click();tamam(S(a,'ks.cv.bakir')<k0,'takı cevheri keseden düşer');dur(a,"()=>{__t.S.bl.takici.q[0].e=1;__t.dirty()}");a.locator('[data-a=col]').click();tamam(S(a,'store.bilezik')==41,'takı ambara girer')
      a.locator('[data-a=tkt][data-v="2"]').click();bekle(.3);gor(a,'cevher-sat');n0=S(a,'coin');a.locator('[data-a=kcs]').first.click();tamam(S(a,'coin')>n0,'cevher satılır');dur(a,"()=>{__t.S.ks.cv={};__t.openS('cook','takici')}");a.locator('[data-r=bilezik] [data-a=kay]').first.click();olana(lambda:dur(a,"()=>__t.sheet")=='kdag','eksik cevhere dokununca dağa gidilir',5);dur(a,"()=>__t.closeS()")
      git(a,'koy');gor(a,'koy')
-     for y in('buro','pansiyon'):
+     for y in('pansiyon',):
          q=dur(a,"y=>__t.ks.KSB[y].at",y);dur(a,"([x,y])=>{__t.kamDur();__t.bak(x,y,1);__t.tapKoy(x,y-20)}",q);
          for i in range(6): # önünden köylü geçiyorsa geçmesi beklenir
              if dur(a,"()=>__t.sheet")!='kdost':break
@@ -54,11 +54,12 @@ try:
      for k in('sulama','orak','sulama','orak','sulama','orak','tencere'):
          dur(a,"()=>{for(const c in __t.ks.CEVHER)__t.S.ks.cv[c]=60;__t.openS('kalet',0)}");a.locator(f'[data-a=kal][data-v={k}]').click();bekle(.15);k=='tencere' and gor(a,'alet-hazir');temiz(a)
      tamam(S(a,'ks.al.sulama')==3 and S(a,'ks.al.orak')==3,'aletler son kademeye çıkar');tamam(dur(a,"()=>__t.ks.sureR('ekmek')<__t.DATA().RC.ekmek.t"),'tencere pişirmeyi kısaltır')
-     dur(a,"()=>__t.ks.ksAc('buro')");bekle(.3);gor(a,'buro')
-     for k in('bakici','asci'):a.locator(f'[data-a=kis][data-v="{k}:3"]').click();tamam(dur(a,"k=>!!__t.S.ks.cl[k]",k),'işe girer: '+k)
-     dur(a,"()=>{for(const k in __t.S.ks.cl)__t.S.ks.cl[k].t-=5*36e5;__t.dirty();__t.openS('kburo')}");bekle(.3);gor(a,'buro-sepet');n=a.locator('[data-a=ksp]').count();tamam(n==1,'bakıcının sepeti birikir')
-     for i in range(1):a.locator('[data-a=ksp]').first.click()
-     tamam(a.locator('[data-a=ksp]').count()==0,'sepetler boşalır '+a.evaluate("()=>document.body.innerText.slice(-300)+JSON.stringify([__t.S.ks.cl,__t.S.cap,Object.values(__t.S.store).reduce((a,b)=>a+b),Date.now()])")[-420:].replace(chr(10),' ')*bool(a.locator('[data-a=ksp]').count()));dur(a,"()=>__t.closeS()");olana(lambda:dur(c,"()=>Object.keys(__t.S.ks.cl).length")==2,'çalışanlar ikinci telefonda da görünür',10);bekle(.6);dur(a,"()=>{__t.bak(3490,1640);__t.kamDur();__t.zum(.62)}");gor(a,'buro-onu')
+     # kaldırılan iş bürosu hiçbir yerde görünmez; lunaparkta günde bir tur atılır, ödülü iki telefonda bir kez sayılır
+     tamam(dur(a,"()=>!__t.ks.KSB.buro&&!('cl'in __t.S.ks)&&!__t.DATA().V.includes('kburo')"),'iş bürosu yok')
+     dur(a,"()=>{__t.S.lv=30;for(const y of['firin','klinik','lunapark'])for(const i of[0,1,2]){for(const k in __t.IT)__t.S.store[k]=40;for(const k in __t.ihtiyac(y,i))__t.kyVer(y,k,999)}__t.dirty()}");tamam(dur(a,"()=>['firin','klinik','lunapark'].every(y=>__t.kazanc(y))"),'fırın, klinik ve lunapark onarılır');olana(lambda:dur(c,"()=>__t.kazanc('lunapark')")==1,'ikinci telefonda da onarılmış görünür',12);temiz(a);temiz(c)
+     dur(a,"()=>__t.closeS()");dur(a,"()=>{__t.kamDur();__t.bak(3522,2010,1);__t.tapKoy(3580,2040)}");olana(lambda:dur(a,"()=>__t.sheet")=='kyer','lunaparka dokununca penceresi açılır',8);bekle(.6);gor(a,'lunapark-pencere')
+     olana(lambda:S(a,'coin')==S(c,'coin'),'altınlar eşit',12);n0=S(a,'coin');i0=S(a,'inci');a.locator('[data-v=kluna]').click();tamam(S(a,'coin')-n0==1000 and S(a,'inci')-i0==1,f"tur altın ve inci verir {S(a,'coin')-n0}");tamam(dur(a,"()=>__t.lunaDon()"),'dönme dolap hızlanır');bekle(.8);gor(a,'lunapark-tur');dur(a,"()=>__t.openS('kyer','lunapark')");tamam(a.locator('[data-v=kluna]:disabled').count()==1,'günde bir tur')
+     dur(a,"()=>__t.closeS()");olana(lambda:S(c,'coin')==n0+1000 and bool(S(c,'dg.luna')),'tur ikinci telefonda da bir kez sayılır',12);dur(a,"()=>{__t.bak(3490,1640);__t.kamDur();__t.zum(.62)}");bekle(.4);gor(a,'firin-onu')
      # iki telefon aynı vagonu boşaltır: cevher bir kez sayılır
      olana(lambda:dur(c,"()=>__t.ks.dagSaat(__t.S,Date.now())")==4,'dolan vagon ikinci telefonda da görünür',12)
      top="()=>Object.values(__t.S.ks.cv).reduce((a,b)=>a+b,0)";olana(lambda:dur(a,top)==dur(c,top),'keseler eşit',10);t0=dur(a,top);dur(a,"()=>__t.ks.dagTopla()");t1=dur(a,top);dur(c,"()=>__t.ks.dagTopla()")
@@ -68,6 +69,6 @@ try:
      tamam(dur(a,"()=>typeof __t.water")=='function','sulama kancası var');tamam(dur(a,"()=>__t.S.plots.slice(0,__t.S.land).every(p=>p.w)"),'altın sulama kabı bütün tarlaları sular');bekle(.4);gor(a,'tarla-sulandi')
      dur(a,"()=>{const S=__t.S;for(let i=0;i<S.land;i++)S.plots[i].e=1;__t.boya(3)}");tamam(dur(a,"()=>__t.S.plots.slice(0,__t.S.land).every(p=>!p)"),'hızlı orak bütün ekinleri biçer');bekle(.4);gor(a,'tarla-bicildi')
      olana(lambda:dur(c,"()=>!!__t.S.ks.al.orak"),'aletler ikinci telefonda da var',10)
-    a.reload();a.wait_for_function('window.__t&&__t.S');temiz(a);tamam(dur(a,"()=>Object.keys(__t.S.ks.b).length")==3,'yeniden açınca kasaba durur')
+    a.reload();a.wait_for_function('window.__t&&__t.S');temiz(a);tamam(dur(a,"()=>Object.keys(__t.S.ks.b).length")==2,'yeniden açınca kasaba durur')
     tamam(not hatalar,'konsolda hata yok '+str(hatalar[:3]));print(len(gecen),'geçti');b.close()
 finally:sun.kill()

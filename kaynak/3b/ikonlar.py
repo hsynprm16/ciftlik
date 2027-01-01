@@ -355,11 +355,18 @@ def _():
 def yildizF(r,k,ic=.5):p=[(cos(pi/2+i*pi/5)*r*(1 if i%2==0 else ic),sin(pi/2+i*pi/5)*r*(1 if i%2==0 else ic)-.15) for i in range(10)];levha(p,mat(k,.28,.04,parla=.8),-.4,.35,.3);parilti(F(-.55,.55,.4),.15)
 ik('xp',0)(lambda:(yildizF(2.95,'#1f8f8d'),levha([(cos(pi/2+i*pi/5)*1.75*(1 if i%2==0 else .5),sin(pi/2+i*pi/5)*1.75*(1 if i%2==0 else .5)-.12) for i in range(10)],mat('#4fc0ba',.3),.2,.5,.12)));ik('yildiz',0)(lambda:yildizF(2.95,'#ffc233'))
 ik('su',0)(lambda:(torna([(.05,-2.4)]+[(1.8*cos(t),-.7+1.75*sin(t)) for t in[-1.3+i*.17 for i in range(10)]]+[(1.35,.75),(.7,1.75),(.05,2.8)],mat('#3aa5e0',.1,.05,parla=1),M=K@Matrix.Rotation(-pi/2,3,'X'),n=40),kF(F(-.75,-.7,1.35),(.2,.55,.1),mat('#fff',.2,0,isik=.7),(0,0,.3))))
-@ik('n_shop',-2.2)
+def dukkanS(x,y,W,H,k,d,kp,yon=1):
+    """küçük dükkân: şeritli dalgalı tente, vitrin, yuvarlak tabela"""
+    kP(x-W,x+W,y-1,y+1,0,H,mat(d,.6,.04),.12);kP(x-W-.12,x+W+.12,y-1.1,y+1.1,H-.1,H+.22,BE(),.08);kP(x-W+.1,x+W-.1,y-.9,y+.95,H+.15,H+.62,KIR(k),.14);kP(x-W-.05,x+W+.05,y-1.02,y+1.08,0,.3,mat('#b9a58c',.8,.08),.06)
+    u=x-yon*W*.5;kP(u-W*.3,u+W*.3,y+.98,y+1.12,.28,1.95,mat(kp,.5),.07);kP(u-W*.19,u+W*.19,y+1.08,y+1.16,1.05,1.75,CAM('#bfe9f5'),.05);u=x+yon*W*.44;kP(u-W*.44,u+W*.44,y+.98,y+1.12,.72,1.95,BE(),.06);kP(u-W*.36,u+W*.36,y+1.06,y+1.16,.84,1.85,mat('#ffe9b0',.25,isik=.35),.04)
+    n=5 if W<1.6 else 7;w=(2*W+.5)/n
+    for i in range(n):
+        q=x-W-.25+(i+.5)*w;v=[P(q+a*w/2,y+.95+b,H-.18-c+(.07 if a==0 else 0)) for b,c in((0,0),(.45,.22),(.95,.62)) for a in(-1,0,1)]+[P(q-w/2*.98,y+1.94,H-.98),P(q,y+1.98,H-1.16),P(q+w/2*.98,y+1.94,H-.98)];me=bpy.data.meshes.new('t');me.from_pydata(v,[],[(j*3+u,j*3+u+1,j*3+u+4,j*3+u+3) for j in range(3) for u in(0,1)]);me.update();[setattr(p,'use_smooth',True) for p in me.polygons];koy(me,Matrix(),KIR(k) if i%2==0 else BE()).modifiers.new('s','SOLIDIFY').thickness=.12
+@ik('n_shop',-2.35)
 def _():
-    kP(-2.3,2.3,-1,1.0,0,3.4,BE(),.12);kP(-1.7,-.4,1.0,1.12,.1,2.3,mat('#14696b'),.06);kP(.1,1.8,1.0,1.12,.9,2.3,CAM('#8fd3ea'),.06);n=6
-    for i in range(n):x=-2.7+(i+.5)*.9;m=[KIR('#e4475c'),BE()][i%2];kutuP(P(x,1.1,3.8),(.45,.95,.14),m,.08,0,(-.55,0,0));kureP(P(x,1.92,3.15),(.45,.16,.5),m)
-    kP(-2.6,2.6,-1.1,.5,4.0,4.35,KIR('#c22f44'),.12)
+    dukkanS(0,0,2.3,3.5,'#e4475c','#fff3dc','#14696b');silindir(P(0,1.0,4.6),P(0,1.3,4.6),.92,BE(),None,.05);halka(P(0,1.3,4.6),.9,.13,ALT(),yonM()@Matrix.Rotation(pi/2,3,'X'),40);kP(-.42,.42,1.3,1.45,4.1,4.75,KIR('#1f9a90'),.1);halka(P(0,1.4,4.75),.25,.07,KIR('#14696b'),yonM()@Matrix.Rotation(pi/2,3,'X'),20,0,pi)
+    from dukkanlar import bitki
+    bitki(-2.45,1.9,.5);[kure(P(.62+i*.44,1.24,1.06),.2,mat(c,.35,parla=.6),alt=2) for i,c in enumerate(('#e4475c','#ffb03a','#5bab4d'))]
 @ik('n_barn',-2.2)
 def _():
     pr=[(-2.2,0),(2.2,0),(2.2,2.7),(1.45,4.2),(0,5.1),(-1.45,4.2),(-2.2,2.7)];import bmesh
@@ -373,7 +380,18 @@ ik('n_set',0)(lambda:(levha([(cos(a)*r,sin(a)*r) for i in range(8) for a,r in((i
 def kutuHed(k='#e4475c',k2='#ffc233'):
     n0=len(S.objects);kP(-1.8,1.8,-1.6,1.6,0,2.7,KIR(k),.12);kP(-2.0,2.0,-1.8,1.8,2.5,3.3,KIR(k),.12);b=mat(k2,.3,.04,parla=.7);kP(-.35,.35,-1.83,1.83,0,3.36,b,.05);kP(-2.03,2.03,-.35,.35,0,3.36,b,.05);[halka(P(q*.75,0,3.85),.62,.2,b,yonM()@Matrix.Rotation(pi/2,3,'X')@Matrix.Rotation(q*.4,3,'Z'),n=24) for q in(-1,1)];kure(P(0,0,3.6),.34,b);kaydir(n0,Matrix.Rotation(-.5,4,'Z'))
 ik('hediye',-2.2)(kutuHed);ik('paket',-2.2)(lambda:kutuHed('#1f9a90','#ffd6e0'))
-ik('inci',0)(lambda:(kure((0,0,0),2.35,mat('#f3e9f7',.12,.04,.5,parla=1),alt=4),parilti(F(-.8,.9,2.2),.35)))
+@ik('inci',0)
+def _():
+    # açık istiridye kabuğu içinde parlak inci
+    o=Vector((0,-1.5,0));p=[]
+    for i in range(7):
+        a=.12+(i+.5)*(pi-.24)/7
+        for q in range(-4,5):b=a+q*(pi-.24)/7/9;r=3.55+.38*cos(q/4*pi/2)+(.25 if 1<i<5 else 0)-(.35 if i in(0,6) else 0);p.append((cos(b)*r*.86,-1.5+sin(b)*r))
+    levha(p+[(-.9,-1.9),(.9,-1.9)],mat('#ff9db8',.35,.04,parla=.7),-.8,-.35,.14)
+    for i in range(7):a=.12+(i+.5)*(pi-.24)/7;u=F(cos(a)*.86,sin(a));kF(F(0,-1.5,-.3)+u*2.1,(.36,1.55,.22),mat('#ffc6d6',.35,.04,parla=.7),(0,0,a-pi/2),3)
+    kF(F(0,-1.75,.1),(2.1,.85,.8),mat('#ff86a6',.35,.05,parla=.7));[kF(F((i-2)*.76,-1.78-.05*abs(i-2),.78-.12*abs(i-2)),(.25,.55,.14),mat('#ffc4d4',.4),(0,0,-(i-2)*.22),2) for i in range(5)]
+    c=F(0,.05,1.2);kure(c,1.6,mat('#efd6f5',.08,.02,.5,parla=1),alt=4)
+    for x,y,a,b in((-.38,.42,.46,.3),(-.62,.06,.13,.13)):n=F(x,y,math.sqrt(1-x*x-y*y));kure(c+n*1.58,(a,b,.07),mat('#ffffff',.1,0,isik=1.3),(n.to_track_quat('Z','Y').to_matrix()@Matrix.Rotation(.7,3,'Z')).to_euler(),3)
 ik('kupa',-2.6)(lambda:(torna([(1.2,0),(1.3,.2),(1.2,.7),(.5,.9),(.35,1.7),(.9,2.2),(1.7,3.3),(1.85,4.8),(1.95,5.0),(1.7,5.0),(1.55,3.5)],mat('#ffc233',.18,.04,parla=1)),[halka(P(s*2.05,0,3.8),.75,.18,mat('#ffc233',.2,.03,parla=1),yonM()@Matrix.Rotation(pi/2,3,'X')) for s in(-1,1)],yildizM(P(0,1.75,3.7),.7,BE(),.08),torna([(1.5,-.35),(1.5,.15),(.02,.15)],tahta())))
 ik('pusula',0)(lambda:(madalyon(2.7,'#1f8f8d','#fffaf0'),levha([(-.5,0),(0,1.75),(.5,0)],KIR('#d8344a'),.3,.5,.04),levha([(-.5,0),(.5,0),(0,-1.75)],mat('#93a6ad'),.3,.5,.04),kF(F(0,0,.5),(.27,.27,.15),ALT()),[kF(F(cos(i*pi/2)*2.0,sin(i*pi/2)*2.0,.3),(.12,.12,.05),mat('#1f8f8d')) for i in range(4)]))
 ik('olta',0)(lambda:(cubuk(F(-2.3,-2.4),F(-1.2,-1.2),.24,tahta(KOYU)),cubuk(F(-1.4,-1.4),F(1.6,2.5),.13,tahta()),silindir(F(-1.0,-1.35,-.2),F(-1.0,-1.35,.5),.5,mat('#cfd8dc',.3,parla=.8)),cubuk(F(1.6,2.5),F(1.75,-.4),.04,mat('#f2f2f2')),kF(F(1.75,-1.0),(.62,.62,.62),BE()),torna([(.64,-.02),(.6,-.3),(.35,-.55),(.02,-.65)],KIR('#d8344a'),F(1.75,-1.0),M=K@Matrix.Rotation(-pi/2,3,'X'))))
@@ -384,10 +402,8 @@ ik('kar',0)(lambda:[(cubuk(F(0,0),F(cos(a)*2.7,sin(a)*2.7),.2,mat('#7cc8f0',.2,.
 def _():m=mat('#1f8f8d',.35,.04,parla=.6);[levha([tuple((Matrix.Rotation(i*pi/2,2)@Vector(p))) for p in((-.55,2.8),(.55,2.8),(.55,1.75),(1.15,1.75),(0,.55),(-1.15,1.75),(-.55,1.75))],m,-.3,.3,.14) for i in range(4)]
 @ik('carsi',-2.3)
 def _():
-    for x,h,k,g in((-1.45,3.0,'#e4475c','#fff7ea'),(1.45,4.0,'#1f8f8d','#f0d9b0')):
-        kP(x-1.35,x+1.35,-1,1,0,h,mat(g,.6,.04),.1);kP(x+.2,x+.95,1.0,1.1,.05,1.6,mat('#7a4a28'),.05);kP(x-1.0,x-.05,1.0,1.1,.8,1.7,CAM('#8fd3ea'),.05)
-        for i in range(4):q=x-1.5+(i+.5)*.75;m=[KIR(k),BE()][i%2];kutuP(P(q,1.2,h-.45),(.375,.55,.1),m,.05,0,(-.55,0,0));kureP(P(q,1.65,h-.85),(.37,.12,.33),m)
-        kP(x-1.5,x+1.5,-1.1,1.1,h-.1,h+.3,KIR(k),.1)
+    dukkanS(-1.4,.15,1.3,2.9,'#e4475c','#fff3dc','#7a4a28');dukkanS(1.42,-.1,1.3,3.9,'#1f9a96','#ffdca8','#7a3b2a',-1);kP(.75,2.1,.86,.98,2.95-.2,3.35,mat('#8fd3ea',.15,parla=1),.06)
+    kalpM(P(-1.4,1.0,3.9),.5,KIR('#ff8fb0'),.12);yildizM(P(1.42,.7,4.95),.52,ALT(),.12);[cicek(P(x,1.75,.3),.26,c) for x,c in((-2.5,'#ffd24a'),(0,'#ff8fa8'),(2.55,'#fff'))]
 @ik('arazi',-1.5)
 def _():
     kutu((-2.0,-2.0,-.9),(2.0,2.0,-.1),mat('#7d481f',.95,.12,1.5,kab=.4),.1);kutu((-2.05,-2.05,-.2),(2.05,2.05,.2),mat('#6fae42',.9,.12,1.5,kab=.3),.15)

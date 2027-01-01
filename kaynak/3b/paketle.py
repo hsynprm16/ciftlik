@@ -11,7 +11,7 @@ O,IK=2.6,4 # haritadaki resimlerin ve simgelerin sıklığı
 def ac(ad):return Image.open(D/(ad+'.png')).convert('RGBA')
 def webp(i,q):b=io.BytesIO();i.save(b,'WEBP',quality=q,alpha_quality=90,method=6);return b.getvalue()
 # oyundan kalkan sahnelerin (maden, usta atölyesi, eski restoran salonu) resimleri pakete girmez
-DISI=re.compile(r'(ks_(atolye|maden\d|kaya\d|tas\d|toprak\d|z\d|mduvar|merdiven|mesale|sandik|odarest|restoran|(bahce|bar|hali|kose|lamba|masa|tablo)_[abc])|icmc_\w+|icenerji|icatolye|icmaden)\+?$')
+DISI=re.compile(r'(ks_(atolye|maden\d|kaya\d|tas\d|toprak\d|z\d|mduvar|merdiven|mesale|sandik|odarest|restoran|(bahce|bar|hali|kose|lamba|masa|tablo)_[abc])|icmc_\w+|ks_buro|icburo|icenerji|icatolye|icmaden)\+?$')
 def oyunAdi(k):
     if k in BINA:return'b'+k
     if k in('yuv0','yuv1','cam'):return'agc'+k

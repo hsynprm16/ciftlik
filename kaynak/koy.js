@@ -10,7 +10,11 @@ iskele:{n:'Balıkçı iskelesi',lv:11,at:[3852,1990],m:[{alabalik:5,zeytinyagi:2
 cay:{n:'Çay bahçesi',lv:13,at:[3275,1968],m:[{komposto:6,atki:3},{sutlac:5,pasta:3},{kahvalti:5,sabun:3,gomlek:3}],oz:'Her gün bir bardak çay ikramı: 15 dakika puanlar 1,5 kat.',h:'Çınarın altındaki masalar boş kalmasın.'},
 istasyon:{n:'Tren istasyonu',lv:15,at:[3735,1372],m:[{kilim:6,gomlek:3},{manti:6,yastik:3},{gulsuyu:2,lokum:3,kahvalti:8}],oz:'Köye tren gelir, yolcular iyi para verir.',h:'Son tren geçeli on yıl olmuş.'},
 muze:{n:'Köy müzesi',lv:17,at:[4000,1596],m:[{pekmez:3,atki:6},{asure:6,gulrecel:2},{demlicay:6,uzumsuyu:6,gulsuyu:3}],oz:'Tarlada, gölde ve trende eski eşyalar bulunur.',h:'Toprağın altında kim bilir neler saklı.'},
-konak:{n:'Eski konak',lv:20,at:[3272,1712],m:[{limonata:5,yorgan:2},{kunefe:3,tart:5},{baklava:6,kunefe:3,kaymak:5}],oz:'Kapısı açılır, odalarını birlikte döşersiniz.',h:'Göle bakan bu ev bir gün sizin olabilir.'}};
+konak:{n:'Eski konak',lv:20,at:[3272,1712],m:[{limonata:5,yorgan:2},{kunefe:3,tart:5},{baklava:6,kunefe:3,kaymak:5}],oz:'Kapısı açılır, odalarını birlikte döşersiniz.',h:'Göle bakan bu ev bir gün sizin olabilir.'},
+firin:{n:'Köy fırını',lv:22,at:[3490,1604],m:[{asure:6,kaymak:5},{tart:6,limonrecel:5,yorgan:2},{kunefe:6,lokum:5,ahudusuyu:5}],oz:'Mutfakta ve fırında yemekler yüzde 10 daha çabuk pişer.',h:'Fırıncı Nuri’nin ocağı kışın çöktü, köy ekmeği kasabadan alıyor.'},
+klinik:{n:'Hayvan kliniği',lv:25,at:[4060,1778],m:[{cevizlikek:8,yorgan:4},{pilav:6,gulsuyu:3,yastik:5},{zerde:8,serbet:6,kaymak:5}],oz:'Yem verdiğin hayvanların ürünü yüzde 10 daha çabuk hazır olur.',h:'Veteriner Gül hastalarına ahırda bakıyor. Ona sıcak bir yer lazım.'},
+lunapark:{n:'Köy lunaparkı',lv:28,at:[3522,2056],m:[{kuruyemis:8,limonata:7},{findikezme:7,enginarz:5,baklava:4},{helva:12,simit:16,serbet:5}],oz:'Her gün dönme dolapta bir tur: altın, inci ve bolca kahkaha.',h:'Dönme dolap yıllar önce durdu. Çocuklar hâlâ etrafında oynuyor.'}};
+const KOY_TAM=3*Object.keys(KOY).length;
 const ASAMA_INCI=[3,5,10];
 /* köylüler FO ile aynı sırada. sev: sevdikleri, dg: doğum günü, tarif: 3. kalpte öğretilen, sus: 5. kalpte gelen hatıra */
 const DOST=[
@@ -98,6 +102,10 @@ function parcaF(s,k){if(!kazanc('muze',s))return null;const eksik=Object.keys(ES
 /* ---- konak ---- */
 function esyaF(s,y,a){const e=ESYA[y]?.s[a];if(!e||!kazanc('konak',s))return false;const q=y+':'+a;if(!s.ko.v[q]){if(s.coin<e[1])return false;s.coin-=e[1];s.ko.v[q]=1}s.ko.y[y]=a;return true}
 
+/* ---- lunapark: günde bir tur. Kayıtta [gün, verilen altın] durur, iki telefon aynı gün binerse ödül bir kez sayılır ---- */
+const LUNA_INCI=1,lunaOdul=s=>Math.round((100+s.lv*30)/10)*10;
+function lunaF(s,g){if(!kazanc('lunapark',s)||!yeniGun(s.dg.luna?.[0],g))return null;const altin=lunaOdul(s);s.dg.luna=[g,altin];s.coin+=altin;s.inci+=LUNA_INCI;return{altin,inci:LUNA_INCI}}
+
 /* ---- şenlik: mevsime göre oyun ---- */
 const SENLIK={kartopu:['Kartopu şenliği','Hedefler kar tepelerinin ardından çıkar. Kaybolmadan vur!'],ucurtma:['Uçurtma şenliği','Parmağını basılı tutunca uçurtma yükselir. Yıldızları topla, bulutlara çarpma.'],balikyaris:['Balık yarışı','Gölgeler geçerken dokun. Büyük balık çok, çizme eksi puan!'],hasat:['Hasat şenliği','Sepeti parmağınla kaydır, düşen ürünleri yakala.']},SENLIK_GUN=3;
 const senlikTur=g=>{const a=+g.split('-')[1];return a===12||a<3?'kartopu':a<6?'ucurtma':a<9?'balikyaris':'hasat'};
@@ -109,7 +117,7 @@ function senlikF(s,puan,ben,g){puan=Math.max(0,Math.min(100,Math.round(puan)));c
 function koyTemiz(o){const f=koyBos(),tarih=d=>typeof d==='string'&&d.length<12&&gunNo(d)?d:'';
  for(const[q,v]of Object.entries(obj(o.kt))){const[y,a,k]=q.split(':');if(KOY[y]?.m[a]?.[k]&&num(v)>0)f.kt[q]=num(v,0,9999)|0}
  for(const b of[1,2])for(const y in KOY){const n=num(o.kk?.[b]?.[y]);if(n)f.kk[b][y]=n}
- DOST.forEach((_,i)=>{const n=num(o.do?.[i]);if(n)f.do[i]=n;const g=o.dg?.[i];if(Array.isArray(g)&&tarih(g[0]))f.dg[i]=[g[0],num(g[1],0,99)]});if(tarih(o.dg?.cay))f.dg.cay=o.dg.cay;
+ DOST.forEach((_,i)=>{const n=num(o.do?.[i]);if(n)f.do[i]=n;const g=o.dg?.[i];if(Array.isArray(g)&&tarih(g[0]))f.dg[i]=[g[0],num(g[1],0,99)]});if(tarih(o.dg?.cay))f.dg.cay=o.dg.cay;if(Array.isArray(o.dg?.luna)&&tarih(o.dg.luna[0]))f.dg.luna=[o.dg.luna[0],num(o.dg.luna[1],0,9999)|0];
  {const t=obj(o.tr);if(t.at)f.tr={at:num(t.at)};else{const y=arr(t.y).filter(q=>IT[q?.k]).slice(0,4).map(q=>({f:num(q.f,0,7)|0,k:q.k,n:Math.max(1,num(q.n)|0),c:num(q.c),x:num(q.x),d:q.d?1:0}));if(y.length)f.tr={end:num(t.end),y}}}
  {const p=obj(o.pz);if(tarih(p.h))f.pz={h:p.h,u:arr(p.u).filter(k=>IT[k]).slice(0,3),d:tarih(p.d),n:num(p.n,0,99)|0}}
  {const p=obj(o.sn);if(/^\d{4}-\d{1,2}$/.test(p.a||''))f.sn={a:p.a,d:tarih(p.d),n:num(p.n,0,99)|0,p:{1:num(p.p?.[1]),2:num(p.p?.[2])}}}
@@ -118,7 +126,7 @@ function koyTemiz(o){const f=koyBos(),tarih=d=>typeof d==='string'&&d.length<12&
 /* M: coin, inci ve env alanları birleşmiş kayıt. Taban ya da karşı kayıt köyden önce yazılmış olabilir. */
 function koyBirlestir(T,Y,U,M,simdi){const b=o=>{const f=koyBos();for(const k in f)if(o[k]!=null)f[k]=o[k];return f},t=b(T),y=b(Y),u=b(U);
  M.kt=farkMap(t.kt,y.kt,u.kt);M.kk={};for(const i of[1,2])M.kk[i]=farkMap(t.kk[i],y.kk[i],u.kk[i]);
- M.do=farkMap(t.do,y.do,u.do);M.dg={...u.dg};for(const k in y.dg){const g=q=>Array.isArray(q)?q[0]:q||'',a=g(y.dg[k]),c=g(u.dg[k]);if(a&&a===c&&g(t.dg[k])!==a&&k!=='cay')M.do[k]=Math.max(0,M.do[k]-y.dg[k][1]);if(gunNo(a)>gunNo(c))M.dg[k]=y.dg[k]}
+ M.do=farkMap(t.do,y.do,u.do);M.dg={...u.dg};for(const k in y.dg){const g=q=>Array.isArray(q)?q[0]:q||'',a=g(y.dg[k]),c=g(u.dg[k]);if(a&&a===c&&g(t.dg[k])!==a&&k!=='cay'){if(k==='luna'){M.coin=Math.max(0,M.coin-Math.min(y.dg.luna[1],u.dg.luna[1]));M.inci=Math.max(0,M.inci-LUNA_INCI)}else M.do[k]=Math.max(0,M.do[k]-y.dg[k][1])}if(gunNo(a)>gunNo(c))M.dg[k]=y.dg[k]}
  M.mz={...u.mz,...y.mz};M.ko={v:{...u.ko.v,...y.ko.v},y:tekMap(t.ko.y,y.ko.y,u.ko.y)};for(const q in y.ko.v)if(u.ko.v[q]&&!t.ko.v[q]){const[e,a]=q.split(':');M.coin+=ESYA[e].s[a][1]}
  M.pz=y.pz.h===u.pz.h&&y.pz.d===u.pz.d?{...u.pz,n:farkTop(t.pz.d===u.pz.d?t.pz.n:0,y.pz.n,u.pz.n)}:gunNo(y.pz.h)>gunNo(u.pz.h)||y.pz.h===u.pz.h&&gunNo(y.pz.d)>gunNo(u.pz.d)?y.pz:u.pz;
  {const p=y.sn,q=u.sn,yn=gunNo(p.d)>gunNo(q.d)?p:q,h=t.sn;if(p.a!==q.a)M.sn=yn;else{const z=h.a===q.a?h.p:{1:0,2:0};M.sn={...yn,n:p.d===q.d?farkTop(h.d===q.d?h.n:0,p.n,q.n):yn.n,p:{1:farkTop(z[1],p.p[1],q.p[1]),2:farkTop(z[2],p.p[2],q.p[2])}}}}
@@ -126,5 +134,5 @@ function koyBirlestir(T,Y,U,M,simdi){const b=o=>{const f=koyBos();for(const k in
  M.kb={...u.kb,...y.kb};for(const o of koyOduller(M))if(y.kb[o.k]&&u.kb[o.k]&&!t.kb[o.k])o.ver(M,-1);koyOdul(M)}
 /* hazır resmi inmezse kullanılacak basit çizimler */
 {const E_=(k,b)=>{IC[k]??=IC[b]};for(const[k,b]of[['tarhana','corba'],['gozleme','pogaca'],['meyvesalata','salata'],['keskek','manti'],['pankek','kurabiye'],['balikekmek','ekmek'],['kandil','kurabiye'],['kolonya','gulsuyu']])E_(k,b);
- for(const k in ESKI)IC['m_'+k]??=IC.hediye;for(const[k,b]of[['koy','ev'],['tren','tekne'],['pazar','tezgah'],['muze','kupa'],['konak','ev'],['kalpli','hd_kalp'],['onar','el'],['senlik','hediye'],['dost','yz2']])E_(k,b);
+ for(const k in ESKI)IC['m_'+k]??=IC.hediye;for(const[k,b]of[['koy','ev'],['tren','tekne'],['pazar','tezgah'],['muze','kupa'],['konak','ev'],['kalpli','hd_kalp'],['onar','el'],['senlik','hediye'],['dost','yz2'],['lunapark','senlik']])E_(k,b);
  if(typeof DC!=='undefined')for(const k in DE)if(k.startsWith('k_')){DC[k]??=DC.saksi;IC['d_'+k]??=IC.d_saksi}}

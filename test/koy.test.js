@@ -1,6 +1,6 @@
 // Köyün kayıt, birleştirme ve kural testleri
 const test=require('node:test'),assert=require('node:assert/strict'),yukle=require('./yukle');
-const O=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy','kasaba','dag','restoran','mantik','yer','dunya'],['birlestir','fresh','clean','KOY','DOST','ESKI','ESYA','TAKIM','asama','ihtiyac','onarF','dostF','kalpSev','dogumMu','trenF','trenVerF','pazarHafta','pazarF','PAZAR_GUN','parcaF','esyaF','senlikTur','senlikF','kazanc','IT','RC','CR','DE','HEDIYE_PUAN','sevAc']);
+const O=yukle(['art','art2','art3','erkek','yapilar','data','notlar','birlestir','koy','kasaba','dag','restoran','mantik','yer','dunya'],['birlestir','fresh','clean','KOY','DOST','ESKI','ESYA','TAKIM','asama','ihtiyac','onarF','dostF','kalpSev','dogumMu','trenF','trenVerF','pazarHafta','pazarF','PAZAR_GUN','parcaF','esyaF','senlikTur','senlikF','kazanc','IT','RC','CR','DE','HEDIYE_PUAN','sevAc','KOY_TAM','koyCan','lunaF','lunaOdul','LUNA_INCI','sureR','anSure','GR','yemekMi','asamaOdul']);
 const kop=o=>JSON.parse(JSON.stringify(o)),T0=1e12,G='2026-12-26',D='2026-12-27';
 const kayit=(d={})=>Object.assign(kop(O.fresh()),{coin:1000,inci:5,yeni:0,lv:30,cap:5000},d);
 const uc=(d={})=>{const t=kayit(d);return[kop(t),kop(t),kop(t)]},bir=(t,y,u)=>kop(O.birlestir(t,y,u,T0));
@@ -8,7 +8,7 @@ const dolu=()=>{const s=kayit();for(const k in O.IT)s.store[k]=60;return s};
 const bitir=(s,y,n=3)=>{for(let a=O.asama(y,s);a<n;a=O.asama(y,s))for(const[k,v]of Object.entries(O.ihtiyac(y,a))){s.store[k]=v;O.onarF(s,y,k,v,1)}};
 
 // ---- içerik ----
-test('sekiz yer, sekiz köylü, yirmi eski eşya var',()=>{assert.equal(Object.keys(O.KOY).length,8);assert.equal(O.DOST.length,8);assert.equal(Object.keys(O.ESKI).length,20)});
+test('on bir yer, sekiz köylü, yirmi eski eşya var',()=>{assert.equal(Object.keys(O.KOY).length,11);assert.equal(O.KOY_TAM,33);assert.equal(O.DOST.length,8);assert.equal(Object.keys(O.ESKI).length,20)});
 test('onarım malzemesi o seviyede üretilebilir',()=>{for(const y in O.KOY)for(let a=0;a<3;a++)for(const k in O.ihtiyac(y,a)){assert.ok(O.IT[k],k);assert.ok(O.sevAc(k)<=O.KOY[y].lv+a*2,`${y} ${a} ${k} ${O.sevAc(k)}`)}});
 test('köylünün sevdiği ürün ve hatırası gerçektir',()=>{for(const d of O.DOST){assert.equal(d.hik.length,5,d.n);for(const k of d.sev)assert.ok(O.IT[k],k);assert.ok(O.DE[d.sus],d.sus);assert.ok(O.RC[d.tarif],d.tarif);assert.match(d.dg,/^\d+-\d+$/)}});
 
@@ -47,3 +47,13 @@ test('farklı yolculara verilenler korunur',()=>{const[t,y,u]=uc();for(const s o
 test('iki telefonda alınan eşyanın parası iade edilir',()=>{const[t,y,u]=uc({coin:1e6}),[k,L]=Object.entries(O.ESYA)[0],a=Object.keys(L.s)[1];for(const s of[t,y,u])for(const i of[1,2,3])s.kb['konak:'+i]=1;for(const s of[t,y,u])for(let i=0;i<3;i++)for(const[q,n]of Object.entries(O.ihtiyac('konak',i)))s.kt[`konak:${i}:${q}`]=n;for(const s of[y,u])assert.ok(O.esyaF(s,k,a));assert.equal(bir(t,y,u).coin,y.coin)});
 test('alanı olmayan eski kayıt ve taban sorunsuz birleşir',()=>{const[t,y,u]=uc();for(const s of[t,u])for(const k of['kt','kk','do','dg','tr','pz','sn','mz','ko','kb'])delete s[k];y.kt['cesme:0:bugday']=1;const m=bir(t,y,u);assert.equal(m.kt['cesme:0:bugday'],1);const c=kop(O.clean(u));assert.deepEqual(c.kt,{});assert.deepEqual(c.kk,{1:{},2:{}});assert.equal(c.tr,null)});
 test('bozuk alanlar temizlenir',()=>{const s=kayit();Object.assign(s,{kt:{'cesme:0:bugday':-4,'yok:0:x':9,'okul:7:un':2},do:{0:'x',99:5},tr:{y:[{k:'yok'}]},mz:{yok:3},ko:{v:{'yok:a':1},y:{yok:'a'}},dg:7,pz:null,sn:'a',kb:[1]});const c=kop(O.clean(s));assert.deepEqual([c.kt,c.do,c.tr,c.mz,c.ko],[{},{},null,{},{v:{},y:{}}])});
+
+// ---- fırın, klinik, lunapark ----
+const ile=(s,f)=>{O.kayitKoy(s);return f()};
+test('köyün yerleri açıldıkça pahalanır, aşamalar hep ürünün yarısı kadar altın öder',()=>{let o=0;for(const y of Object.keys(O.KOY).sort((a,b)=>O.KOY[a].lv-O.KOY[b].lv)){const t=[0,1,2].map(a=>Object.entries(O.ihtiyac(y,a)).reduce((v,[k,n])=>v+n*O.IT[k][1],0)),T=t[0]+t[1]+t[2];assert.ok(t[0]<t[1]&&t[1]<t[2]||O.KOY[y].lv<10,y+' '+t);assert.ok(T>o*.95,y);if(o>1e4)assert.ok(T<o*1.9,`${y} ${T}/${o}`);o=T}});
+test('fırın yemekleri, klinik yem yiyen hayvanları yüzde 10 çabuklaştırır, ötekilere dokunmaz',()=>{const s=dolu();s.coin=1e6;const y0=ile(s,()=>Object.fromEntries(Object.keys(O.RC).map(r=>[r,O.sureR(r)]))),h0=Object.fromEntries(Object.keys(O.GR).map(g=>[g,O.anSure(g,s)]));bitir(s,'firin');bitir(s,'klinik');
+ ile(s,()=>{for(const r in O.RC)if(O.yemekMi(r))assert.ok(Math.abs(O.sureR(r)/y0[r]-.9)<1e-4,r);else assert.equal(O.sureR(r),y0[r],r)});for(const g in O.GR)assert.ok(Math.abs(O.anSure(g,s)/h0[g]-(O.GR[g].feed?.9:1))<1e-4,g)});
+test('lunapark günde bir tur verir, saat geri alınınca yenilenmez, kayıtta kalır',()=>{const s=dolu();assert.equal(O.lunaF(s,G),null);bitir(s,'lunapark');const c=s.coin,i=s.inci,r=O.lunaF(s,D);assert.equal(r.altin,O.lunaOdul(s));assert.equal(s.coin-c,r.altin);assert.equal(s.inci-i,O.LUNA_INCI);assert.equal(O.lunaF(s,D),null);assert.equal(O.lunaF(s,G),null);assert.ok(O.lunaF(kop(s),'2026-12-28'));assert.deepEqual(kop(O.clean(kop(s)).dg.luna),[D,r.altin])});
+test('aynı gün iki telefonda binilen turun ödülü bir kez sayılır',()=>{const a=dolu();bitir(a,'lunapark');const[t,y,u]=[kop(a),kop(a),kop(a)];O.lunaF(y,D);O.lunaF(u,D);const m=bir(t,y,u);assert.equal(m.coin,y.coin);assert.equal(m.inci,y.inci);assert.deepEqual(kop(m.dg.luna),[D,O.lunaOdul(a)]);assert.ok(!('luna'in m.do));
+ const[p,q,r]=[kop(a),kop(a),kop(a)];O.lunaF(q,D);const n=bir(p,q,r);assert.equal(n.coin,q.coin);assert.equal(n.dg.luna[0],D)});
+test('yeni yerlerin resmi, canlısı ve ödülü eksiksiz; eski tam köy bozulmaz',()=>{const s=dolu();for(const y of['cesme','okul','degirmen','iskele','cay','istasyon','muze','konak'])bitir(s,y);assert.equal(O.koyCan(s),24);const c=kop(O.clean(kop(s)));assert.deepEqual(c.kb,kop(s.kb));assert.equal(c.coin,s.coin);bitir(s,'firin');assert.ok(s.kb['firin:3']);assert.equal(O.koyCan(s),27)});

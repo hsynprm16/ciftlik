@@ -23,7 +23,7 @@ try:
     # atölye sırası
     d("()=>{__t.S.lv=27;__t.openS('cook','firin')}");L=d("()=>[...document.querySelectorAll('#shb .tabs [data-a=bt]')].map(b=>[b.dataset.v,b.classList.contains('kapali')])");lv=d("()=>Object.fromEntries(Object.entries(__t.DATA().BI).map(([k,v])=>[k,v.lv]))");tamam([q[1] for q in L]==sorted(q[1] for q in L) and all([lv[q[0]] for q in L if q[1]==k]==sorted(lv[q[0]] for q in L if q[1]==k) for k in(True,False)),'kurulu atölyeler önde, seviye sırasında: '+' '.join(q[0] for q in L));d("()=>document.querySelector('#shb .tabs').scrollLeft=620");cek('atolye')
     # market
-    d("()=>{const S=__t.S;S.store={elma:9,ekmek:3,bal:20,baklava:2,yumurta:40,sut:6,cilek:8};__t.openS('kmenu')}");tamam('Marketin' in a.locator('#sheet').inner_text() and 'okanta' not in a.locator('#sheet').inner_text(),'pencerenin adı Marketin');F=d("()=>[...document.querySelectorAll('#shb [data-a=rskoy]')].map(b=>__t.ks.rsFiyat(__t.S,b.dataset.v.split(':')[0]))");tamam(len(F)>6 and F==sorted(F,reverse=True),f'ürünler pahalıdan ucuza {F}');cek('market')
+    d("()=>{const S=__t.S;S.store={elma:9,ekmek:3,bal:20,baklava:2,yumurta:40,sut:6,cilek:8};__t.openS('kmenu')}");bekle(.5);tamam('Marketin' in a.locator('#sheet').inner_text() and 'okanta' not in a.locator('#sheet').inner_text(),'pencerenin adı Marketin');F=d("()=>[...document.querySelectorAll('#shb [data-a=rskoy]')].map(b=>__t.ks.rsFiyat(__t.S,b.dataset.v.split(':')[0]))");tamam(len(F)>6 and F==sorted(F,reverse=True),f'ürünler pahalıdan ucuza {F}');cek('market')
     d("()=>{__t.closeS();__t.bak(400,1050);__t.kamDur()}");cek('market_bina')
     tamam(not hatalar,'konsolda hata yok '+str(hatalar[:3]));print(len(gecen),'geçti');b.close()
 finally:sun.kill()

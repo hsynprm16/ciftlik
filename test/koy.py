@@ -28,13 +28,17 @@ try:
     olana(lambda:dur(a,"()=>__t.kazanc('cesme')")==1,'çeşme iki telefonda da canlanır');olana(lambda:dur(a,"()=>__t.acik()"),'kutlamayı öbür telefon da görür',8);bekle(2.5)
     for s in(a,c):
         for i in range(4):kapat(s);bekle(1.1)
-    n=S(a,'inci');bekle(1.5);tamam(S(a,'inci')==n==S(c,'inci'),'ödül bir kez verilir');dokun(a,[3700,1722]);olana(lambda:dur(a,"()=>__t.sheet")=='kyer' and '%' in a.locator('#shb').inner_text(),'iki oyuncunun katkısı görünür');bekle(.4);gor(a,'katki');dur(a,"()=>__t.closeS()")
+    n=S(a,'inci');bekle(1.5);tamam(S(a,'inci')==n==S(c,'inci'),'ödül bir kez verilir');dokun(a,[3700,1722])
+    for i in range(6): # önünden köylü ya da kedi geçiyorsa geçmesi beklenir
+        if dur(a,"()=>__t.sheet")=='kyer':break
+        dur(a,"()=>__t.closeS()");kapat(a);bekle(1);dokun(a,[3700+(-32,32,0)[i%3],1700])
+    olana(lambda:dur(a,"()=>__t.sheet")=='kyer' and '%' in a.locator('#shb').inner_text(),'iki oyuncunun katkısı görünür');bekle(.4);gor(a,'katki');dur(a,"()=>__t.closeS()")
     # bütün yerler
-    dur(a,"()=>{for(const y in __t.KOY)for(const i of[0,1,2]){for(const k in __t.IT)__t.S.store[k]=80;for(const k in __t.ihtiyac(y,i))__t.kyVer(y,k,999)}}");tamam(dur(a,"()=>__t.koyCan()")==24,'sekiz yer de onarılır')
+    dur(a,"()=>{__t.S.lv=28;for(const y in __t.KOY)for(const i of[0,1,2]){for(const k in __t.IT)__t.S.store[k]=80;for(const k in __t.ihtiyac(y,i))__t.kyVer(y,k,999)}}");tamam(dur(a,"()=>__t.koyCan()")==33,'on bir yer de onarılır')
     for i in range(30):
         kapat(a);dur(a,"()=>__t.koyGor()")
         if not dur(a,"()=>__t.acik()"):break
-    olana(lambda:dur(c,"()=>__t.koyCan()")==24,'onarılan köy ikinci telefonda da aynıdır');bekle(1);gor(a,'koy-canli')
+    olana(lambda:dur(c,"()=>__t.koyCan()")==33,'onarılan köy ikinci telefonda da aynıdır');bekle(1);gor(a,'koy-canli')
     if '1' in PAR:
      # dostluk
      dur(a,"()=>{__t.S.store.recel=80;__t.openS('kdost',0)}");bekle(.3);gor(a,'dost');p0=dur(a,"()=>__t.S.do[0]||0");a.locator('[data-a=khed][data-v=recel]').click();tamam(dur(a,"()=>__t.S.do[0]")-p0 in(10,20),'sevdiği hediye 10 puan verir');tamam(a.locator('[data-a=khed]').count()==0,'günde bir hediye')
@@ -76,6 +80,6 @@ try:
             bekle(5.5)
         olana(lambda:dur(a,"()=>__t.sheet")==sh,'haritada açılır: '+ad)
     dur(a,"()=>__t.closeS()");tamam(dur(a,"()=>__t.sureR('un')<__t.DATA().RC.un.t"),'değirmen unu çabuklaştırır')
-    a.reload();a.wait_for_function('window.__t&&__t.S');kapat(a);tamam(dur(a,"()=>__t.koyCan()===24&&Object.keys(__t.S.ko.y).length===%d"%(16 if '2' in PAR else 0)),'yeniden açınca köy durur');bekle(3);tamam(not dur(a,"()=>__t.acik()"),'görülen kutlama yinelenmez')
+    a.reload();a.wait_for_function('window.__t&&__t.S');kapat(a);tamam(dur(a,"()=>__t.koyCan()===33&&Object.keys(__t.S.ko.y).length===%d"%(16 if '2' in PAR else 0)),'yeniden açınca köy durur');bekle(3);tamam(not dur(a,"()=>__t.acik()"),'görülen kutlama yinelenmez')
     tamam(not hatalar,'konsolda hata yok '+str(hatalar[:3]));print(len(gecen),'geçti');b.close()
 finally:sun.kill()

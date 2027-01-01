@@ -119,10 +119,21 @@ def _():
 @ik('kolonya',-2.4)
 def _():torna([(1.3,0),(1.45,.15),(1.5,2.6),(1.1,3.3),(.5,3.6),(.5,4.0)],mat('#c9a6f5',.05,.04,parla=1,isik=.12),n=40);torna([(.62,3.95),(.66,4.7),(.5,4.8)],ALT());kP(-1.05,1.05,1.42,1.56,.8,2.4,BE(),.08);cubuk(P(0,1.62,.95),P(0,1.62,1.6),.05,yes());[kure(P(x,1.62,z),.14,mat('#8a5bd0',.6),alt=2) for x,z in((0,2.2),(-.15,2.0),(.15,2.0),(-.17,1.8),(.17,1.8),(0,1.65))];kalpM(P(0,.62,4.35),.0001,KIR(),.0001)
 # ---- menü simgeleri ----
-def evcik(x,y,s,k,d='#fff3dc'):
-    kP(x-1.1*s,x+1.1*s,y-.9*s,y+.9*s,0,1.6*s,mat(d,.8),.06);v=[P(x+a*s,y+b*s,c*s) for a in(-1.35,1.35) for b,c in((-1.25,1.5),(1.25,1.5),(0,2.7))];me=bpy.data.meshes.new('e');me.from_pydata(v,[],[(0,1,2),(5,4,3),(0,3,4,1),(1,4,5,2),(2,5,3,0)]);koy(me,Matrix(),mat(k,.6,.08),.08);kP(x-.32*s,x+.32*s,y+.85*s,y+1.0*s,0,.95*s,mat('#17938f',.5),.05)
+def evcik(x,y,s,k,d='#fff3dc',kp='#17938f',n=4,pen=1):
+    """üçgen alnı karşıya bakan, kiremit basamaklı küçük ev"""
+    from koy3 import prizma
+    W,H,h=1.1*s,1.45*s,1.05*s;y0,y1=y-.9*s,y+.9*s;prizma([(-W,0),(W,0),(W,H),(0,H+h),(-W,H)],y0,y1,mat(d,.7,.04),.05*s,x);A=W+.34*s;e=.34*s*h/W
+    for q in(-1,1):
+        for i in range(n):
+            a,b=i/n,(i+1.15)/n;z=lambda t:H-e+(h+e)*t;prizma([(q*A*(1-a),z(a)+.04*s),(q*A*(1-b),z(b)),(q*A*(1-b),z(b)+.2*s),(q*A*(1-a),z(a)+.27*s)],y0-.22*s,y1+.24*s,mat([k,canliK(k)][i%2],.55,.05),.05*s,x)
+    cubuk(P(x,y0-.22*s,H+h+.2*s),P(x,y1+.24*s,H+h+.2*s),.11*s,mat(canliK(k),.5))
+    prizma([(-.34*s,0),(.34*s,0),(.34*s,.75*s)]+[(cos(pi*i/8)*.34*s,.75*s+sin(pi*i/8)*.34*s) for i in range(1,8)]+[(-.34*s,.75*s)],y1-.02,y1+.1*s,mat(kp,.5),.04*s,x)
+    silindir(P(x,y1-.02,H+.3*s),P(x,y1+.09*s,H+.3*s),.27*s,mat('#ffe2a0',.3,isik=.45));halka(P(x,y1+.1*s,H+.3*s),.28*s,.055*s,BE(),yonM()@Matrix.Rotation(pi/2,3,'X'),24)
+    if pen:
+        for q in(-1,1):kP(x+q*.72*s-.17*s,x+q*.72*s+.17*s,y1,y1+.07*s,.55*s,1.05*s,mat('#ffe2a0',.3,isik=.4),.03)
+def canliK(k):return '#%02x%02x%02x'%tuple(int(int(k[i:i+2],16)*.86) for i in(1,3,5))
 @ik('koy',-1.6)
-def _():silindir(Z*-.3,Z*0,3.0,mat('#7cbf4e',.8,.1),2.9);evcik(-1.2,-.7,1.05,'#d8543f');evcik(1.35,-.3,.9,'#3b6f8f');evcik(-.1,1.35,.8,'#8a5bb0');cali(P(2.1,1.1,.55),(.55,.55,.6),18);cali(P(-2.1,.9,.55),(.6,.6,.65),18);cali(P(.1,-1.9,1.2),(.8,.8,1.1),22)
+def _():silindir(Z*-.3,Z*0,3.0,mat('#7cbf4e',.8,.1),2.9);evcik(-1.4,-.75,1.0,'#e4563f');evcik(1.4,-.5,.98,'#2f86ad');evcik(-.05,1.2,.92,'#8a5bd0');cali(P(2.25,1.15,.5),(.5,.5,.55),18);cali(P(-2.2,1.05,.5),(.52,.52,.58),18);cali(P(0,-2.1,1.5),(.75,.75,1.1),22);[cicek(P(x,2.35,.12),.22,k) for x,k in((-1.1,'#ffd24a'),(1.0,'#ff8fa8'))]
 @ik('tren',-3.6,.35)
 def _():
     import koy;koy.loko();ZEMIN[0]=0
@@ -133,7 +144,10 @@ def _():
 def _():
     m=mat('#fff3e4',.6,.05);[kP(-2.6+i*.2,2.6-i*.2,-1.4,1.4-i*.2,i*.25,(i+1)*.25,m,.05) for i in range(3)];[torna([(.36,.75),(.26,1.0),(.24,2.9),(.38,3.1)],m,P(x,.7,0),20) for x in(-1.8,-.6,.6,1.8)];kP(-2.1,2.1,-1.1,.3,.75,3.1,mat('#d9c9ec',.8),.05);kP(-2.4,2.4,-1.2,1.1,3.1,3.5,m,.06);v=[P(a,b,c) for b in(-1.2,1.15) for a,c in((-2.5,3.5),(2.5,3.5),(0,4.9))];me=bpy.data.meshes.new('e');me.from_pydata(v,[],[(0,1,2),(5,4,3),(0,3,4,1),(1,4,5,2),(2,5,3,0)]);koy(me,Matrix(),mat('#8a5bb0',.6),.08);yildizM(P(0,1.25,4.0),.4,ALT(),.08)
 @ik('konak',-2.5,.95)
-def _():evcik(0,0,2.0,'#d8543f','#a9d8cf');[kP(x-.35,x+.35,1.75,1.9,1.4,2.4,mat('#ffe2a0',.3,isik=.3),.05) for x in(-1.4,1.4)];kP(1.0,1.6,-.6,0,4.0,5.8,mat('#c98a6a'),.06);kalpM(P(0,1.9,2.7),.42,KIR(),.08);[cicek(P(x,2.3,.3),.35,k) for x,k in((-1.8,'#ff8fa8'),(1.8,'#ffd24a'),(-1.1,'#fff'),(1.2,'#ef4d63'))]
+def _():
+    evcik(0,0,1.72,'#e4563f','#a9d8cf','#8a3b2a',6,0);kP(1.05,1.6,-.6,-.05,3.4,5.0,mat('#c98a6a'),.06);kP(.97,1.68,-.68,.03,4.9,5.12,BE(),.05)
+    for q in(-1,1):kP(q*1.22-.34,q*1.22+.34,1.5,1.68,.9,1.95,BE(),.05);kP(q*1.22-.25,q*1.22+.25,1.6,1.74,.98,1.87,mat('#ffe2a0',.3,isik=.4),.03)
+    kalpM(P(0,1.9,2.98),.01,KIR(),.01);[kure(P(-2.1+i*.6,2.15,.2),(.36,.3,.26),yes(),alt=2) for i in range(8) if i not in(3,4)];[cicek(P(x,2.35,.42),.34,k) for x,k in((-2.0,'#ff8fa8'),(2.0,'#ffd24a'),(-1.2,'#fff'),(1.2,'#ef4d63'))]
 @ik('onar',0)
 def _():
     m=tahta('#c98a48');R=lambda a:K@Matrix.Rotation(a,3,'Z')
@@ -304,7 +318,7 @@ def _(v):
     if v==0:kP(-w-.3,w+.3,-7.5,-6.9,0,9,AH(),.2);kP(-w-.3,w+.3,6.9,7.4,0,4.2,AH(),.2);[kutuP(P(-4.6+i*3.1,2.6,4.75),(1.1,1.4,.05),mat('#f0d9a0',.9),.03,.78) for i in range(4)]
     if v==1:
         [torna([(.35,0),(.25,1),(.22,14)],BE(),P(x,y,0),16) for x in(-w,w) for y in(-7,7)];[cubuk(P(*a,14),P(*c,14),.2,BE()) for a,c in(((-w,-7),(w,-7)),((-w,7),(w,7)),((-w,-7),(-w,7)),((w,-7),(w,7)))];[silindir(P(-w+i*1.0,-7,14),P(-w+i*1.0,-7,4),.36,mat('#f4f7ff',.9)) for i in range(15)];[silindir(P(s*(w-i*.5),7,14),P(s*(w-i*.12),7,1.2),.3,mat('#f4f7ff',.9)) for s in(-1,1) for i in range(4)];[yildizM(P(-4+i*4,7.1,3.4),.8,mat('#ffe08a',.8),.05) for i in range(3)]
-    if v==2:[kure(P(x,-7,z),(r,.9,r),mat('#fff',.95,.03)) for x,z,r in((-5.4,6.4,2.4),(-2,8,2.9),(2,8.2,2.9),(5.4,6.4,2.4),(0,6,2.8))];kalpM(P(0,3.2,4.9),.01,KIR(),.01);[kureP(P(x,4.2+y,4.75),(.9,.9,.12),mat('#fff',.9)) for x,y in((-4,0),(0,-2),(4,0),(-2,1.8),(2,1.8))]
+    if v==2:[kureP(P(x,-7-abs(x)*.03,z),(r,1.15,r*.92),mat(k,.9,.02),alt=4) for x,z,r,k in((-6.0,6.0,2.3,'#f4ecff'),(6.0,6.0,2.3,'#f4ecff'),(-3.2,7.7,2.7,'#fffaff'),(3.2,7.7,2.7,'#fffaff'),(0,8.8,3.1,'#ffffff'),(0,6.0,3.2,'#fff3fa'))];yildizM(P(0,-5.7,8.9),1.15,mat('#ffd24a',.35,isik=.25),.18);[kure(P(x,-5.9,z),.24,mat('#ffe27a',.4,isik=.3),alt=2) for x,z in((-3.6,8.0),(3.6,8.0),(-6,6.2),(6,6.2))];[kureP(P(x*5.6,7.0,z),(r,.8,r*.8),mat('#fffaff',.9,.02)) for x in(-1,1) for z,r in((1.6,1.5),(2.3,1.0))];[cicek(P(x,y,4.72),.85,k) for x,y,k in((-4.3,3.4,'#ffffff'),(0,1.4,'#ffffff'),(4.3,3.4,'#ffffff'),(-2.2,5.4,'#fff0b8'),(2.2,5.4,'#fff0b8'))]
 @es('y_dolap',150,230,75,185)
 def _(v):
     k=['#8f5a34','#a9d8cf','#fff3ea'][v];m=mat(k,.6,.09 if v==0 else .04,1.5,kab=.1);kP(-5,5,-2,2,.8,15,m,.2);kP(-5.4,5.4,-2.3,2.4,15,15.8,m,.25);[kP(x-.5,x+.5,y-.4,y+.4,0,.9,m,.1) for x in(-4.4,4.4) for y in(-1.5,1.5)];[kP(s*2.5-2.25,s*2.5+2.25,1.95,2.3,1.5,14.5,m,.15) for s in(-1,1)];[kure(P(s*.55,2.55,7.6),.28,ALT()) for s in(-1,1)]
@@ -361,10 +375,12 @@ def _(v):
     if v==0:[(cubuk(P(x,y,2.2),P(x*1.1,y*1.1,h-1),.06,yes()),[kure(P(x*1.1,y*1.1,h-1+j*.3),(.2,.2,.22),mat(['#8a5bd0','#a57be0'][j%2],.7),alt=2) for j in range(6)]) for x,y,h in[(-3.8+i*.33,((i*7)%5-2)*.4,5.6+(i*5)%4*.4) for i in range(24)]]
     elif v==1:[(kure(P(x,y,3.4+q),(.7,.7,.6),yes(),alt=2)) for x,y,q in[(-3.6+i*.4,((i*3)%3-1)*.7,(i%4)*.4) for i in range(19)]];[gulcuk(P(-3.5+i*.88,.8-(i%2)*.6,4.6+(i*3)%4*.4),.6,['#e4475c','#ff8fa8','#fff3e0'][i%3]) for i in range(9)]
     else:[cubuk(P(x,-1,2),P(x,-1,9.6),.14,AH()) for x in(-3.6,-1.2,1.2,3.6)];[cubuk(P(-3.8,-1,z),P(3.8,-1,z),.12,AH()) for z in(4.6,7,9.4)];[kure(P(random.uniform(-3.8,3.8),-.6,3+random.random()*7),(.6,.4,.5),yes(),alt=2) for _ in range(44)];[gulcuk(P(random.uniform(-3.6,3.6),-.1,3.2+random.random()*6.6),.45,random.choice(['#c03c8c','#e05aa5','#ff8fc0'])) for _ in range(30)]
+def gemici(p,k):
+    m=mat(k,.35,.05,parla=.7);p=Vector(p);halka(p-Z*.45,.42,.09,mat('#4b545b',.4),yonM()@Matrix.Rotation(pi/2,3,'X'),20);torna([(.15,-.75),(.85,-1.15),(.95,-1.35),(.6,-1.4)],m,p,22);torna([(.62,-1.4),(.82,-2.1),(.62,-2.85)],mat('#ffe39a',.2,isik=1.3),p,22);torna([(.7,-2.8),(1.0,-2.95),(1.05,-3.5),(.8,-3.6)],m,p,22);[boru([p+YAN*(s*.62)-Z*1.35,p+YAN*(s*1.02)-Z*2.1,p+YAN*(s*.72)-Z*2.9],.07,mat('#4b545b',.4)) for s in(-1,1)];halka(p+ON*.15-Z*2.1,.84,.06,mat('#4b545b',.4))
 @es('t_fener',420,90,210,24)
 def _(v):
-    ZEMIN[0]=0;L=[P(-19+i*19/6*1.0,0,-abs(sin(i*pi/4))*2.0) for i in range(13)];v and boru(L,.1,mat('#33424a'))
-    if v==0:[(cubuk(P(x,0,1.6),P(x,0,0),.08,mat('#33424a')),torna([(.9,-3),(1.0,-2.8),(.3,-.6),(.5,-.2)],mat('#c9553d',.4,parla=.6),P(x,0,0),16),torna([(.7,-2.8),(.75,-1.2)],mat('#ffe39a',.2,isik=1.4),P(x,.35,0),16)) for x in(-15,-5,5,15)]
+    ZEMIN[0]=0;L=[P(-19+i*19/6*1.0,0,-abs(sin(i*pi/4))*2.0) for i in range(13)];boru(L,.13 if v==0 else .1,mat('#b98a54' if v==0 else '#33424a',.9,.1))
+    if v==0:[gemici(p,['#c9553d','#1f8f96','#e0a92e'][i%3]) for i,p in enumerate(L[1::2])]
     elif v==1:[(silindir(p-Z*.6,p,.22,mat('#33424a')),kure(p-Z*1.2,(.62,.62,.78),mat(['#ffd66a','#ff9f7a','#9fe0e6','#ffb3d0'][i%4],.2,isik=1.3))) for i,p in enumerate(L)]
     else:[(cubuk(p,p-Z*(.8+i%2),.05,mat('#33424a')),yildizM(p-Z*(1.9+i%2),1.05,mat('#ffe27a',.4,isik=1.0),.2)) for i,p in enumerate(L) if 0<i<12]
 # ---- şenlik ----
@@ -380,4 +396,14 @@ def _():
     for p,k in(([(0,4),(-3,0),(0,0)],'#e4475c'),([(0,4),(3,0),(0,0)],'#ffc32e'),([(0,-5),(-3,0),(0,0)],'#1590a0'),([(0,-5),(3,0),(0,0)],'#8a5bd0')):me=bpy.data.meshes.new('u');me.from_pydata([P(x,.35 if x==0 else 0,z) for x,z in p],[],[(0,1,2)]);o=koy(me,Matrix(),mat(k,.7,.04));o.modifiers.new('s','SOLIDIFY').thickness=.14
     cubuk(P(0,-.1,-5),P(0,-.1,4),.1,AH());cubuk(P(-3,-.1,0),P(3,-.1,0),.1,AH());L=[P(sin(i*.9)*.9,0,-5-i*.85) for i in range(8)];boru(L,.07,BE());[(kureP(L[i]+YAN*q*.45,(.45,.1,.26),KIR(['#e4475c','#ffc32e','#1590a0'][i%3])) ) for i in(2,4,6) for q in(-1,1)]
 @ik('sn_cizme',-1.8)
-def _():m=mat('#3f6f5a',.35,.06,parla=.6);torna([(1.0,.8),(1.05,3.8),(1.2,3.9),(1.2,4.2),(1.0,4.2)],m,P(-.6,0,0),30);kureP(P(.5,.1,.75),(1.9,.95,.8),m);kP(-1.7,2.3,-.85,1.0,-.1,.25,mat('#2b3033'),.1);halka(P(-.6,0,4.05),1.18,.12,ALT())
+def _():
+    m=mat('#2f9c88',.25,.05,parla=.8);c=mat('#ffd24a',.4,.04);u=-.75;torna([(1.02,.55),(1.06,2.2),(1.16,3.7),(1.3,4.45),(1.12,4.5),(1.02,3.9)],m,P(u,0,0),40);silindir(P(u,0,4.0),P(u,0,4.2),1.08,mat('#1d4f4a',.9));torna([(1.3,3.75),(1.4,3.85),(1.42,4.4),(1.3,4.5)],c,P(u,0,0),40);silindir(P(u,0,4.46),P(u,0,4.53),1.14,mat('#17423e',.95))
+    kureP(P(.55,.05,.95),(1.75,1.0,.92),m,alt=4);kureP(P(.55,.05,.28),(1.9,1.12,.3),c,alt=4);kP(u-1.05,u+.6,-.85,.95,-.1,.5,mat('#e8b53a',.5),.16);kureP(P(u+.75,.1,1.5),(.95,.95,.9),m,alt=4)
+    kureP(P(u-.35,1.02,2.7),(.12,.05,.7),mat('#d9fff6',.2,isik=.35),alt=2);kureP(P(1.25,.82,1.35),(.42,.1,.12),mat('#d9fff6',.2,isik=.35),0,(0,.35,0),2)
+@ik('lunapark',-3.1,.92)
+def _():
+    import koy3
+    c=P(0,0,3.3);M=Matrix((YAN,Z,ON)).transposed();[cubuk(P(q*1.7,0,0),c-ON*.3,.2,mat('#2a8f9c',.45,parla=.5)) for q in(-1,1)];halka(c,2.35,.17,KIR('#e4475c'),M,48);halka(c,1.2,.09,BE(),M,32);kP(-2.1,2.1,-.6,.7,-.1,.25,mat('#fff1d8',.6),.08)
+    for i in range(8):
+        a=i*pi/4;u=YAN*cos(a)+Z*sin(a);cubuk(c,c+u*2.35,.08,BE());n0=len(S.objects);koy3.kabinI((0,0,0),i);kaydir(n0,Matrix.Translation(c+u*2.35+ON*.3)@Matrix.Scale(.46,4))
+    yildizM(c+ON*.45,.62,ALT(),.14)

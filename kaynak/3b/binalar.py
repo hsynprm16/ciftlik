@@ -313,7 +313,12 @@ def kubbe(c,r,k,n=8):
 @bina('sabun',240)
 def sabun():
     yer();n0=len(S.objects);L,W,H=8.8,8.8,3.9;d=mat('#f8efe0',.7,.05,.6,kab=.12);b=mat(BEY,.5,.03);t=mat('#2f9c88',.5,.06)
-    kutu((-L-.1,-.1,0),(.1,W+.1,.65),mat('#c3b49c',.85,.1,kab=.3),.12);kutu((-L,0,.6),(0,W,H),d,.1);kutu((-L-.12,-.12,H-.75),(.12,W+.12,H-.3),t,.06);kutu((-L-.35,-.35,H-.1),(.35,W+.35,H+.4),b,.12)
+    kutu((-L-.1,-.1,0),(.1,W+.1,.65),mat('#c3b49c',.85,.1,kab=.3),.12);kutu((-L,0,.6),(0,W,H),d,.1);kutu((-L-.12,-.12,H-.75),(.12,W+.12,H-.3),t,.06);kutu((-L-.35,-.35,H-.1),(.35,W+.35,H+.32),b,.12);kutu((-L+.1,.1,H),(-.1,W-.1,H+.4),mat('#e9b98a',.85,.1,kab=.25),.05)
+    for i in range(9):
+        for j in range(9):kutu((-L+.18+i*.95,.18+j*.95,H+.3),(-L+1.05+i*.95,1.05+j*.95,H+.46),mat(['#f0c79a','#e6b283','#f5d3aa'][(i*2+j)%3],.8,.07,kab=.15),.04)
+    for i in range(10):
+        for q,w in((-L-.2+i*(L+.4)/9,-.2),(-L-.2+i*(L+.4)/9,W+.2)):kure((q,w,H+.55),.2,t,alt=2)
+        for q,w in((-L-.2,-.2+i*(W+.4)/9),(.2,-.2+i*(W+.4)/9)):kure((q,w,H+.55),.2,t,alt=2)
     def kem(u,w,h,yz,m,c2):
         p=[(u-w,.9),(u+w,.9),(u+w,.9+h-w)]+[(u+cos(pi*i/12)*w,.9+h-w+sin(pi*i/12)*w) for i in range(1,12)]+[(u-w,.9+h-w)];cokgen(p,yz,-.25 if yz=='y' else 0,0 if yz=='y' else .25,b,.05);p=[(u+(a-u)*.72,.9+(z-.9)*.86) for a,z in p];cokgen(p,yz,-.32 if yz=='y' else 0,0 if yz=='y' else .32,c2,.03)
     g=mat('#8fd3ea',.12,.05,parla=.9)
